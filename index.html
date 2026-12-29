@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Петелька — конструктор шапки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
+OWN-WORLD: Ink-blue controls, pale cool surfaces, crisp ruled grids and a quiet coral working accent.
+STORY: Set the gauge, paint a repeat, and see an honest schematic alongside transparent measurements.
+FIRST VIEWPORT: A compact top bar, a left control column, a large central repeat editor, and a right preview.
+FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. -->
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">⌁</span><span>петелька<small>конструктор шапки</small></span></div>
+  <div class="header-right"><span class="saved" id="saved">● Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
+</header>
+<main>
+  <div class="page-heading"><div><p class="breadcrumb">МОЙ ПРОЕКТ <span> / </span> КОНСТРУКТОР</p><h1>Шапка с вашим узором</h1><p>Продумайте размер, нарисуйте раппорт и посмотрите, как он сложится.</p></div><div class="heading-note"><span>✳</span> Сделано для ваших идей</div></div>
+  <div class="workspace">
+    <aside class="settings">
+      <section>
+        <div class="section-title"><div><h2>Размер и плотность</h2><p>По вашему связанному образцу</p></div><span class="section-icon">↗</span></div>
+        <div class="input-grid">
+          <label>Петель в шапке<input id="stitches" type="number" min="8" max="300" step="1"><span>петель по окружности</span></label>
+          <label>Рядов в высоту<input id="hatRows" type="number" min="1" max="300" step="1"><span>рядов до макушки</span></label>
+        </div>
+        <div class="divider"></div>
+        <p class="small-heading">Плотность образца <span>на 10 × 10 см</span></p>
+        <div class="input-grid">
+          <label>Петли<input id="gaugeStitches" type="number" min="1" max="100" step="0.1"><span>петель на 10 см</span></label>
+          <label>Ряды<input id="gaugeRows" type="number" min="1" max="100" step="0.1"><span>рядов на 10 см</span></label>
+        </div>
+        <div id="validation" class="validation" role="status"></div>
+        <div class="calculation"><div><span>Окружность полотна</span><strong id="circumference">—</strong></div><div><span>Высота полотна</span><strong id="height">—</strong></div><p>Без учёта растяжения, резинки и убавок. Измерьте плотность после обработки образца.</p></div>
+      </section>
+      <section class="yarn-section">
+        <div class="section-title"><div><h2>Ваша пряжа</h2><p>Запишите данные с этикетки</p></div><span class="section-icon">✳</span></div>
+        <label>Производитель<input id="maker" type="text" maxlength="100" placeholder="Например, название бренда"></label>
+        <label>Название пряжи<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
+        <label>Состав<input id="composition" type="text" maxlength="100" placeholder="Например, 100% шерсть"></label>
+        <div class="input-grid">
+          <label>Метраж<input id="length" type="number" min="1" max="10000" placeholder="—"><span>метров в мотке</span></label>
+          <label>Вес<input id="weight" type="number" min="1" max="10000" placeholder="—"><span>граммов в мотке</span></label>
+        </div>
+        <p id="yarnError" class="validation" role="status"></p>
+        <p class="yarn-note">Данные сохраняются вместе с проектом. Расход пряжи не рассчитывается: данных для точной оценки недостаточно.</p>
+      </section>
+    </aside>
+    <section class="editor">
+      <div class="editor-heading"><div><div class="editor-label">ВАШ РАППОРТ <span>●</span> РЕДАКТОР</div><h2>Нарисуйте узор</h2><p>Одна клетка — одна петля. Узор повторяется по полотну.</p></div><div class="stitch-stamp"><b>✳</b><span>создано<br>вручную</span></div></div>
+      <div class="toolbar">
+        <div><span class="toolbar-label">Цвет нити</span><div class="palette" id="palette"></div></div>
+        <div class="grid-settings"><label>Петли <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Ряды <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
+      </div>
+      <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="grid" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
+      <p class="grid-error validation" id="gridError" role="status"></p>
+      <div class="editor-footer"><div class="tip"><span>✦</span><p><strong>Попробуйте свой рисунок</strong><br>Выберите цвет и закрасьте клетки. Размер раппорта можно изменить.</p></div><button id="clear" class="button outline">Очистить узор</button></div>
+    </section>
+    <aside class="preview">
+      <div class="preview-head"><div><h2>Как это выглядит</h2><p>Предварительная схема</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
+      <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span>ВИД СПЕРЕДИ</span><span>2D / СХЕМА</span></div></div>
+      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><p id="repeatNote"></p></div>
+      <div class="preview-disclaimer"><span>ⓘ</span><p>Это схематичный вид, не фотография. Форма макушки и посадка готовой шапки могут отличаться.</p></div>
+    </aside>
+  </div>
+  <footer><span>ПЕТЕЛЬКА <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
