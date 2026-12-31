@@ -84,3 +84,4 @@ input:hover,select:hover{border-color:#8baaa0}
 @media(max-width:1150px){.preset-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.preset-list{grid-template-columns:1fr 1fr}.generator-actions{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.preset-content{transition:none}}
+.brand-mark{background:none;border-radius:0}
