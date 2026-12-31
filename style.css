@@ -59,6 +59,11 @@ input:hover,select:hover{border-color:#8baaa0}
 @media(max-width:1150px){.workspace{grid-template-columns:250px minmax(400px,1fr)}}
 @media(max-width:740px){.workspace{grid-template-columns:1fr}.settings section{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){.button,.repeat-choice,.swatch,input,select{transition:none}}
+.rotation-control{padding:16px 21px 0}
+.rotation-control>div{display:flex;justify-content:space-between;align-items:center}
+.rotation-control output{font-size:12px;font-weight:700;color:#31544d}
+.rotation-control input[type=range]{height:auto;margin:10px 0 7px;padding:0;accent-color:#456d62;cursor:pointer}
+.rotation-control p{font-size:11px;line-height:1.5;color:#526c69}
 .generator{display:block}
 .preset-fieldset{border:0;margin:0;padding:0;min-width:0}
 .preset-fieldset legend{padding:0;font-size:12px;font-weight:700;color:#415a64}

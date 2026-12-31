@@ -93,10 +93,29 @@ function renderPreview() {
   const count = stitchCount() ?? 96;
   const totalRows = Number.isInteger(state.hatRows) && state.hatRows >= 1 && state.hatRows <= 300 ? state.hatRows : 60;
   $('previewAssumptions').textContent = stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '';
-  const visible = Math.ceil(count / 2), cellW = 204 / (count / 2), cellH = 208 / totalRows;
-  for (let row = 0; row < totalRows; row++) for (let col = 0; col < visible; col++) {
-    const index = state.cells[(state.patternRows - 1 - (row % state.patternRows) + state.patternRows) % state.patternRows][col % state.patternCols];
-    node('rect', {x:48+col*cellW,y:242-(row+1)*cellH,width:cellW+.2,height:cellH+.2,fill:state.colors[index]}, group);
+  const rotation = Number($('previewRotation').value) % 360;
+  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = 208 / totalRows;
+  const columns = [];
+  for (let col = Math.floor(start); col < Math.ceil(end); col++) {
+    const left = Math.max(col, start), right = Math.min(col + 1, end);
+    const x1 = 150 + 102 * Math.sin((left - start) / half * Math.PI - Math.PI / 2);
+    const x2 = 150 + 102 * Math.sin((right - start) / half * Math.PI - Math.PI / 2);
+    columns.push({stitch: col % count, x: x1, width: Math.min(252, x2 + 0.05) - x1});
+  }
+  for (let row = 0; row < Math.min(totalRows, state.patternRows); row++) {
+    const patternRow = state.cells[(state.patternRows - 1 - (row % state.patternRows) + state.patternRows) % state.patternRows];
+    const rowGroup = node('g', {id:`hatPatternRow${row}`}, defs);
+    const paths = state.colors.map(() => []);
+    for (const column of columns) {
+      const index = patternRow[column.stitch % state.patternCols];
+      paths[index].push(`M${column.x.toFixed(3)} 0h${column.width.toFixed(3)}v${(1 + 0.05 / cellH).toFixed(3)}h-${column.width.toFixed(3)}z`);
+    }
+    paths.forEach((segments, color) => {
+      if (segments.length) node('path', {d:segments.join(''), fill:state.colors[color]}, rowGroup);
+    });
+  }
+  for (let row = 0; row < totalRows; row++) {
+    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(0 ${242 - (row + 1) * cellH}) scale(1 ${cellH})`}, group);
   }
   node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242',fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
   if (state.brim !== 'no') {
@@ -104,6 +123,12 @@ function renderPreview() {
     const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'});
     for(let x=51;x<255;x+=7) node('line',{x1:x,y1:237,x2:x,y2:269},ribs);
   }
+  $('previewRotation').addEventListener('input', () => {
+    const angle = $('previewRotation').value;
+    $('rotationValue').textContent = `${angle}°`;
+    $('previewAngleLabel').textContent = `ПОВОРОТ ${angle}°`;
+    renderPreview();
+  });
   node('ellipse',{cx:150,cy:293,rx:95,ry:7,fill:'#c9d8cf',opacity:'.55'});
 }
 function renderCalculations() {

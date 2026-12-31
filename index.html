@@ -6,7 +6,7 @@
   <title>Knittern — конструктор шапки</title>
   <link rel="icon" href="favicon.png?v=plum-ochre" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=plum-ochre" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -87,13 +87,18 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
     </section>
     <aside class="preview">
       <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
-      <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span>ВИД СПЕРЕДИ</span><span>2D / СХЕМА</span></div></div>
+      <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span id="previewAngleLabel">ПОВОРОТ 0°</span><span>2D / СХЕМА</span></div></div>
+      <div class="rotation-control">
+        <div><label for="previewRotation">Повернуть шапку</label><output id="rotationValue" for="previewRotation">0°</output></div>
+        <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
+        <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
+      </div>
       <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><p id="repeatNote"></p></div>
       <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. Форма, высота и посадка готовой шапки могут отличаться; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
   <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
 </main>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
