@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', stretch: 10, patternCols: 16, patternRows: 12, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', stretch: 10, patternCols: 16, patternRows: 12, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -16,7 +16,7 @@ let state = {...defaults, colors: [...defaults.colors], cells: example(defaults.
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE));
   if (saved && Array.isArray(saved.cells) && Array.isArray(saved.colors) && saved.colors.length === 4 && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && Number.isInteger(saved.patternCols) && saved.patternCols >= 2 && saved.patternCols <= 32 && Number.isInteger(saved.patternRows) && saved.patternRows >= 2 && saved.patternRows <= 24 && saved.cells.length === saved.patternRows && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < 4))) {
-    state = {...state, hatRows: '', gaugeStitches: '', gaugeRows: '', headCircumference: '', ...saved};
+    state = {...state, hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', ...saved};
   }
 } catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
 let active = 1, drawing = false, selectedPreset = 'diamonds';
@@ -25,7 +25,7 @@ const presets = [
   ['dots', 'Горошек'], ['stripes', 'Горизонтальные полосы'], ['vertical', 'Вертикальные полосы'],
   ['diagonal', 'Диагональные полосы'], ['cross', 'Крестики'], ['heart', 'Сердечки']
 ];
-const fields = ['stitches','hatRows','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
   catch (error) { $('saved').textContent = 'Не удалось сохранить проект на устройстве'; }
@@ -34,6 +34,34 @@ function setFields() { fields.forEach(id => { $(id).value = state[id]; }); }
 function valid(id) {
   const el = $(id);
   return el.value !== '' && el.validity.valid && Number.isFinite(Number(el.value));
+}
+function syncHeight() {
+  const help = $('heightHelp');
+  if (state.heightSource === 'cm') {
+    let rows = null;
+    if (valid('hatHeight') && valid('gaugeRows')) {
+      rows = Math.round(Number($('hatHeight').value) * Number($('gaugeRows').value) / 10);
+    }
+    state.hatRows = rows !== null && rows >= 1 && rows <= 300 ? rows : '';
+    $('hatRows').value = state.hatRows;
+    if ($('hatHeight').value !== '' && !valid('hatHeight')) {
+      help.textContent = 'Укажите высоту от 0,1 до 3000 см.';
+    } else if (valid('hatHeight') && !valid('gaugeRows')) {
+      help.textContent = 'Укажите плотность по рядам, чтобы рассчитать число рядов.';
+    } else if (rows !== null && (rows < 1 || rows > 300)) {
+      help.textContent = 'Расчёт должен давать от 1 до 300 рядов. Измените высоту или плотность.';
+    } else {
+      help.textContent = 'Ряды рассчитываются по плотности образца и округляются до целого числа.';
+    }
+  } else {
+    state.hatHeight = valid('hatRows') && valid('gaugeRows')
+      ? Number((Number($('hatRows').value) * 10 / Number($('gaugeRows').value)).toFixed(2))
+      : '';
+    $('hatHeight').value = state.hatHeight;
+    help.textContent = valid('hatRows') && !valid('gaugeRows')
+      ? 'Укажите плотность по рядам, чтобы рассчитать высоту в сантиметрах.'
+      : 'Высота рассчитывается по плотности образца. Убавки и подворот не учитываются.';
+  }
 }
 function stitchCount() {
   if ($('stitches').value !== '') return valid('stitches') ? Number($('stitches').value) : null;
@@ -133,7 +161,7 @@ $('previewRotation').addEventListener('input', () => {
 });
 function renderCalculations() {
   const count = stitchCount();
-  const numericFields = ['stitches','hatRows','gaugeStitches','gaugeRows','headCircumference','needleSize','stretch'];
+  const numericFields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','stretch'];
   const invalid = numericFields.some(id => $(id).value !== '' && !valid(id)) || !valid('stretch');
   $('validation').textContent = invalid ? 'Проверьте значения: они должны быть в допустимых пределах.' : '';
   $('calculatedStitches').textContent = count === null ? '—' : `${count} п.`;
@@ -195,12 +223,15 @@ fields.forEach(id => $(id).addEventListener('input', () => {
     }
     return;
   }
+  if (id === 'hatRows') state.heightSource = 'rows';
+  if (id === 'hatHeight') state.heightSource = 'cm';
   if (['maker','yarn','composition','hatStyle','brim'].includes(id)) state[id] = el.value;
   else if (['length','weight'].includes(id)) {
     $('yarnError').textContent = ['length','weight'].every(key => $(key).value === '' || valid(key)) ? '' : 'Метраж и вес должны быть целыми числами от 1 до 10 000.';
     if (el.value === '') state[id] = ''; else if (valid(id)) state[id] = Number(el.value); else return;
   }
   else state[id] = valid(id) ? Number(el.value) : '';
+  if (['hatRows','hatHeight','gaugeRows'].includes(id)) syncHeight();
   renderCalculations(); renderPreview(); save();
 }));
 function generatePattern(kind, cols, rows) {
@@ -263,5 +294,5 @@ $('clear').addEventListener('click', () => {
   if (state.cells.some(row => row.some(cell => cell !== 0)) && !confirm('Очистить рисунок? Это действие нельзя отменить.')) return;
   state.cells = Array.from({length:state.patternRows}, () => Array(state.patternCols).fill(0)); renderGrid(); renderPreview(); save();
 });
-$('reset').addEventListener('click', () => { if (!confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; setFields(); $('gridError').textContent = ''; $('yarnError').textContent = ''; renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
-setFields(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
+$('reset').addEventListener('click', () => { if (!confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; setFields(); syncHeight(); $('gridError').textContent = ''; $('yarnError').textContent = ''; renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
+setFields(); syncHeight(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();

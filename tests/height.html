@@ -1,0 +1,49 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Height calculation test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+    };
+    let saved;
+    w.Storage.prototype.setItem = function(key, value) {
+      if (key === 'petelka-project-v1') saved = JSON.parse(value);
+    };
+    w.confirm = () => true;
+    el('reset').click();
+    assert(el('hatHeight').value === '20' && el('hatRows').value === '60', 'Wrong defaults');
+    input('hatHeight', '24');
+    assert(el('hatRows').value === '72' && saved.heightSource === 'cm', 'Centimeters to rows');
+    assert(d.querySelectorAll('#hat g[clip-path] use').length === 72, 'Preview row count');
+    input('gaugeRows', '24');
+    assert(el('hatHeight').value === '24' && el('hatRows').value === '58', 'Centimeters must remain fixed');
+    input('hatRows', '50');
+    assert(el('hatHeight').value === '20.83' && saved.heightSource === 'rows', 'Rows to centimeters');
+    input('gaugeRows', '25');
+    assert(el('hatHeight').value === '20' && el('hatRows').value === '50', 'Rows must remain fixed');
+    input('gaugeRows', '');
+    assert(el('hatRows').value === '50' && el('hatHeight').value === '', 'Missing gauge with manual rows');
+    input('hatHeight', '25');
+    assert(el('hatRows').value === '' && el('heightHelp').textContent.includes('плотность'), 'Missing gauge with centimeters');
+    input('gaugeRows', '30');
+    assert(el('hatRows').value === '75', 'Rows must recover after gauge is entered');
+    input('hatHeight', '150');
+    assert(el('hatRows').value === '' && el('heightHelp').textContent.includes('300'), 'Out-of-range rows');
+    input('hatHeight', '0.1');
+    assert(el('hatRows').value === '' && el('heightHelp').textContent.includes('1 до 300'), 'Sub-row height');
+    input('hatHeight', '20');
+    assert(el('hatRows').value === '60' && saved.hatHeight === 20, 'Recovery and saved height');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>
