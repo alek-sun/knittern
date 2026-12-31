@@ -70,9 +70,15 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <div class="grid-settings"><label>Петель в узоре <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Рядов в узоре <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
       </div>
       <div class="generator">
-        <label>Начните с готового узора<select id="patternPreset"><option value="diamonds">Ромбы</option><option value="zigzag">Зигзаг</option><option value="checker">Шахматный</option><option value="dots">Горошек</option><option value="stripes">Горизонтальные полосы</option><option value="vertical">Вертикальные полосы</option><option value="diagonal">Диагональные полосы</option><option value="cross">Крестики</option><option value="heart">Сердечки</option></select></label>
-        <button id="generate" class="button outline" type="button">Создать узор</button>
-        <p>Узор подстроится под размер сетки и заменит рисунок. Его можно изменить вручную; в маленькой сетке мотив упрощается.</p>
+        <fieldset class="preset-fieldset">
+          <legend>Начните с готового узора</legend>
+          <p>Выберите рисунок: миниатюры показывают его в размере вашей сетки и цветах нити.</p>
+          <div class="preset-list" id="patternPresets"></div>
+        </fieldset>
+        <div class="generator-actions">
+          <p>Применённый узор можно изменить вручную. В маленькой сетке мотив упрощается.</p>
+          <button id="generate" class="button outline" type="button">Применить узор</button>
+        </div>
       </div>
       <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
       <p class="grid-error validation" id="gridError" role="status"></p>

@@ -19,7 +19,12 @@ try {
     state = {...state, hatRows: '', gaugeStitches: '', gaugeRows: '', headCircumference: '', ...saved};
   }
 } catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
-let active = 1, drawing = false;
+let active = 1, drawing = false, selectedPreset = 'diamonds';
+const presets = [
+  ['diamonds', 'Ромбы'], ['zigzag', 'Зигзаг'], ['checker', 'Шахматный'],
+  ['dots', 'Горошек'], ['stripes', 'Горизонтальные полосы'], ['vertical', 'Вертикальные полосы'],
+  ['diagonal', 'Диагональные полосы'], ['cross', 'Крестики'], ['heart', 'Сердечки']
+];
 const fields = ['stitches','hatRows','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
@@ -73,6 +78,7 @@ function renderGrid() {
     grid.append(cell);
   }
   $('gridSize').textContent = `${state.patternCols} ПЕТЕЛЬ × ${state.patternRows} РЯДОВ`;
+  renderPresets();
 }
 window.addEventListener('pointerup', () => { drawing = false; });
 window.addEventListener('pointercancel', () => { drawing = false; });
@@ -199,9 +205,34 @@ function generatePattern(kind, cols, rows) {
   }
   return cells;
 }
+function renderPresets() {
+  const list = $('patternPresets'), ns = 'http://www.w3.org/2000/svg';
+  list.replaceChildren();
+  presets.forEach(([kind, name]) => {
+    const label = document.createElement('label');
+    label.className = 'preset';
+    const input = document.createElement('input');
+    input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === selectedPreset;
+    input.addEventListener('change', () => { selectedPreset = kind; });
+    const content = document.createElement('span'); content.className = 'preset-content';
+    const preview = document.createElementNS(ns, 'svg');
+    preview.setAttribute('viewBox', `0 0 ${state.patternCols} ${state.patternRows}`);
+    preview.setAttribute('aria-hidden', 'true');
+    preview.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    preview.style.backgroundColor = state.colors[0];
+    generatePattern(kind, state.patternCols, state.patternRows).forEach((row, y) => row.forEach((color, x) => {
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x', x); rect.setAttribute('y', y);
+      rect.setAttribute('width', 1); rect.setAttribute('height', 1);
+      rect.setAttribute('fill', state.colors[color]); preview.append(rect);
+    }));
+    const title = document.createElement('span'); title.textContent = name;
+    content.append(preview, title); label.append(input, content); list.append(label);
+  });
+}
 $('generate').addEventListener('click', () => {
   if (!confirm('Заменить текущий рисунок готовым узором?')) return;
-  state.cells = generatePattern($('patternPreset').value, state.patternCols, state.patternRows);
+  state.cells = generatePattern(selectedPreset, state.patternCols, state.patternRows);
   renderGrid(); renderPreview(); save();
 });
 $('clear').addEventListener('click', () => {
