@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -30,7 +30,7 @@ const presets = [
 ];
 if (!presets.some(([kind]) => kind === state.patternPreset)) state.patternPreset = '';
 state.patternLocked = state.patternLocked === true;
-const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
   catch (error) { $('saved').textContent = 'Не удалось сохранить проект на устройстве'; }
@@ -87,6 +87,18 @@ function brimRatio() {
 }
 function visiblePatternRows(totalRows, ratio) {
   return Math.round(totalRows * (1 - ratio));
+}
+function placementSettings() {
+  const optional = id => {
+    const el = $(id);
+    if (el.validity.badInput || (el.value !== '' && !valid(id))) return undefined;
+    return el.value === '' ? null : Number(el.value);
+  };
+  return {
+    offset: valid('patternOffset') ? Number($('patternOffset').value) : undefined,
+    height: optional('repeatHeight'),
+    width: optional('repeatWidth')
+  };
 }
 function renderPalette() {
   const palette = $('palette'); palette.replaceChildren();
@@ -170,6 +182,7 @@ function renderPreview() {
   const hasBrim = state.brim !== 'no';
   const error = brimError();
   $('brimSettings').hidden = !hasBrim;
+  $('brimHint').textContent = state.brim === '' ? 'см; пока показан пример с подворотом' : 'см в готовом виде';
   $('brimError').textContent = error;
   $('brimHeight').setAttribute('aria-invalid', String(Boolean(error)));
   $('brimSummary').hidden = !hasBrim;
@@ -191,6 +204,11 @@ function renderPreview() {
   const start = rotation * count / 360, half = count / 2, end = start + half;
   const visibleRows = visiblePatternRows(totalRows, ratio);
   const cellH = visibleRows ? (brimTop - top) / visibleRows : 0;
+  const placement = placementSettings();
+  const invalidPlacement = Object.values(placement).some(value => value === undefined);
+  const firstRow = invalidPlacement ? visibleRows : Math.min(placement.offset, visibleRows);
+  const endRow = placement.height === null ? visibleRows : Math.min(visibleRows, firstRow + (placement.height || 0) * state.patternRows);
+  const endStitch = placement.width === null ? count : Math.min(count, (placement.width || 0) * state.patternCols);
   const columns = [];
   for (let col = Math.floor(start); col < Math.ceil(end); col++) {
     const left = Math.max(col, start), right = Math.min(col + 1, end);
@@ -198,22 +216,22 @@ function renderPreview() {
     const x2 = 150 + 102 * Math.sin((right - start) / half * Math.PI - Math.PI / 2);
     columns.push({stitch: col % count, x: x1, width: Math.min(252, x2 + 0.05) - x1});
   }
-  for (let row = 0; row < Math.min(visibleRows, state.patternRows); row++) {
+  for (let row = 0; row < Math.min(endRow - firstRow, state.patternRows); row++) {
     const patternRow = state.cells[(state.patternRows - 1 - (row % state.patternRows) + state.patternRows) % state.patternRows];
     const rowGroup = node('g', {id:`hatPatternRow${row}`}, defs);
     const paths = state.colors.map(() => []);
     for (const column of columns) {
-      const index = patternRow[column.stitch % state.patternCols];
+      const index = column.stitch < endStitch ? patternRow[column.stitch % state.patternCols] : 0;
       paths[index].push(`M${column.x.toFixed(3)} 0h${column.width.toFixed(3)}v${(1 + 0.05 / cellH).toFixed(3)}h-${column.width.toFixed(3)}z`);
     }
     paths.forEach((segments, color) => {
       if (segments.length) node('path', {d:segments.join(''), fill:state.colors[color]}, rowGroup);
     });
   }
-  for (let row = 0; row < visibleRows; row++) {
+  for (let row = firstRow; row < endRow; row++) {
     const y = brimTop - (row + 1) * cellH;
     const scale = crownScale((Math.max(top, y) + y + cellH) / 2);
-    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
+    node('use', {href:`#hatPatternRow${(row - firstRow) % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
   }
   node('path', {d:outline,fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
   if (ratio) {
@@ -233,6 +251,24 @@ $('previewRotation').addEventListener('input', () => {
 });
 function renderCalculations() {
   const count = stitchCount();
+  const ratio = brimRatio();
+  const totalPatternRows = valid('hatRows') && ratio !== null ? visiblePatternRows(Number($('hatRows').value), ratio) : null;
+  const placement = placementSettings();
+  const invalidPlacement = Object.values(placement).some(value => value === undefined);
+  const rows = totalPatternRows !== null && placement.offset !== undefined ? Math.max(0, totalPatternRows - placement.offset) : null;
+  const offsetOverflow = totalPatternRows !== null && placement.offset > 0 && placement.offset >= totalPatternRows;
+  const heightOverflow = rows !== null && placement.height != null && placement.height * state.patternRows > rows;
+  const widthOverflow = count !== null && placement.width != null && placement.width * state.patternCols > count;
+  const messages = [];
+  if (invalidPlacement) messages.push('Укажите целый отступ от 0 до 300 и число повторов от 1 до 150 или оставьте его пустым.');
+  if (offsetOverflow) messages.push('Отступ выходит за высоту шапки.');
+  if (heightOverflow) messages.push('Повторы по высоте не помещаются целиком.');
+  if (widthOverflow) messages.push('Повторы по кругу не помещаются целиком.');
+  if (!invalidPlacement && ((count === null && placement.width !== null) || (rows === null && (placement.height !== null || placement.offset > 0)))) messages.push('Укажите размеры шапки для проверки размещения.');
+  $('placementError').textContent = messages.join(' ');
+  $('patternOffset').setAttribute('aria-invalid', String(placement.offset === undefined || offsetOverflow));
+  $('repeatHeight').setAttribute('aria-invalid', String(placement.height === undefined || heightOverflow));
+  $('repeatWidth').setAttribute('aria-invalid', String(placement.width === undefined || widthOverflow));
   const numericFields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','stretch'];
   const invalid = numericFields.some(id => $(id).value !== '' && !valid(id)) || !valid('stretch');
   $('validation').textContent = invalid ? 'Проверьте значения: они должны быть в допустимых пределах.' : '';
@@ -250,10 +286,16 @@ function renderCalculations() {
   }
   $('summaryStitches').textContent = count === null ? '—' : `${count} п.`;
   $('summaryPattern').textContent = `${state.patternCols} п. × ${state.patternRows} р.`;
-  if (count !== null) {
-    const whole = Math.floor(count / state.patternCols), rest = count % state.patternCols;
+  if (count !== null && !invalidPlacement && rows === 0) {
+    $('repeats').textContent = '0';
+    $('repeatNote').textContent = 'Для узора не осталось рядов по высоте.';
+  } else if (count !== null && !invalidPlacement) {
+    const covered = placement.width === null ? count : Math.min(count, placement.width * state.patternCols);
+    const whole = Math.floor(covered / state.patternCols), rest = covered % state.patternCols;
     $('repeats').textContent = `${whole}${rest ? ` + ${rest} п.` : ''}`;
-    $('repeatNote').textContent = rest ? `Раппорт не укладывается целиком: останется ${rest} п. Проверьте стык узора.` : 'Раппорт укладывается по кругу без остатка.';
+    $('repeatNote').textContent = placement.width !== null
+      ? `${covered} п. с узором по кругу; остальные однотонные.`
+      : rest ? `Раппорт не укладывается целиком: останется ${rest} п. Проверьте стык узора.` : 'Раппорт укладывается по кругу без остатка.';
   } else { $('repeats').textContent = '—'; $('repeatNote').textContent = ''; }
   const suggestions = $('repeatSuggestions'); suggestions.replaceChildren();
   if (count !== null) {
@@ -266,16 +308,17 @@ function renderCalculations() {
       suggestions.append(button);
     }
   }
-  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : suggestions.childElementCount ? 'Выберите ширину, чтобы изменить раппорт в редакторе.' : 'Точных раппортов от 2 до 32 петель нет. Измените число петель вручную или поправку.';
-  const ratio = brimRatio();
-  const rows = valid('hatRows') && ratio !== null ? visiblePatternRows(Number($('hatRows').value), ratio) : null;
+  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : suggestions.childElementCount ? 'Для заполнения всего круга выберите ширину раппорта.' : 'Точных раппортов от 2 до 32 петель нет. Измените число петель вручную или поправку.';
   const rowSuggestions = $('rowRepeatSuggestions'); rowSuggestions.replaceChildren();
-  if (rows !== null && rows > 0) {
-    const whole = Math.floor(rows / state.patternRows), rest = rows % state.patternRows;
+  if (rows !== null && rows > 0 && !invalidPlacement) {
+    const covered = placement.height === null ? rows : Math.min(rows, placement.height * state.patternRows);
+    const whole = Math.floor(covered / state.patternRows), rest = covered % state.patternRows;
     $('rowRepeats').textContent = `${whole}${rest ? ` + ${rest} р.` : ''}`;
     const area = state.brim === 'no' ? 'в высоту' : 'над подворотом';
     const rowCount = `${state.brim === 'no' ? '' : '≈ '}${rows} р.`;
-    $('rowRepeatNote').textContent = rest
+    $('rowRepeatNote').textContent = placement.height !== null
+      ? `${covered} р. с узором после отступа; остальные однотонные.`
+      : rest
       ? `${rowCount} ${area}: ${whole} полных повторов и ещё ${rest} р. узора.`
       : `${rowCount} ${area}: узор укладывается без остатка.`;
     for (let size = 2; size <= 24; size++) {
@@ -286,12 +329,13 @@ function renderCalculations() {
       button.addEventListener('click', () => applyPatternSize(state.patternCols, size));
       rowSuggestions.append(button);
     }
-    const countNote = state.brim === 'no' ? `${rows} р. в высоту.` : `≈ ${rows} р. над подворотом, округлено до целого ряда.`;
-    $('rowSuggestionNote').textContent = `${countNote} ${rowSuggestions.childElementCount ? 'Выберите высоту раппорта.' : 'Нет подходящих раппортов от 2 до 24 рядов.'}`;
+    const offsetNote = placement.offset ? ' после отступа' : '';
+    const countNote = state.brim === 'no' ? `${rows} р.${offsetNote} в высоту.` : `≈ ${rows} р. над подворотом${offsetNote}, округлено до целого ряда.`;
+    $('rowSuggestionNote').textContent = `${countNote} ${rowSuggestions.childElementCount ? 'Для заполнения всей высоты выберите раппорт.' : 'Нет подходящих раппортов от 2 до 24 рядов.'}`;
   } else {
     $('rowRepeats').textContent = '—';
     $('rowRepeatNote').textContent = '';
-    $('rowSuggestionNote').textContent = rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
+    $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте параметры размещения узора.' : rows === 0 && placement.offset ? 'После отступа для узора не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
   }
 }
 function resizeGrid(cols, rows) {
@@ -324,6 +368,13 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   const el = $(id);
   if (id === 'patternCols' || id === 'patternRows') {
     $('gridError').textContent = valid('patternCols') && valid('patternRows') ? '' : 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.';
+    return;
+  }
+  if (['patternOffset','repeatHeight','repeatWidth'].includes(id)) {
+    const optionalEmpty = id !== 'patternOffset' && el.value === '' && !el.validity.badInput;
+    if (!optionalEmpty && !valid(id)) { renderCalculations(); renderPreview(); return; }
+    state[id] = optionalEmpty ? '' : Number(el.value);
+    renderCalculations(); renderPreview(); save();
     return;
   }
   if (id === 'hatRows') state.heightSource = 'rows';

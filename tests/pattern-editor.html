@@ -97,6 +97,9 @@ document.getElementById('app').onload = function() {
         delete oldProject.patternPreset;
         delete oldProject.patternLocked;
         delete oldProject.brimHeight;
+        delete oldProject.patternOffset;
+        delete oldProject.repeatHeight;
+        delete oldProject.repeatWidth;
         oldProject.cells[0][0] = 2;
         const oldProjectJson = JSON.stringify(oldProject);
         localStorage.setItem('petelka-project-v1', oldProjectJson);
@@ -110,6 +113,7 @@ document.getElementById('app').onload = function() {
             assert(!oldDoc.querySelector('input[name=patternPreset]:checked'), 'Old project unexpectedly selected a preset');
             assert(oldDoc.getElementById('patternLock').getAttribute('aria-pressed') === 'false', 'Old project unexpectedly locked');
             assert(oldDoc.getElementById('brimHeight').value === '5', 'Old project brim default missing');
+            assert(oldDoc.getElementById('patternOffset').value === '0' && oldDoc.getElementById('repeatHeight').value === '' && oldDoc.getElementById('repeatWidth').value === '', 'Old project placement changed');
             assert(localStorage.getItem('petelka-project-v1') === oldProjectJson, 'Old project was overwritten');
             document.getElementById('result').textContent = 'PASS';
           } catch (error) {

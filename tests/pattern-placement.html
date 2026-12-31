@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pattern placement test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+    };
+    const rows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
+    const foreground = () => {
+      const path = d.querySelector('#hatPatternRow0 path[fill="#344f57"]');
+      return path ? (path.getAttribute('d').match(/M/g) || []).length : 0;
+    };
+    let saved;
+    w.Storage.prototype.setItem = (key, value) => { saved = JSON.parse(value); };
+    w.confirm = () => true;
+    el('reset').click();
+    d.querySelector('input[name=patternPreset][value=vertical]').click();
+    const drawing = [...el('grid').children].map(cell => cell.style.backgroundColor).join(';');
+    assert(el('patternOffset').value === '0' && el('repeatHeight').value === '' && el('repeatWidth').value === '', 'Default placement');
+    assert(rows().length === 45 && foreground() > 8, 'Automatic placement changed');
+    const initial = rows()[0].transform.baseVal.consolidate().matrix;
+
+    input('patternOffset', '4');
+    const shifted = rows()[0].transform.baseVal.consolidate().matrix;
+    assert(rows().length === 41 && Math.abs(shifted.f - (initial.f - 4 * initial.d)) < 0.001, 'Vertical offset');
+    assert(el('rowSuggestionNote').textContent.includes('41 р.'), 'Height suggestions ignore offset');
+    input('repeatHeight', '2');
+    input('repeatWidth', '1');
+    assert(rows().length === 24 && el('rowRepeats').textContent === '2', 'Manual vertical repeats');
+    assert(el('repeats').textContent === '1' && foreground() === 8, 'Manual repeats around the hat');
+    assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Placement changed the drawing');
+    input('previewRotation', '180');
+    assert(foreground() === 0, 'Unused side is not plain after rotation');
+    input('previewRotation', '0');
+
+    input('repeatHeight', '10');
+    input('repeatWidth', '8');
+    assert(rows().length === 41 && el('rowRepeats').textContent === '3 + 5 р.', 'Clipped height count');
+    assert(el('repeats').textContent === '6 + 15 п.', 'Clipped width count');
+    assert(el('placementError').textContent.includes('по высоте') && el('placementError').textContent.includes('по кругу'), 'Missing overflow warning');
+    input('patternOffset', '50');
+    assert(rows().length === 0 && el('repeats').textContent === '0' && el('placementError').textContent.includes('Отступ'), 'Offset outside the hat');
+    input('repeatHeight', '0');
+    assert(rows().length === 0 && el('placementError').textContent.includes('целый'), 'Invalid repeat must not fall back to auto');
+
+    input('patternOffset', '4');
+    input('repeatHeight', '2');
+    input('repeatWidth', '1');
+    el('patternLock').click();
+    input('patternOffset', '5');
+    assert(saved.patternLocked && saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1, 'Placement was not saved');
+    assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Locked drawing changed');
+
+    localStorage.setItem('petelka-project-v1', JSON.stringify(saved));
+    const restored = document.createElement('iframe');
+    restored.style.width = '390px';
+    restored.onload = () => {
+      try {
+        const doc = restored.contentDocument;
+        assert(doc.getElementById('patternOffset').value === '5', 'Offset not restored');
+        assert(doc.getElementById('repeatHeight').value === '2' && doc.getElementById('repeatWidth').value === '1', 'Repeats not restored');
+        assert(doc.querySelectorAll('#hat g[clip-path] use').length === 24, 'Restored placement not rendered');
+        assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Mobile layout overflows horizontally');
+        restored.contentWindow.confirm = () => true;
+        doc.getElementById('patternLock').click();
+        doc.getElementById('reset').click();
+        assert(doc.getElementById('patternOffset').value === '0' && doc.getElementById('repeatHeight').value === '' && doc.getElementById('repeatWidth').value === '', 'New project retains old placement');
+        document.getElementById('result').textContent = 'PASS';
+      } catch (error) {
+        document.getElementById('result').textContent = `FAIL: ${error.message}`;
+      }
+    };
+    restored.src = '../';
+    document.body.append(restored);
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>
