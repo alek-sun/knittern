@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Parameter relations test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const linked = id => el(id).closest('label').classList.contains('relation-linked');
+    const result = id => el(id).parentElement.classList.contains('relation-result');
+    const input = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+    };
+    w.confirm = () => true;
+    if (el('patternLock').getAttribute('aria-pressed') === 'true') el('patternLock').click();
+    el('reset').click();
+
+    el('hatHeight').focus();
+    assert(linked('hatRows') && linked('gaugeRows') && result('height'), 'Height relation is missing');
+    assert(!linked('headCircumference'), 'Unrelated width field is highlighted');
+    el('headCircumference').focus();
+    assert(linked('gaugeStitches') && linked('stretch') && result('calculatedStitches'), 'Automatic stitch calculation is missing');
+    assert(d.querySelector('.advanced-settings > summary').classList.contains('relation-linked'), 'Hidden manual field is not indicated');
+
+    el('stitches').value = '100';
+    el('stitches').dispatchEvent(new w.Event('input'));
+    assert(linked('stitches') && !linked('stretch') && !result('calculatedStitches'), 'Manual stitch count did not override the calculation');
+    el('gaugeStitches').focus();
+    assert(linked('stitches') && result('circumference') && !result('calculatedStitches'), 'Manual stitch count and gauge relation is incorrect');
+    input('stitches', '');
+    assert(result('calculatedStitches'), 'Automatic calculation relation was not restored');
+
+    el('repeatHeight').focus();
+    assert(linked('patternRows') && linked('patternOffset') && linked('brimHeight') && result('rowRepeats'), 'Vertical placement relation is missing');
+    el('repeatWidth').focus();
+    assert(linked('patternCols') && result('repeats') && !linked('repeatHeight'), 'Width placement relation is incorrect');
+    input('brim', 'no');
+    el('repeatHeight').focus();
+    assert(!linked('brimHeight'), 'Hidden brim height is still highlighted');
+
+    const heightLabel = el('hatHeight').closest('label');
+    heightLabel.dispatchEvent(new w.PointerEvent('pointerenter', {pointerType:'mouse'}));
+    assert(linked('gaugeRows') && !linked('patternRows'), 'Mouse hover does not show the hovered relation');
+    heightLabel.dispatchEvent(new w.PointerEvent('pointerleave', {pointerType:'mouse'}));
+    assert(linked('patternRows') && !linked('gaugeRows'), 'Focus relation was not restored after hover');
+    el('repeatHeight').blur();
+    assert(!d.querySelector('.relation-linked, .relation-result'), 'Highlights remain after leaving the fields');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

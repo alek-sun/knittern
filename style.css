@@ -108,3 +108,8 @@ input:hover,select:hover{border-color:#8baaa0}
 @media(max-width:430px){.preset-list{grid-template-columns:1fr 1fr}.generator-actions{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.preset-content{transition:none}}
 .brand-mark{background:none;border-radius:0}
+.page-heading p.relationship-hint{margin-top:5px;font-size:11px;color:#526c69}
+label.relation-linked{color:#254d46}
+label.relation-linked>input,label.relation-linked>select{border-color:#45796b;background-color:#f0f7f3;box-shadow:0 0 0 2px #c5ded1}
+.relation-result{background:#d9ebe1;box-shadow:0 0 0 4px #d9ebe1;border-radius:2px}
+summary.relation-linked{color:#254d46;background:#e6f3eb;box-shadow:0 0 0 4px #e6f3eb;border-radius:2px}

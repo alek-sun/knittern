@@ -391,6 +391,55 @@ fields.forEach(id => $(id).addEventListener('input', () => {
 ['patternCols','patternRows'].forEach(id => $(id).addEventListener('change', () => {
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
+let focusedRelation = '', hoveredRelation = '';
+function showRelations(id) {
+  document.querySelectorAll('.relation-linked, .relation-result').forEach(el => el.classList.remove('relation-linked', 'relation-result'));
+  if (!id) return;
+  const manual = $('stitches').value !== '';
+  const brimFields = state.brim === 'no' ? ['brim'] : ['brim', 'brimHeight'];
+  const groups = [
+    {fields:['hatHeight','hatRows','gaugeRows'], results:['height']},
+    ...(manual
+      ? [{fields:['stitches','headCircumference'], results:[]}, {fields:['stitches','stretch'], results:[]}]
+      : [{fields:['stitches','headCircumference','stretch'], results:[]}]),
+    manual
+      ? {fields:['stitches'], results:['calculatedStitches','summaryStitches']}
+      : {fields:['headCircumference','gaugeStitches','stretch'], results:['calculatedStitches','circumference','summaryStitches']},
+    ...(manual ? [{fields:['stitches','gaugeStitches'], results:['circumference']}] : []),
+    {fields:state.brim === 'no' ? brimFields : [...brimFields,'hatHeight'], results:state.brim === 'no' ? [] : ['summaryBrim']},
+    {fields:['patternCols','repeatWidth'], results:['calculatedStitches','summaryStitches','summaryPattern','repeats']},
+    {fields:['patternRows','repeatHeight','patternOffset','hatRows',...brimFields], results:['summaryPattern','rowRepeats']}
+  ];
+  const linked = new Set(), results = new Set();
+  groups.filter(group => group.fields.includes(id)).forEach(group => {
+    group.fields.forEach(field => linked.add(field));
+    group.results.forEach(result => results.add(result));
+  });
+  linked.delete(id);
+  linked.forEach(field => {
+    const label = $(field).closest('label');
+    label.classList.add('relation-linked');
+    for (let parent = label.parentElement; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS' && !parent.open) parent.querySelector('summary').classList.add('relation-linked');
+    }
+  });
+  results.forEach(result => $(result).parentElement.classList.add('relation-result'));
+}
+fields.forEach(id => {
+  const field = $(id), label = field.closest('label');
+  label.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    hoveredRelation = id; showRelations(id);
+  });
+  label.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (hoveredRelation === id) hoveredRelation = '';
+    showRelations(focusedRelation);
+  });
+  field.addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
+  field.addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
+});
+['stitches','brim'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;

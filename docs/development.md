@@ -72,6 +72,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [`tests/height-repeats.html`](../tests/height-repeats.html) | Подсказки по высоте, подворот и защита рисунка. |
 | [`tests/pattern-editor.html`](../tests/pattern-editor.html) | Заготовки, изменение размеров, отмену и совместимость сохранений. |
 | [`tests/pattern-placement.html`](../tests/pattern-placement.html) | Размещение и поворот узора, ограничения, сохранение и мобильную ширину. |
+| [`tests/parameter-relations.html`](../tests/parameter-relations.html) | Подсветку связанных полей и результатов, включая ручной ввод петель. |
 | [`tests/preview-brim.html`](../tests/preview-brim.html) | Масштаб подворота и сужение узора к макушке. |
 | [`tests/rotation-listener.html`](../tests/rotation-listener.html) | Количество перерисовок при повороте. |
 
