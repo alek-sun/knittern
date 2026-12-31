@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -79,16 +79,23 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       <div class="generator">
         <fieldset class="preset-fieldset">
           <legend>Начните с готового узора</legend>
-          <p>Выберите рисунок: он сразу заменит текущий узор. Миниатюры показывают размер вашей сетки и цвета нити.</p>
+          <p>Выберите рисунок. При изменении размера он перестроится под новый раппорт. Прокрутите список, чтобы увидеть все варианты.</p>
           <div class="preset-list" id="patternPresets"></div>
         </fieldset>
         <div class="generator-actions">
-          <p>Применённый узор можно изменить вручную. В маленькой сетке мотив упрощается.</p>
+          <p id="patternStatus" role="status">В маленькой сетке сложные мотивы упрощаются. Защитите рисунок, чтобы он не заменился.</p>
         </div>
       </div>
       <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
       <p class="grid-error validation" id="gridError" role="status"></p>
-      <div class="editor-footer"><div class="tip"><span>✦</span><p><strong>Попробуйте свой рисунок</strong><br>Выберите цвет и закрасьте клетки. Размер раппорта можно изменить.</p></div><button id="clear" class="button outline">Очистить узор</button></div>
+      <div class="editor-footer">
+        <div class="tip"><span>✦</span><p><strong>Создайте свой рисунок</strong><br>Защита не мешает рисовать вручную.</p></div>
+        <div class="editor-actions">
+          <button id="patternLock" class="button outline" type="button" aria-pressed="false">Защитить рисунок</button>
+          <button id="undoPattern" class="button outline" type="button" title="Отмена доступна до обновления страницы" disabled>Отменить</button>
+          <button id="clear" class="button outline" type="button">Очистить узор</button>
+        </div>
+      </div>
     </section>
     <aside class="preview">
       <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
@@ -104,6 +111,6 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
   </div>
   <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
 </main>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

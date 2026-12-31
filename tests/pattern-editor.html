@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Pattern editor test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    let saved;
+    w.Storage.prototype.setItem = function(key, value) {
+      if (key === 'petelka-project-v1') saved = JSON.parse(value);
+    };
+    w.confirm = () => true;
+    el('reset').click();
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
+    const snapshot = () => [...el('grid').children].map(cell => cell.style.backgroundColor).join(',');
+    const choose = kind => d.querySelector(`input[name=patternPreset][value="${kind}"]`).click();
+    const resize = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+      el(id).dispatchEvent(new w.Event('change'));
+    };
+    const presets = [...d.querySelectorAll('input[name=patternPreset]')].map(input => input.value);
+    assert(presets.length >= 17, 'Missing new presets');
+    const original = snapshot();
+    choose('snowflake');
+    assert(snapshot() !== original && saved.patternPreset === 'snowflake', 'Preset not applied');
+    el('undoPattern').click();
+    assert(snapshot() === original && el('undoPattern').disabled, 'Undo preset');
+    choose('star');
+    const star = snapshot();
+    resize('patternCols', '9');
+    assert(el('grid').children.length === 9 * 12, 'Resize');
+    const preview = d.querySelector('input[value=star] + .preset-content svg');
+    const sample = d.createElement('span');
+    [...preview.querySelectorAll('rect')].forEach((rect, index) => {
+      sample.style.backgroundColor = rect.getAttribute('fill');
+      assert(el('grid').children[index].style.backgroundColor === sample.style.backgroundColor, 'Preset did not regenerate');
+    });
+    el('undoPattern').click();
+    assert(el('patternCols').value === '16' && snapshot() === star, 'Undo resize');
+    d.querySelectorAll('.swatch')[2].click();
+    const cells = el('grid').children;
+    cells[0].dispatchEvent(new w.PointerEvent('pointerdown', {button:0, bubbles:true}));
+    cells[1].dispatchEvent(new w.PointerEvent('pointerenter', {bubbles:true}));
+    w.dispatchEvent(new w.PointerEvent('pointerup', {bubbles:true}));
+    assert(snapshot() !== star, 'Drawing did not change cells');
+    el('undoPattern').click();
+    assert(snapshot() === star, 'Undo must restore the whole stroke');
+    el('patternLock').click();
+    assert(saved.patternLocked && el('clear').disabled && el('reset').disabled, 'Lock state');
+    assert(d.querySelectorAll('input[name=patternPreset]:disabled').length === presets.length, 'Presets must be locked');
+    const lockedFirst = el('grid').children[0].style.backgroundColor;
+    resize('patternCols', '18');
+    assert(el('patternCols').value === '18', 'Locked pattern cannot be enlarged');
+    assert(el('grid').children[0].style.backgroundColor === lockedFirst, 'Locked pattern was regenerated');
+    resize('patternCols', '2');
+    assert(el('patternCols').value === '18' && el('gridError').textContent.includes('защит'), 'Lock did not prevent cropping');
+    el('undoPattern').click();
+    assert(el('patternCols').value === '16' && snapshot() === star && saved.patternLocked, 'Undo while locked');
+    el('grid').children[0].click();
+    assert(snapshot() !== star, 'Locked pattern must remain editable');
+    el('undoPattern').click();
+    assert(snapshot() === star, 'Undo drawing while locked');
+    el('patternLock').click();
+    el('clear').click();
+    assert(new Set([...el('grid').children].map(cell => cell.style.backgroundColor)).size === 1, 'Clear');
+    el('undoPattern').click();
+    assert(snapshot() === star, 'Undo clear');
+    for (const [cols, rows] of [[2, 2], [16, 12], [32, 24]]) {
+      resize('patternCols', String(cols));
+      resize('patternRows', String(rows));
+      for (const kind of presets) {
+        choose(kind);
+        const colors = new Set([...el('grid').children].map(cell => cell.style.backgroundColor));
+        assert(el('grid').children.length === cols * rows && colors.size >= 2, `${kind}: ${cols}x${rows}`);
+        const thumbnail = d.querySelector(`input[value="${kind}"] + .preset-content svg`);
+        assert(thumbnail.querySelectorAll('rect').length === cols * rows, `${kind}: thumbnail size`);
+        [...thumbnail.querySelectorAll('rect')].forEach((rect, index) => {
+          sample.style.backgroundColor = rect.getAttribute('fill');
+          assert(el('grid').children[index].style.backgroundColor === sample.style.backgroundColor, `${kind}: thumbnail at ${cols}x${rows}`);
+        });
+      }
+    }
+    el('patternLock').click();
+    localStorage.setItem('petelka-project-v1', JSON.stringify(saved));
+    const restoredApp = document.createElement('iframe');
+    restoredApp.onload = () => {
+      try {
+        const restored = restoredApp.contentDocument;
+        assert(restored.getElementById('patternLock').getAttribute('aria-pressed') === 'true', 'Lock not restored');
+        assert(restored.querySelector('input[name=patternPreset]:checked').value === saved.patternPreset, 'Preset not restored');
+        const oldProject = {...saved};
+        delete oldProject.patternPreset;
+        delete oldProject.patternLocked;
+        oldProject.cells[0][0] = 2;
+        const oldProjectJson = JSON.stringify(oldProject);
+        localStorage.setItem('petelka-project-v1', oldProjectJson);
+        const oldApp = document.createElement('iframe');
+        oldApp.onload = () => {
+          try {
+            const oldDoc = oldApp.contentDocument;
+            const expected = oldDoc.createElement('span');
+            expected.style.backgroundColor = oldProject.colors[2];
+            assert(oldDoc.getElementById('grid').children[0].style.backgroundColor === expected.style.backgroundColor, 'Old project drawing changed');
+            assert(!oldDoc.querySelector('input[name=patternPreset]:checked'), 'Old project unexpectedly selected a preset');
+            assert(oldDoc.getElementById('patternLock').getAttribute('aria-pressed') === 'false', 'Old project unexpectedly locked');
+            assert(localStorage.getItem('petelka-project-v1') === oldProjectJson, 'Old project was overwritten');
+            document.getElementById('result').textContent = 'PASS';
+          } catch (error) {
+            document.getElementById('result').textContent = `FAIL: ${error.message}`;
+          }
+        };
+        oldApp.src = '../';
+        document.body.append(oldApp);
+      } catch (error) {
+        document.getElementById('result').textContent = `FAIL: ${error.message}`;
+      }
+    };
+    restoredApp.src = '../';
+    document.body.append(restoredApp);
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', stretch: 10, patternCols: 16, patternRows: 12, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -19,12 +19,17 @@ try {
     state = {...state, hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', ...saved};
   }
 } catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
-let active = 1, drawing = false, selectedPreset = 'diamonds';
+let active = 1, drawing = false, strokeRecorded = false;
+const patternHistory = [];
 const presets = [
   ['diamonds', 'Ромбы'], ['zigzag', 'Зигзаг'], ['checker', 'Шахматный'],
   ['dots', 'Горошек'], ['stripes', 'Горизонтальные полосы'], ['vertical', 'Вертикальные полосы'],
-  ['diagonal', 'Диагональные полосы'], ['cross', 'Крестики'], ['heart', 'Сердечки']
+  ['diagonal', 'Диагональные полосы'], ['cross', 'Крестики'], ['heart', 'Сердечки'],
+  ['snowflake', 'Снежинка'], ['star', 'Звезда'], ['leaf', 'Лист'], ['fir', 'Ёлочка'],
+  ['flower', 'Цветок'], ['braid', 'Плетёнка'], ['waves', 'Волны'], ['rosette', 'Розетка']
 ];
+if (!presets.some(([kind]) => kind === state.patternPreset)) state.patternPreset = '';
+state.patternLocked = state.patternLocked === true;
 const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
@@ -89,9 +94,31 @@ function renderPalette() {
     const group = document.createElement('div'); group.className = 'color-group'; group.append(swatch, picker); palette.append(group);
   });
 }
+function updatePatternControls() {
+  $('patternLock').textContent = state.patternLocked ? 'Рисунок защищён' : 'Защитить рисунок';
+  $('patternLock').setAttribute('aria-pressed', String(state.patternLocked));
+  $('patternStatus').textContent = state.patternLocked
+    ? 'Защита включена: заготовки и очистка недоступны. Рисовать вручную можно.'
+    : 'В маленькой сетке сложные мотивы упрощаются. Защитите рисунок, чтобы он не заменился.';
+  $('clear').disabled = state.patternLocked;
+  $('reset').disabled = state.patternLocked;
+  $('reset').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
+  $('undoPattern').disabled = patternHistory.length === 0;
+}
+function rememberPattern() {
+  patternHistory.push({
+    cells: state.cells.map(row => [...row]),
+    patternCols: state.patternCols,
+    patternRows: state.patternRows,
+    patternPreset: state.patternPreset
+  });
+  if (patternHistory.length > 50) patternHistory.shift();
+  updatePatternControls();
+}
 function paint(cell) {
   const y = Number(cell.dataset.y), x = Number(cell.dataset.x);
   if (state.cells[y][x] === active) return;
+  if (!strokeRecorded) { rememberPattern(); strokeRecorded = true; }
   state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; renderPreview(); save();
 }
 function renderGrid(updatePresets = true) {
@@ -100,16 +127,16 @@ function renderGrid(updatePresets = true) {
   for (let y = 0; y < state.patternRows; y++) for (let x = 0; x < state.patternCols; x++) {
     const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'cell'; cell.dataset.x = x; cell.dataset.y = y;
     cell.style.backgroundColor = state.colors[state.cells[y][x]]; cell.setAttribute('aria-label', `Ряд ${state.patternRows-y}, петля ${x+1}`);
-    cell.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); drawing = true; paint(cell); });
+    cell.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); drawing = true; strokeRecorded = false; paint(cell); });
     cell.addEventListener('pointerenter', () => { if (drawing) paint(cell); });
-    cell.addEventListener('click', e => { if (e.detail === 0) paint(cell); });
+    cell.addEventListener('click', e => { if (e.detail === 0) { strokeRecorded = false; paint(cell); strokeRecorded = false; } });
     grid.append(cell);
   }
   $('gridSize').textContent = `${state.patternCols} ПЕТЕЛЬ × ${state.patternRows} РЯДОВ`;
   if (updatePresets) renderPresets();
 }
-window.addEventListener('pointerup', () => { drawing = false; });
-window.addEventListener('pointercancel', () => { drawing = false; });
+window.addEventListener('pointerup', () => { drawing = false; strokeRecorded = false; });
+window.addEventListener('pointercancel', () => { drawing = false; strokeRecorded = false; });
 function renderPreview() {
   const svg = $('hat'), ns = 'http://www.w3.org/2000/svg';
   svg.replaceChildren();
@@ -191,12 +218,7 @@ function renderCalculations() {
       const button = document.createElement('button');
       button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${size} п.`;
       button.setAttribute('aria-label', `Выбрать раппорт шириной ${size} петель`);
-      button.addEventListener('click', () => {
-        if (size < state.patternCols && state.cells.some(row => row.slice(size).some(cell => cell !== 0)) && !confirm('При уменьшении раппорта часть рисунка будет удалена. Продолжить?')) return;
-        resizeGrid(size, state.patternRows); $('patternCols').value = size;
-        $('gridError').textContent = valid('patternRows') ? '' : 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.';
-        renderGrid(); renderPreview(); renderCalculations(); save();
-      });
+      button.addEventListener('click', () => applyPatternSize(size, state.patternRows));
       suggestions.append(button);
     }
   }
@@ -209,19 +231,29 @@ function resizeGrid(cols, rows) {
   }));
   state.patternCols = cols; state.patternRows = rows; state.cells = next;
 }
+function applyPatternSize(cols, rows) {
+  const removesDrawing = state.cells.some((row, y) => row.some((cell, x) => cell !== 0 && (x >= cols || y < state.patternRows - rows)));
+  if (state.patternLocked && removesDrawing) {
+    $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
+    $('gridError').textContent = 'Размер удалит часть защищённого рисунка. Сначала снимите защиту.';
+    return;
+  }
+  $('gridError').textContent = '';
+  $('patternCols').value = cols; $('patternRows').value = rows;
+  if (cols === state.patternCols && rows === state.patternRows) return;
+  rememberPattern();
+  if (state.patternPreset && !state.patternLocked) {
+    state.cells = generatePattern(state.patternPreset, cols, rows);
+    state.patternCols = cols; state.patternRows = rows;
+  } else {
+    resizeGrid(cols, rows);
+  }
+  renderGrid(); renderPreview(); renderCalculations(); save();
+}
 fields.forEach(id => $(id).addEventListener('input', () => {
   const el = $(id);
   if (id === 'patternCols' || id === 'patternRows') {
     $('gridError').textContent = valid('patternCols') && valid('patternRows') ? '' : 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.';
-    if (valid(id)) {
-      const cols = id === 'patternCols' ? Number(el.value) : state.patternCols;
-      const rows = id === 'patternRows' ? Number(el.value) : state.patternRows;
-      const removesDrawing = state.cells.some((row, y) => row.some((cell, x) => cell !== 0 && (x >= cols || y < state.patternRows - rows)));
-      if (removesDrawing && !confirm('При уменьшении раппорта часть рисунка будет удалена. Продолжить?')) {
-        el.value = state[id]; return;
-      }
-      resizeGrid(cols, rows); renderGrid(); renderPreview(); renderCalculations(); save();
-    }
     return;
   }
   if (id === 'hatRows') state.heightSource = 'rows';
@@ -234,6 +266,9 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   else state[id] = valid(id) ? Number(el.value) : '';
   if (['hatRows','hatHeight','gaugeRows'].includes(id)) syncHeight();
   renderCalculations(); renderPreview(); save();
+}));
+['patternCols','patternRows'].forEach(id => $(id).addEventListener('change', () => {
+  if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
@@ -253,6 +288,36 @@ function generatePattern(kind, cols, rows) {
       const hx = nx * 1.25, hy = -ny * 1.25 + 0.15;
       return (hx * hx + hy * hy - 1) ** 3 - hx * hx * hy ** 3 < 0 ? 1 : 0;
     }
+    const radius = Math.hypot(nx, ny), angle = Math.atan2(ny, nx);
+    if (kind === 'snowflake') {
+      const line = Math.min(Math.abs(nx), Math.abs(ny), Math.abs(Math.abs(nx) - Math.abs(ny)));
+      const branches = Math.abs(Math.abs(nx) + Math.abs(ny) - 0.75) < 0.12;
+      return radius < 0.85 && (line < 0.12 || (branches && Math.max(Math.abs(nx), Math.abs(ny)) > 0.28)) ? 1 : 0;
+    }
+    if (kind === 'star') return radius < 0.48 + 0.22 * Math.cos(5 * angle + Math.PI / 2) ? 1 : 0;
+    if (kind === 'leaf') {
+      if (Math.abs(nx) > 0.7 * (1 - Math.abs(ny))) return 0;
+      return Math.abs(nx) < 0.12 ? 2 : 1;
+    }
+    if (kind === 'fir') {
+      if (ny > 0.55) return Math.abs(nx) < 0.13 && ny < 0.9 ? 2 : 0;
+      const level = ((ny + 1) * 2.5) % 1;
+      return ny > -0.85 && Math.abs(nx) < (0.25 + (ny + 1) * 0.3) * (0.5 + level * 0.5) ? 1 : 0;
+    }
+    if (kind === 'flower') {
+      if (radius < 0.18) return 2;
+      return radius < 0.40 + 0.22 * Math.cos(6 * angle) ? 1 : 0;
+    }
+    if (kind === 'braid') {
+      const curve = 0.42 * Math.sin((ny + 1) * Math.PI);
+      if (Math.abs(nx - curve) < 0.17) return 1;
+      return Math.abs(nx + curve) < 0.17 ? 2 : 0;
+    }
+    if (kind === 'waves') return Math.abs(ny - 0.45 * Math.sin(nx * Math.PI)) < 0.18 ? 1 : 0;
+    if (kind === 'rosette') {
+      if (radius < 0.18) return 2;
+      return radius < 0.65 && (Math.abs(nx) < 0.15 || Math.abs(ny) < 0.15 || Math.abs(Math.abs(nx) - Math.abs(ny)) < 0.14) ? 1 : 0;
+    }
     const dx = Math.abs((x + 0.5) / cols - 0.5) * 2;
     const dy = Math.abs((y + 0.5) / rows - 0.5) * 2;
     return dx + dy < 0.75 ? 1 : 0;
@@ -269,10 +334,15 @@ function renderPresets() {
     const label = document.createElement('label');
     label.className = 'preset';
     const input = document.createElement('input');
-    input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === selectedPreset;
+    input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === state.patternPreset;
+    input.disabled = state.patternLocked;
     input.addEventListener('click', () => {
-      selectedPreset = kind;
-      state.cells = generatePattern(kind, state.patternCols, state.patternRows);
+      if (state.patternLocked) return;
+      const next = generatePattern(kind, state.patternCols, state.patternRows);
+      if (kind === state.patternPreset && next.every((row, y) => row.every((cell, x) => cell === state.cells[y][x]))) return;
+      rememberPattern();
+      state.patternPreset = kind;
+      state.cells = next;
       renderGrid(false); renderPreview(); save();
     });
     const content = document.createElement('span'); content.className = 'preset-content';
@@ -292,8 +362,23 @@ function renderPresets() {
   });
 }
 $('clear').addEventListener('click', () => {
-  if (state.cells.some(row => row.some(cell => cell !== 0)) && !confirm('Очистить рисунок? Это действие нельзя отменить.')) return;
+  if (state.patternLocked || (!state.patternPreset && state.cells.every(row => row.every(cell => cell === 0)))) return;
+  rememberPattern();
+  state.patternPreset = '';
   state.cells = Array.from({length:state.patternRows}, () => Array(state.patternCols).fill(0)); renderGrid(); renderPreview(); save();
 });
-$('reset').addEventListener('click', () => { if (!confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; setFields(); syncHeight(); $('gridError').textContent = ''; $('yarnError').textContent = ''; renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
-setFields(); syncHeight(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
+$('patternLock').addEventListener('click', () => {
+  state.patternLocked = !state.patternLocked;
+  $('gridError').textContent = '';
+  updatePatternControls(); renderPresets(); save();
+});
+$('undoPattern').addEventListener('click', () => {
+  const previous = patternHistory.pop();
+  if (!previous) return;
+  Object.assign(state, previous);
+  $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
+  $('gridError').textContent = '';
+  updatePatternControls(); renderGrid(); renderPreview(); renderCalculations(); save();
+});
+$('reset').addEventListener('click', () => { if (state.patternLocked || !confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; patternHistory.length = 0; setFields(); syncHeight(); $('gridError').textContent = ''; $('yarnError').textContent = ''; updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
+setFields(); syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
