@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -71,7 +71,13 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <p id="heightHelp" class="yarn-note" role="status"></p>
         <div id="validation" class="validation" role="status"></div>
         <div class="calculation"><div><span>Петель по кругу</span><strong id="calculatedStitches">—</strong></div><div><span>Окружность полотна</span><strong id="circumference">—</strong></div><div><span>Высота полотна</span><strong id="height">—</strong></div><p id="calculationNote"></p></div>
-        <div class="suggestions"><p class="small-heading">Раппорты без остатка</p><div id="repeatSuggestions" class="suggestion-list"></div><p id="suggestionNote" class="yarn-note"></p></div>
+        <div class="suggestions">
+          <p class="small-heading">Раппорты без остатка</p>
+          <p class="suggestion-label">По ширине</p>
+          <div id="repeatSuggestions" class="suggestion-list"></div><p id="suggestionNote" class="yarn-note"></p>
+          <p class="suggestion-label">По высоте</p>
+          <div id="rowRepeatSuggestions" class="suggestion-list"></div><p id="rowSuggestionNote" class="yarn-note"></p>
+        </div>
       </section>
     </aside>
     <section class="editor">
@@ -109,12 +115,12 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
         <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
       </div>
-      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p></div>
+      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div><span>Повторов в высоту</span><strong id="rowRepeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p><p id="rowRepeatNote"></p></div>
       <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
   <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
 </main>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

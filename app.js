@@ -74,6 +74,20 @@ function stitchCount() {
   const count = Math.round(Number($('headCircumference').value) * (1 - Number($('stretch').value) / 100) * Number($('gaugeStitches').value) / 10);
   return count >= 8 && count <= 300 ? count : null;
 }
+function brimError() {
+  if (state.brim === 'no') return '';
+  if (!valid('brimHeight')) return 'Укажите высоту подворота больше нуля.';
+  if (!valid('hatHeight')) return 'Укажите высоту шапки, чтобы рассчитать подворот.';
+  if (Number($('brimHeight').value) >= Number($('hatHeight').value)) return 'Высота подворота должна быть меньше высоты шапки.';
+  return '';
+}
+function brimRatio() {
+  if (state.brim === 'no') return 0;
+  return brimError() ? null : Number($('brimHeight').value) / Number($('hatHeight').value);
+}
+function visiblePatternRows(totalRows, ratio) {
+  return Math.round(totalRows * (1 - ratio));
+}
 function renderPalette() {
   const palette = $('palette'); palette.replaceChildren();
   state.colors.forEach((color, i) => {
@@ -154,15 +168,12 @@ function renderPreview() {
   svg.replaceChildren();
   function node(name, attrs, parent = svg) { const el = document.createElementNS(ns, name); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
   const hasBrim = state.brim !== 'no';
-  let brimError = '';
-  if (hasBrim && !valid('brimHeight')) brimError = 'Укажите высоту подворота больше нуля.';
-  else if (hasBrim && !valid('hatHeight')) brimError = 'Укажите высоту шапки, чтобы рассчитать подворот.';
-  else if (hasBrim && Number($('brimHeight').value) >= Number($('hatHeight').value)) brimError = 'Высота подворота должна быть меньше высоты шапки.';
+  const error = brimError();
   $('brimSettings').hidden = !hasBrim;
-  $('brimError').textContent = brimError;
-  $('brimHeight').setAttribute('aria-invalid', String(Boolean(brimError)));
+  $('brimError').textContent = error;
+  $('brimHeight').setAttribute('aria-invalid', String(Boolean(error)));
   $('brimSummary').hidden = !hasBrim;
-  const ratio = hasBrim && !brimError ? Number($('brimHeight').value) / Number($('hatHeight').value) : 0;
+  const ratio = brimRatio() ?? 0;
   $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см · ${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}%` : '—';
   const top = 34, hatBottom = 275, brimTop = hatBottom - (hatBottom - top) * ratio;
   const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
@@ -174,11 +185,12 @@ function renderPreview() {
   const totalRows = Number.isInteger(state.hatRows) && state.hatRows >= 1 && state.hatRows <= 300 ? state.hatRows : 60;
   $('previewAssumptions').textContent = [
     stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '',
-    brimError ? 'Подворот не показан: ' + brimError : ''
+    error ? 'Подворот не показан: ' + error : ''
   ].filter(Boolean).join(' ');
   const rotation = Number($('previewRotation').value) % 360;
-  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = (hatBottom - top) / totalRows;
-  const visibleRows = Math.ceil((brimTop - top) / cellH - 1e-10);
+  const start = rotation * count / 360, half = count / 2, end = start + half;
+  const visibleRows = visiblePatternRows(totalRows, ratio);
+  const cellH = visibleRows ? (brimTop - top) / visibleRows : 0;
   const columns = [];
   for (let col = Math.floor(start); col < Math.ceil(end); col++) {
     const left = Math.max(col, start), right = Math.min(col + 1, end);
@@ -255,6 +267,32 @@ function renderCalculations() {
     }
   }
   $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : suggestions.childElementCount ? 'Выберите ширину, чтобы изменить раппорт в редакторе.' : 'Точных раппортов от 2 до 32 петель нет. Измените число петель вручную или поправку.';
+  const ratio = brimRatio();
+  const rows = valid('hatRows') && ratio !== null ? visiblePatternRows(Number($('hatRows').value), ratio) : null;
+  const rowSuggestions = $('rowRepeatSuggestions'); rowSuggestions.replaceChildren();
+  if (rows !== null && rows > 0) {
+    const whole = Math.floor(rows / state.patternRows), rest = rows % state.patternRows;
+    $('rowRepeats').textContent = `${whole}${rest ? ` + ${rest} р.` : ''}`;
+    const area = state.brim === 'no' ? 'в высоту' : 'над подворотом';
+    const rowCount = `${state.brim === 'no' ? '' : '≈ '}${rows} р.`;
+    $('rowRepeatNote').textContent = rest
+      ? `${rowCount} ${area}: ${whole} полных повторов и ещё ${rest} р. узора.`
+      : `${rowCount} ${area}: узор укладывается без остатка.`;
+    for (let size = 2; size <= 24; size++) {
+      if (rows % size !== 0) continue;
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${size} р.`;
+      button.setAttribute('aria-label', `Выбрать раппорт высотой ${size} рядов`);
+      button.addEventListener('click', () => applyPatternSize(state.patternCols, size));
+      rowSuggestions.append(button);
+    }
+    const countNote = state.brim === 'no' ? `${rows} р. в высоту.` : `≈ ${rows} р. над подворотом, округлено до целого ряда.`;
+    $('rowSuggestionNote').textContent = `${countNote} ${rowSuggestions.childElementCount ? 'Выберите высоту раппорта.' : 'Нет подходящих раппортов от 2 до 24 рядов.'}`;
+  } else {
+    $('rowRepeats').textContent = '—';
+    $('rowRepeatNote').textContent = '';
+    $('rowSuggestionNote').textContent = rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
+  }
 }
 function resizeGrid(cols, rows) {
   const next = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {

@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Height repeat calculation test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+    };
+    const sizes = () => [...el('rowRepeatSuggestions').querySelectorAll('button')].map(button => Number.parseInt(button.textContent, 10));
+    const choose = size => [...el('rowRepeatSuggestions').querySelectorAll('button')].find(button => button.textContent === `${size} р.`).click();
+    const previewRows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
+    w.Storage.prototype.setItem = function() {};
+    w.confirm = () => true;
+    el('reset').click();
+
+    assert(sizes().join(',') === '3,5,9,15', 'Expected divisors for 45 rows above brim');
+    assert(el('rowRepeats').textContent === '3 + 9 р.', 'Incorrect vertical remainder');
+    assert(previewRows().length === 45, 'Preview does not use rows above brim');
+    choose(9);
+    assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5', 'Choosing a repeat height');
+    assert(el('rowRepeatNote').textContent.includes('без остатка'), 'Missing full-repeat status');
+
+    input('brim', 'no');
+    assert(sizes().join(',') === '2,3,4,5,6,10,12,15,20', 'Expected divisors for 60 rows without brim');
+    input('hatRows', '47');
+    assert(sizes().length === 0 && el('rowSuggestionNote').textContent.includes('Нет подходящих'), 'Prime row count');
+    assert(el('rowRepeats').textContent === '5 + 2 р.', 'Prime row count remainder');
+    input('hatRows', '');
+    assert(sizes().length === 0 && el('rowRepeats').textContent === '—', 'Missing height must not use a preview fallback');
+
+    input('gaugeRows', '24');
+    input('hatRows', '50');
+    input('brim', 'yes');
+    assert(el('hatHeight').value === '20.83', 'Expected rounded centimeter height');
+    assert(sizes().join(',') === '2,19', 'Brim row rounding');
+    assert(previewRows().length === 38, 'Preview and suggested row count disagree');
+    const lastRow = previewRows().at(-1).transform.baseVal.consolidate().matrix;
+    assert(Math.abs(lastRow.f - 34) < 0.001, 'Pattern rows do not fit entirely above brim');
+    input('brimHeight', '25');
+    assert(sizes().length === 0 && el('rowRepeats').textContent === '—', 'Invalid brim must not produce suggestions');
+    input('brimHeight', '5');
+
+    input('brim', 'no');
+    input('hatRows', '60');
+    d.querySelector('input[name=patternPreset][value=star]').click();
+    el('patternLock').click();
+    choose(2);
+    assert(el('patternRows').value === '9' && el('gridError').textContent.includes('защит'), 'Locked drawing was cropped');
+    el('patternLock').click();
+    choose(2);
+    assert(el('patternRows').value === '2' && el('rowRepeats').textContent === '30', 'Unlocked resize');
+    el('undoPattern').click();
+    assert(el('patternRows').value === '9', 'Undo repeat-height change');
+
+    input('brim', 'yes');
+    input('hatHeight', '20');
+    input('brimHeight', '19.9');
+    assert(previewRows().length === 0 && sizes().length === 0, 'No full row above a very tall brim');
+    assert(el('rowSuggestionNote').textContent.includes('меньше одного ряда'), 'Missing short-height explanation');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

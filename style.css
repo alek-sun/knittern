@@ -62,6 +62,8 @@ input:hover,select:hover{border-color:#8baaa0}
 .height-inputs{margin-top:13px}
 .height-inputs+p{margin-top:9px}
 .brim-settings{margin-top:13px}
+.suggestions .suggestion-label{margin:12px 0 7px;font-size:11px;font-weight:700;color:#415a64}
+.preview-detail p+p{margin-top:6px}
 .preview-detail #brimSummary[hidden]{display:none}
 .rotation-control{padding:16px 21px 0}
 .rotation-control>div{display:flex;justify-content:space-between;align-items:center}
