@@ -66,7 +66,7 @@ function paint(cell) {
   if (state.cells[y][x] === active) return;
   state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; renderPreview(); save();
 }
-function renderGrid() {
+function renderGrid(updatePresets = true) {
   const grid = $('grid'); grid.replaceChildren();
   grid.style.gridTemplateColumns = `repeat(${state.patternCols}, 22px)`;
   for (let y = 0; y < state.patternRows; y++) for (let x = 0; x < state.patternCols; x++) {
@@ -78,7 +78,7 @@ function renderGrid() {
     grid.append(cell);
   }
   $('gridSize').textContent = `${state.patternCols} ПЕТЕЛЬ × ${state.patternRows} РЯДОВ`;
-  renderPresets();
+  if (updatePresets) renderPresets();
 }
 window.addEventListener('pointerup', () => { drawing = false; });
 window.addEventListener('pointercancel', () => { drawing = false; });
@@ -213,7 +213,11 @@ function renderPresets() {
     label.className = 'preset';
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === selectedPreset;
-    input.addEventListener('change', () => { selectedPreset = kind; });
+    input.addEventListener('click', () => {
+      selectedPreset = kind;
+      state.cells = generatePattern(kind, state.patternCols, state.patternRows);
+      renderGrid(false); renderPreview(); save();
+    });
     const content = document.createElement('span'); content.className = 'preset-content';
     const preview = document.createElementNS(ns, 'svg');
     preview.setAttribute('viewBox', `0 0 ${state.patternCols} ${state.patternRows}`);
@@ -230,11 +234,6 @@ function renderPresets() {
     content.append(preview, title); label.append(input, content); list.append(label);
   });
 }
-$('generate').addEventListener('click', () => {
-  if (!confirm('Заменить текущий рисунок готовым узором?')) return;
-  state.cells = generatePattern(selectedPreset, state.patternCols, state.patternRows);
-  renderGrid(); renderPreview(); save();
-});
 $('clear').addEventListener('click', () => {
   if (state.cells.some(row => row.some(cell => cell !== 0)) && !confirm('Очистить рисунок? Это действие нельзя отменить.')) return;
   state.cells = Array.from({length:state.patternRows}, () => Array(state.patternCols).fill(0)); renderGrid(); renderPreview(); save();
