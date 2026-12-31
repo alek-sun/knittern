@@ -20,23 +20,8 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
   <div class="page-heading"><div><p class="breadcrumb">МОЙ ПРОЕКТ <span> / </span> КОНСТРУКТОР</p><h1>Шапка с вашим узором</h1><p>Продумайте размер, нарисуйте раппорт и посмотрите, как он сложится.</p></div><div class="heading-note"><span>✳</span> Сделано для ваших идей</div></div>
   <div class="workspace">
     <aside class="settings">
-      <section>
-        <div class="section-title"><div><h2>Размер и плотность</h2><p>По вашему связанному образцу</p></div><span class="section-icon">↗</span></div>
-        <div class="input-grid">
-          <label>Петель в шапке<input id="stitches" type="number" min="8" max="300" step="1"><span>петель по окружности</span></label>
-          <label>Рядов в высоту<input id="hatRows" type="number" min="1" max="300" step="1"><span>рядов до макушки</span></label>
-        </div>
-        <div class="divider"></div>
-        <p class="small-heading">Плотность образца <span>на 10 × 10 см</span></p>
-        <div class="input-grid">
-          <label>Петли<input id="gaugeStitches" type="number" min="1" max="100" step="0.1"><span>петель на 10 см</span></label>
-          <label>Ряды<input id="gaugeRows" type="number" min="1" max="100" step="0.1"><span>рядов на 10 см</span></label>
-        </div>
-        <div id="validation" class="validation" role="status"></div>
-        <div class="calculation"><div><span>Окружность полотна</span><strong id="circumference">—</strong></div><div><span>Высота полотна</span><strong id="height">—</strong></div><p>Без учёта растяжения, резинки и убавок. Измерьте плотность после обработки образца.</p></div>
-      </section>
       <section class="yarn-section">
-        <div class="section-title"><div><h2>Ваша пряжа</h2><p>Запишите данные с этикетки</p></div><span class="section-icon">✳</span></div>
+        <div class="section-title"><div><h2>1. Пряжа и образец</h2><p>Запишите данные с этикетки</p></div><span class="section-icon">✳</span></div>
         <label>Производитель<input id="maker" type="text" maxlength="100" placeholder="Например, название бренда"></label>
         <label>Название пряжи<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
         <label>Состав<input id="composition" type="text" maxlength="100" placeholder="Например, 100% шерсть"></label>
@@ -46,6 +31,31 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         </div>
         <p id="yarnError" class="validation" role="status"></p>
         <p class="yarn-note">Данные сохраняются вместе с проектом. Расход пряжи не рассчитывается: данных для точной оценки недостаточно.</p>
+        <div class="divider"></div>
+        <p class="small-heading">Плотность образца <span>на 10 × 10 см, если известна</span></p>
+        <div class="input-grid">
+          <label>Петли<input id="gaugeStitches" type="number" min="1" max="100" step="any" placeholder="—"><span>петель на 10 см</span></label>
+          <label>Ряды<input id="gaugeRows" type="number" min="1" max="100" step="any" placeholder="—"><span>рядов на 10 см</span></label>
+        </div>
+        <p class="yarn-note">Измерьте образец после обработки. Для расчёта петель нужна только плотность по ширине.</p>
+      </section>
+      <section class="design-section">
+        <div class="section-title"><div><h2>2. Параметры шапки</h2><p>Настройте посадку и форму</p></div><span class="section-icon">↗</span></div>
+        <div class="input-grid">
+          <label>Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><span>см</span></label>
+          <label>Спицы<input id="needleSize" type="number" min="0.5" max="20" step="any" placeholder="—"><span>мм</span></label>
+          <label>Высота<select id="hatStyle"><option value="">Не выбрана</option><option value="low">Низкая</option><option value="high">Высокая</option></select></label>
+          <label>Подворот<select id="brim"><option value="">Не выбран</option><option value="yes">С подворотом</option><option value="no">Без подворота</option></select></label>
+        </div>
+        <p class="yarn-note">Форма и размер спиц сохраняются в проекте, но не определяют число рядов или убавки.</p>
+        <label>Поправка на растяжение<input id="stretch" type="number" min="0" max="50" step="1"><span>% меньше обхвата головы; зависит от пряжи и узора</span></label>
+        <div class="divider"></div>
+        <p class="small-heading">3. Расчёт петель</p>
+        <label>Петли вручную <input id="stitches" type="number" min="8" max="300" step="1" placeholder="Необязательно"><span>Если указаны, используются вместо расчёта</span></label>
+        <label>Рядов в высоту <input id="hatRows" type="number" min="1" max="300" step="1" placeholder="Необязательно"><span>Для расчёта высоты полотна</span></label>
+        <div id="validation" class="validation" role="status"></div>
+        <div class="calculation"><div><span>Петель по кругу</span><strong id="calculatedStitches">—</strong></div><div><span>Окружность полотна</span><strong id="circumference">—</strong></div><div><span>Высота полотна</span><strong id="height">—</strong></div><p id="calculationNote"></p></div>
+        <div class="suggestions"><p class="small-heading">Раппорты без остатка</p><div id="repeatSuggestions" class="suggestion-list"></div><p id="suggestionNote" class="yarn-note"></p></div>
       </section>
     </aside>
     <section class="editor">
@@ -53,6 +63,11 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       <div class="toolbar">
         <div><span class="toolbar-label">Цвет нити</span><div class="palette" id="palette"></div></div>
         <div class="grid-settings"><label>Петли <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Ряды <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
+      </div>
+      <div class="generator">
+        <label>Готовый геометрический узор<select id="patternPreset"><option value="diamonds">Ромбы</option><option value="zigzag">Зигзаг</option><option value="checker">Шахматный</option></select></label>
+        <button id="generate" class="button outline" type="button">Создать узор</button>
+        <p>Узор заполняет текущий раппорт и заменяет рисунок. При очень малом размере мотив упрощается.</p>
       </div>
       <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="grid" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
       <p class="grid-error validation" id="gridError" role="status"></p>
@@ -62,7 +77,7 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       <div class="preview-head"><div><h2>Как это выглядит</h2><p>Предварительная схема</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
       <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span>ВИД СПЕРЕДИ</span><span>2D / СХЕМА</span></div></div>
       <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><p id="repeatNote"></p></div>
-      <div class="preview-disclaimer"><span>ⓘ</span><p>Это схематичный вид, не фотография. Форма макушки и посадка готовой шапки могут отличаться.</p></div>
+      <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. Форма, высота и посадка готовой шапки могут отличаться; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
   <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
