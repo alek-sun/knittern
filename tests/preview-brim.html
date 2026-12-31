@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Brim preview test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    w.Storage.prototype.setItem = function() {};
+    for (const [brim, bottom] of [['yes', 231], ['no', 242]]) {
+      const select = d.getElementById('brim');
+      select.value = brim;
+      select.dispatchEvent(new w.Event('input'));
+      const hat = d.getElementById('hat');
+      const firstRow = hat.querySelector('g[clip-path] use');
+      const transform = firstRow.getAttribute('transform').match(/translate\(0 ([\d.]+)\) scale\(1 ([\d.]+)\)/);
+      assert(transform && Math.abs(Number(transform[1]) + Number(transform[2]) - bottom) < 0.0001, `${brim}: wrong first row position`);
+      const outline = [...hat.children].find(node => node.tagName === 'path' && node.getAttribute('stroke') === '#60746e');
+      assert(outline && outline.getAttribute('d').endsWith(' Z'), `${brim}: bottom outline is missing`);
+    }
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

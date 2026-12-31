@@ -122,7 +122,8 @@ function renderPreview() {
   const totalRows = Number.isInteger(state.hatRows) && state.hatRows >= 1 && state.hatRows <= 300 ? state.hatRows : 60;
   $('previewAssumptions').textContent = stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '';
   const rotation = Number($('previewRotation').value) % 360;
-  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = 208 / totalRows;
+  const bottom = state.brim !== 'no' ? 231 : 242;
+  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = (bottom - 34) / totalRows;
   const columns = [];
   for (let col = Math.floor(start); col < Math.ceil(end); col++) {
     const left = Math.max(col, start), right = Math.min(col + 1, end);
@@ -143,9 +144,9 @@ function renderPreview() {
     });
   }
   for (let row = 0; row < totalRows; row++) {
-    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(0 ${242 - (row + 1) * cellH}) scale(1 ${cellH})`}, group);
+    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(0 ${bottom - (row + 1) * cellH}) scale(1 ${cellH})`}, group);
   }
-  node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242',fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
+  node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242 Z',fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
   if (state.brim !== 'no') {
     node('rect', {x:42,y:231,width:216,height:44,rx:9,fill:state.colors[0],stroke:'#60746e','stroke-width':'2'}, svg);
     const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'});
