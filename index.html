@@ -17,30 +17,35 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
   <div class="header-right"><span class="saved" id="saved">● Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
 </header>
 <main>
-  <div class="page-heading"><div><p class="breadcrumb">МОЙ ПРОЕКТ <span> / </span> КОНСТРУКТОР</p><h1>Шапка с вашим узором</h1><p>Продумайте размер, нарисуйте раппорт и посмотрите, как он сложится.</p></div><div class="heading-note"><span>✳</span> Сделано для ваших идей</div></div>
+  <div class="page-heading"><div><h1>Шапка с вашим узором</h1><p>Настройте размер, нарисуйте узор и посмотрите, как он будет повторяться.</p></div><div class="heading-note"><span>✳</span> Сделано для ваших идей</div></div>
   <div class="workspace">
     <aside class="settings">
       <section class="yarn-section">
-        <div class="section-title"><div><h2>1. Пряжа и образец</h2><p>Запишите данные с этикетки</p></div><span class="section-icon">✳</span></div>
-        <label>Производитель<input id="maker" type="text" maxlength="100" placeholder="Например, название бренда"></label>
-        <label>Название пряжи<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
-        <label>Состав<input id="composition" type="text" maxlength="100" placeholder="Например, 100% шерсть"></label>
-        <div class="input-grid">
-          <label>Метраж<input id="length" type="number" min="1" max="10000" placeholder="—"><span>метров в мотке</span></label>
-          <label>Вес<input id="weight" type="number" min="1" max="10000" placeholder="—"><span>граммов в мотке</span></label>
-        </div>
-        <p id="yarnError" class="validation" role="status"></p>
-        <p class="yarn-note">Данные сохраняются вместе с проектом. Расход пряжи не рассчитывается: данных для точной оценки недостаточно.</p>
-        <div class="divider"></div>
-        <p class="small-heading">Плотность образца <span>на 10 × 10 см, если известна</span></p>
+        <div class="section-title"><div><h2>Ваш образец</h2><p>Начните с плотности вязания</p></div><span class="section-icon" aria-hidden="true">✳</span></div>
+        <p class="example-note"><strong>Не знаете, что указать?</strong> В новом проекте стоят примерные значения. Замените их своими мерками и данными образца для расчёта.</p>
+        <p class="small-heading">Плотность <span>на 10 × 10 см</span></p>
         <div class="input-grid">
           <label>Петли<input id="gaugeStitches" type="number" min="1" max="100" step="any" placeholder="—"><span>петель на 10 см</span></label>
           <label>Ряды<input id="gaugeRows" type="number" min="1" max="100" step="any" placeholder="—"><span>рядов на 10 см</span></label>
         </div>
-        <p class="yarn-note">Измерьте образец после обработки. Для расчёта петель нужна только плотность по ширине.</p>
+        <p class="yarn-note">Свяжите и измерьте образец после стирки. Посчитайте петли и ряды на 10 см.</p>
+        <details class="yarn-details">
+          <summary>Данные о пряже <span>необязательно</span></summary>
+          <div class="yarn-details-content">
+            <label>Производитель<input id="maker" type="text" maxlength="100" placeholder="Например, название бренда"></label>
+            <label>Название пряжи<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
+            <label>Состав<input id="composition" type="text" maxlength="100" placeholder="Например, 100% шерсть"></label>
+            <div class="input-grid">
+              <label>Метраж<input id="length" type="number" min="1" max="10000" placeholder="—"><span>метров в мотке</span></label>
+              <label>Вес<input id="weight" type="number" min="1" max="10000" placeholder="—"><span>граммов в мотке</span></label>
+            </div>
+            <p id="yarnError" class="validation" role="status"></p>
+            <p class="yarn-note">Данные сохраняются вместе с проектом. Расход пряжи не рассчитывается.</p>
+          </div>
+        </details>
       </section>
       <section class="design-section">
-        <div class="section-title"><div><h2>2. Параметры шапки</h2><p>Настройте посадку и форму</p></div><span class="section-icon">↗</span></div>
+        <div class="section-title"><div><h2>Размер шапки</h2><p>Мерки и желаемая посадка</p></div><span class="section-icon" aria-hidden="true">↗</span></div>
         <div class="input-grid">
           <label>Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><span>см</span></label>
           <label>Спицы<input id="needleSize" type="number" min="0.5" max="20" step="any" placeholder="—"><span>мм</span></label>
@@ -50,7 +55,7 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <p class="yarn-note">Форма и размер спиц сохраняются в проекте, но не определяют число рядов или убавки.</p>
         <label>Поправка на растяжение<input id="stretch" type="number" min="0" max="50" step="1"><span>% меньше обхвата головы; зависит от пряжи и узора</span></label>
         <div class="divider"></div>
-        <p class="small-heading">3. Расчёт петель</p>
+        <p class="small-heading">Расчёт полотна</p>
         <label>Петли вручную <input id="stitches" type="number" min="8" max="300" step="1" placeholder="Необязательно"><span>Если указаны, используются вместо расчёта</span></label>
         <label>Рядов в высоту <input id="hatRows" type="number" min="1" max="300" step="1" placeholder="Необязательно"><span>Для расчёта высоты полотна</span></label>
         <div id="validation" class="validation" role="status"></div>
@@ -59,22 +64,22 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       </section>
     </aside>
     <section class="editor">
-      <div class="editor-heading"><div><div class="editor-label">ВАШ РАППОРТ <span>●</span> РЕДАКТОР</div><h2>Нарисуйте узор</h2><p>Одна клетка — одна петля. Узор повторяется по полотну.</p></div><div class="stitch-stamp"><b>✳</b><span>создано<br>вручную</span></div></div>
+      <div class="editor-heading"><div><h2>Нарисуйте узор</h2><p>Раппорт — это часть узора, которая повторяется. Одна клетка — одна петля.</p></div><div class="stitch-stamp" aria-hidden="true"><b>✳</b><span>создано<br>вручную</span></div></div>
       <div class="toolbar">
-        <div><span class="toolbar-label">Цвет нити</span><div class="palette" id="palette"></div></div>
-        <div class="grid-settings"><label>Петли <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Ряды <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
+        <div><span class="toolbar-label">Выберите цвет нити</span><div class="palette" id="palette"></div><span class="palette-hint">Значок под цветом меняет оттенок</span></div>
+        <div class="grid-settings"><label>Петель в узоре <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Рядов в узоре <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
       </div>
       <div class="generator">
-        <label>Готовый геометрический узор<select id="patternPreset"><option value="diamonds">Ромбы</option><option value="zigzag">Зигзаг</option><option value="checker">Шахматный</option></select></label>
+        <label>Начните с готового узора<select id="patternPreset"><option value="diamonds">Ромбы</option><option value="zigzag">Зигзаг</option><option value="checker">Шахматный</option><option value="dots">Горошек</option><option value="stripes">Горизонтальные полосы</option><option value="vertical">Вертикальные полосы</option><option value="diagonal">Диагональные полосы</option><option value="cross">Крестики</option><option value="heart">Сердечки</option></select></label>
         <button id="generate" class="button outline" type="button">Создать узор</button>
-        <p>Узор заполняет текущий раппорт и заменяет рисунок. При очень малом размере мотив упрощается.</p>
+        <p>Узор подстроится под размер сетки и заменит рисунок. Его можно изменить вручную; в маленькой сетке мотив упрощается.</p>
       </div>
-      <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="grid" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
+      <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам</span></div></div>
       <p class="grid-error validation" id="gridError" role="status"></p>
       <div class="editor-footer"><div class="tip"><span>✦</span><p><strong>Попробуйте свой рисунок</strong><br>Выберите цвет и закрасьте клетки. Размер раппорта можно изменить.</p></div><button id="clear" class="button outline">Очистить узор</button></div>
     </section>
     <aside class="preview">
-      <div class="preview-head"><div><h2>Как это выглядит</h2><p>Предварительная схема</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
+      <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
       <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span>ВИД СПЕРЕДИ</span><span>2D / СХЕМА</span></div></div>
       <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><p id="repeatNote"></p></div>
       <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. Форма, высота и посадка готовой шапки могут отличаться; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
