@@ -20,6 +20,7 @@ document.getElementById('app').onload = function() {
     w.confirm = () => true;
     el('reset').click();
     assert(el('hatHeight').value === '20' && el('hatRows').value === '60', 'Wrong defaults');
+    input('brim', 'no');
     input('hatHeight', '24');
     assert(el('hatRows').value === '72' && saved.heightSource === 'cm', 'Centimeters to rows');
     assert(d.querySelectorAll('#hat g[clip-path] use').length === 72, 'Preview row count');

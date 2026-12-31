@@ -61,6 +61,8 @@ input:hover,select:hover{border-color:#8baaa0}
 @media(prefers-reduced-motion:reduce){.button,.repeat-choice,.swatch,input,select{transition:none}}
 .height-inputs{margin-top:13px}
 .height-inputs+p{margin-top:9px}
+.brim-settings{margin-top:13px}
+.preview-detail #brimSummary[hidden]{display:none}
 .rotation-control{padding:16px 21px 0}
 .rotation-control>div{display:flex;justify-content:space-between;align-items:center}
 .rotation-control output{font-size:12px;font-weight:700;color:#31544d}

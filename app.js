@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -30,7 +30,7 @@ const presets = [
 ];
 if (!presets.some(([kind]) => kind === state.patternPreset)) state.patternPreset = '';
 state.patternLocked = state.patternLocked === true;
-const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','maker','yarn','composition','length','weight'];
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
   catch (error) { $('saved').textContent = 'Не удалось сохранить проект на устройстве'; }
@@ -56,7 +56,7 @@ function syncHeight() {
     } else if (rows !== null && (rows < 1 || rows > 300)) {
       help.textContent = 'Расчёт должен давать от 1 до 300 рядов. Измените высоту или плотность.';
     } else {
-      help.textContent = 'Ряды рассчитываются по плотности образца и округляются до целого числа.';
+      help.textContent = 'Ряды рассчитываются по плотности и округляются. Дополнительная длина на подворот не учитывается.';
     }
   } else {
     state.hatHeight = valid('hatRows') && valid('gaugeRows')
@@ -65,7 +65,7 @@ function syncHeight() {
     $('hatHeight').value = state.hatHeight;
     help.textContent = valid('hatRows') && !valid('gaugeRows')
       ? 'Укажите плотность по рядам, чтобы рассчитать высоту в сантиметрах.'
-      : 'Высота рассчитывается по плотности образца. Убавки и подворот не учитываются.';
+      : 'Высота рассчитывается по плотности образца. Дополнительная длина на подворот и убавки не учитываются.';
   }
 }
 function stitchCount() {
@@ -137,20 +137,48 @@ function renderGrid(updatePresets = true) {
 }
 window.addEventListener('pointerup', () => { drawing = false; strokeRecorded = false; });
 window.addEventListener('pointercancel', () => { drawing = false; strokeRecorded = false; });
+function crownScale(y) {
+  if (y >= 164) return 1;
+  let low = 0, high = 1;
+  for (let i = 0; i < 16; i++) {
+    const t = (low + high) / 2, u = 1 - t;
+    const curveY = u ** 3 * 164 + 3 * u ** 2 * t * 77 + 3 * u * t ** 2 * 34 + t ** 3 * 34;
+    if (curveY > y) low = t; else high = t;
+  }
+  const t = (low + high) / 2, u = 1 - t;
+  const curveX = u ** 3 * 48 + 3 * u ** 2 * t * 48 + 3 * u * t ** 2 * 88 + t ** 3 * 150;
+  return Math.max(0, (150 - curveX) / 102);
+}
 function renderPreview() {
   const svg = $('hat'), ns = 'http://www.w3.org/2000/svg';
   svg.replaceChildren();
   function node(name, attrs, parent = svg) { const el = document.createElementNS(ns, name); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
+  const hasBrim = state.brim !== 'no';
+  let brimError = '';
+  if (hasBrim && !valid('brimHeight')) brimError = 'Укажите высоту подворота больше нуля.';
+  else if (hasBrim && !valid('hatHeight')) brimError = 'Укажите высоту шапки, чтобы рассчитать подворот.';
+  else if (hasBrim && Number($('brimHeight').value) >= Number($('hatHeight').value)) brimError = 'Высота подворота должна быть меньше высоты шапки.';
+  $('brimSettings').hidden = !hasBrim;
+  $('brimError').textContent = brimError;
+  $('brimHeight').setAttribute('aria-invalid', String(Boolean(brimError)));
+  $('brimSummary').hidden = !hasBrim;
+  const ratio = hasBrim && !brimError ? Number($('brimHeight').value) / Number($('hatHeight').value) : 0;
+  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см · ${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}%` : '—';
+  const top = 34, hatBottom = 275, brimTop = hatBottom - (hatBottom - top) * ratio;
+  const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
   const defs = node('defs', {}); const clip = node('clipPath', {id:'hatClip'}, defs);
-  node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242 Z'}, clip);
-  node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242 Z', fill:state.colors[0]}, svg);
+  node('path', {d:outline}, clip);
+  node('path', {d:outline, fill:state.colors[0]}, svg);
   const group = node('g', {'clip-path':'url(#hatClip)'});
   const count = stitchCount() ?? 96;
   const totalRows = Number.isInteger(state.hatRows) && state.hatRows >= 1 && state.hatRows <= 300 ? state.hatRows : 60;
-  $('previewAssumptions').textContent = stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '';
+  $('previewAssumptions').textContent = [
+    stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '',
+    brimError ? 'Подворот не показан: ' + brimError : ''
+  ].filter(Boolean).join(' ');
   const rotation = Number($('previewRotation').value) % 360;
-  const bottom = state.brim !== 'no' ? 231 : 242;
-  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = (bottom - 34) / totalRows;
+  const start = rotation * count / 360, half = count / 2, end = start + half, cellH = (hatBottom - top) / totalRows;
+  const visibleRows = Math.ceil((brimTop - top) / cellH - 1e-10);
   const columns = [];
   for (let col = Math.floor(start); col < Math.ceil(end); col++) {
     const left = Math.max(col, start), right = Math.min(col + 1, end);
@@ -158,7 +186,7 @@ function renderPreview() {
     const x2 = 150 + 102 * Math.sin((right - start) / half * Math.PI - Math.PI / 2);
     columns.push({stitch: col % count, x: x1, width: Math.min(252, x2 + 0.05) - x1});
   }
-  for (let row = 0; row < Math.min(totalRows, state.patternRows); row++) {
+  for (let row = 0; row < Math.min(visibleRows, state.patternRows); row++) {
     const patternRow = state.cells[(state.patternRows - 1 - (row % state.patternRows) + state.patternRows) % state.patternRows];
     const rowGroup = node('g', {id:`hatPatternRow${row}`}, defs);
     const paths = state.colors.map(() => []);
@@ -170,14 +198,18 @@ function renderPreview() {
       if (segments.length) node('path', {d:segments.join(''), fill:state.colors[color]}, rowGroup);
     });
   }
-  for (let row = 0; row < totalRows; row++) {
-    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(0 ${bottom - (row + 1) * cellH}) scale(1 ${cellH})`}, group);
+  for (let row = 0; row < visibleRows; row++) {
+    const y = brimTop - (row + 1) * cellH;
+    const scale = crownScale((Math.max(top, y) + y + cellH) / 2);
+    node('use', {href:`#hatPatternRow${row % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
   }
-  node('path', {d:'M48 242 L48 164 C48 77 88 34 150 34 C212 34 252 77 252 164 L252 242 Z',fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
-  if (state.brim !== 'no') {
-    node('rect', {x:42,y:231,width:216,height:44,rx:9,fill:state.colors[0],stroke:'#60746e','stroke-width':'2'}, svg);
-    const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'});
-    for(let x=51;x<255;x+=7) node('line',{x1:x,y1:237,x2:x,y2:269},ribs);
+  node('path', {d:outline,fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
+  if (ratio) {
+    const height = hatBottom - brimTop, inset = Math.min(6, height / 4);
+    const brimGroup = node('g', brimTop < 164 ? {'clip-path':'url(#hatClip)'} : {});
+    node('rect', {x:42,y:brimTop,width:216,height,rx:Math.min(9, height / 2),fill:state.colors[0],stroke:'#60746e','stroke-width':'2'}, brimGroup);
+    const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'}, brimGroup);
+    for(let x=51;x<255;x+=7) node('line',{x1:x,y1:brimTop + inset,x2:x,y2:hatBottom - inset},ribs);
   }
   node('ellipse',{cx:150,cy:293,rx:95,ry:7,fill:'#c9d8cf',opacity:'.55'});
 }

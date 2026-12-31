@@ -7,19 +7,58 @@
 document.getElementById('app').onload = function() {
   try {
     const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
-    w.Storage.prototype.setItem = function() {};
-    for (const [brim, bottom] of [['yes', 231], ['no', 242]]) {
-      const select = d.getElementById('brim');
-      select.value = brim;
-      select.dispatchEvent(new w.Event('input'));
-      const hat = d.getElementById('hat');
-      const firstRow = hat.querySelector('g[clip-path] use');
-      const transform = firstRow.getAttribute('transform').match(/translate\(0 ([\d.]+)\) scale\(1 ([\d.]+)\)/);
-      assert(transform && Math.abs(Number(transform[1]) + Number(transform[2]) - bottom) < 0.0001, `${brim}: wrong first row position`);
+    const input = (id, value) => {
+      el(id).value = value;
+      el(id).dispatchEvent(new w.Event('input'));
+    };
+    const close = (actual, expected) => Math.abs(actual - expected) < 0.001;
+    let saved;
+    w.Storage.prototype.setItem = (key, value) => { saved = JSON.parse(value); };
+    w.confirm = () => true;
+    el('reset').click();
+    const hat = el('hat');
+    const rows = () => [...hat.querySelectorAll('g[clip-path] use')];
+    const matrix = row => row.transform.baseVal.consolidate().matrix;
+    const band = () => hat.querySelector('rect[rx]');
+    const checkBottom = expected => {
+      const first = matrix(rows()[0]);
+      assert(close(first.f + first.d, expected), 'Pattern starts at the wrong height');
       const outline = [...hat.children].find(node => node.tagName === 'path' && node.getAttribute('stroke') === '#60746e');
-      assert(outline && outline.getAttribute('d').endsWith(' Z'), `${brim}: bottom outline is missing`);
-    }
+      assert(outline && outline.getAttribute('d').endsWith(' Z'), 'Bottom outline is missing');
+    };
+    input('brim', 'yes');
+    assert(el('brimHeight').value === '5', 'Wrong default brim height');
+    assert(close(Number(band().getAttribute('height')), 241 * 0.25), 'Default brim is not 25% of hat height');
+    assert(el('summaryBrim').textContent.includes('25%'), 'Missing brim proportion');
+    checkBottom(275 - 241 * 0.25);
+    const base = matrix(rows()[0]);
+    const crown = matrix(rows()[rows().length - 1]);
+    assert(close(base.a, 1) && crown.a > 0 && crown.a < 0.5, 'Pattern does not narrow at the crown');
+    assert(close(crown.e + 150 * crown.a, 150), 'Crown is not centered');
+    const scales = rows().map(row => matrix(row).a);
+    assert(scales.every((scale, i) => i === 0 || scale <= scales[i - 1] + 0.0001), 'Crown narrowing is not gradual');
+    input('previewRotation', '120');
+    assert(close(matrix(rows()[rows().length - 1]).a, crown.a), 'Rotation changed crown geometry');
+    input('brimHeight', '10');
+    assert(close(Number(band().getAttribute('height')), 241 * 0.5), 'Brim did not resize');
+    assert(band().parentElement.getAttribute('clip-path') === 'url(#hatClip)', 'Tall brim extends beyond crown');
+    assert(el('summaryBrim').textContent.includes('50%') && saved.brimHeight === 10, 'Brim height not saved');
+    checkBottom(275 - 241 * 0.5);
+    input('hatHeight', '25');
+    assert(close(Number(band().getAttribute('height')), 241 * 0.4), 'Brim does not follow hat height');
+    input('brimHeight', '25');
+    assert(!band() && el('brimError').textContent && el('previewAssumptions').textContent.includes('не показан'), 'Invalid brim must not be shown');
+    input('brimHeight', '');
+    assert(!band() && el('brimError').textContent, 'Missing brim height must not be shown');
+    input('brimHeight', '5');
+    assert(band() && !el('brimError').textContent, 'Brim did not recover');
+    input('brim', 'no');
+    assert(!band() && el('brimSettings').hidden && el('brimSummary').hidden, 'Brim controls should be hidden');
+    checkBottom(275);
+    input('brim', 'yes');
+    assert(el('brimHeight').value === '5' && band(), 'Brim height not restored after toggling');
     document.getElementById('result').textContent = 'PASS';
   } catch (error) {
     document.getElementById('result').textContent = `FAIL: ${error.message}`;

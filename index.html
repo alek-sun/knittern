@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -55,13 +55,17 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
           <label>Высота<select id="hatStyle"><option value="">Не выбрана</option><option value="low">Низкая</option><option value="high">Высокая</option></select></label>
           <label>Подворот<select id="brim"><option value="">Не выбран</option><option value="yes">С подворотом</option><option value="no">Без подворота</option></select></label>
         </div>
+        <div id="brimSettings" class="brim-settings">
+          <label>Высота подворота<input id="brimHeight" type="number" min="0.1" max="3000" step="any" aria-describedby="brimHint brimError"><span id="brimHint">см в готовом виде</span></label>
+          <p id="brimError" class="validation" role="status"></p>
+        </div>
         <p class="yarn-note">Форма и размер спиц сохраняются в проекте, но не определяют число рядов или убавки.</p>
         <label>Поправка на растяжение<input id="stretch" type="number" min="0" max="50" step="1"><span>% меньше обхвата головы; зависит от пряжи и узора</span></label>
         <div class="divider"></div>
         <p class="small-heading">Расчёт полотна</p>
         <label>Петли вручную <input id="stitches" type="number" min="8" max="300" step="1" placeholder="Необязательно"><span>Если указаны, используются вместо расчёта</span></label>
         <div class="input-grid height-inputs">
-          <label>Высота полотна<input id="hatHeight" type="number" min="0.1" max="3000" step="any" placeholder="—"><span>см</span></label>
+          <label>Высота полотна<input id="hatHeight" type="number" min="0.1" max="3000" step="any" placeholder="—"><span>см в готовом виде</span></label>
           <label>Рядов в высоту<input id="hatRows" type="number" min="1" max="300" step="1" placeholder="—"><span>рядов</span></label>
         </div>
         <p id="heightHelp" class="yarn-note" role="status"></p>
@@ -105,12 +109,12 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
         <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
       </div>
-      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><p id="repeatNote"></p></div>
-      <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. Форма, высота и посадка готовой шапки могут отличаться; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
+      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p></div>
+      <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
   <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
 </main>
-<script src="app.js?v=8"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>
