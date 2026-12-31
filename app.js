@@ -123,14 +123,14 @@ function renderPreview() {
     const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'});
     for(let x=51;x<255;x+=7) node('line',{x1:x,y1:237,x2:x,y2:269},ribs);
   }
-  $('previewRotation').addEventListener('input', () => {
-    const angle = $('previewRotation').value;
-    $('rotationValue').textContent = `${angle}°`;
-    $('previewAngleLabel').textContent = `ПОВОРОТ ${angle}°`;
-    renderPreview();
-  });
   node('ellipse',{cx:150,cy:293,rx:95,ry:7,fill:'#c9d8cf',opacity:'.55'});
 }
+$('previewRotation').addEventListener('input', () => {
+  const angle = $('previewRotation').value;
+  $('rotationValue').textContent = `${angle}°`;
+  $('previewAngleLabel').textContent = `ПОВОРОТ ${angle}°`;
+  renderPreview();
+});
 function renderCalculations() {
   const count = stitchCount();
   const numericFields = ['stitches','hatRows','gaugeStitches','gaugeRows','headCircumference','needleSize','stretch'];

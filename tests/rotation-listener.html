@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rotation listener test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const hat = d.getElementById('hat'), slider = d.getElementById('previewRotation');
+    const replaceChildren = hat.replaceChildren;
+    let renders = 0;
+    hat.replaceChildren = function(...args) {
+      renders++;
+      return replaceChildren.apply(this, args);
+    };
+    for (let angle = 10; angle <= 200; angle += 10) {
+      const before = renders;
+      slider.value = angle;
+      slider.dispatchEvent(new w.Event('input'));
+      if (renders - before !== 1) throw new Error(`Angle ${angle}: expected one render, got ${renders - before}`);
+      if (d.getElementById('rotationValue').textContent !== `${angle}°`) throw new Error(`Angle ${angle}: incorrect label`);
+    }
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>
