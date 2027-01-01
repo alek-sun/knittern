@@ -20,7 +20,7 @@ const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) =
     let w = await load(), d = w.document;
     const root = () => d.documentElement;
     const options = [...d.querySelectorAll('input[name=theme]')].map(option => option.value);
-    assert(options.length === 6 && root().dataset.theme === options[0], 'Default scheme');
+    assert(options.length === 10 && root().dataset.theme === options[0], 'Default scheme');
     const seen = new Set();
     options.forEach(name => {
       d.querySelector(`input[name=theme][value=${name}]`).click();
@@ -36,9 +36,9 @@ const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) =
     const colors = w.eval('JSON.stringify(state.colors)');
     w.confirm = () => { throw new Error('Unexpected confirmation'); };
     d.getElementById('reset').click();
-    assert(root().dataset.theme === 'night', 'New project reset the scheme');
+    assert(root().dataset.theme === options.at(-1), 'New project reset the scheme');
     w = await load(); d = w.document;
-    assert(root().dataset.theme === 'night' && d.querySelector('input[name=theme]:checked').value === 'night', 'The scheme was not remembered');
+    assert(root().dataset.theme === options.at(-1) && d.querySelector('input[name=theme]:checked').value === options.at(-1), 'The scheme was not remembered');
     assert(w.eval('JSON.stringify(state.colors)') === colors, 'The scheme changed the yarn colours');
     localStorage.setItem('knittern-theme', 'unknown');
     w = await load(); d = w.document;

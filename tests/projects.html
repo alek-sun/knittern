@@ -26,7 +26,7 @@ const load = () => new Promise(resolve => {
 
     el('projectsButton').click();
     assert(!items().length && d.querySelector('#projectList .empty'), 'No projects at the start');
-    input('headCircumference', '60'); input('maker', 'Brand'); input('swatchNeedle', '3.5');
+    input('headCircumference', '60'); input('composition', 'Brand'); input('swatchNeedle', '3.5');
     el('removeColor').click(); el('grid').children[0].click();
     input('projectName', 'Red hat'); el('saveProject').click();
     const red = snapshot();
@@ -38,7 +38,7 @@ const load = () => new Promise(resolve => {
     assert(el('projectName').value === '', 'A new project keeps the old name');
     const fresh = snapshot();
     open('Red hat');
-    assert(snapshot() === red && el('headCircumference').value === '60' && el('maker').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 8, 'Undoing an update must return the earlier version');
+    assert(snapshot() === red && el('headCircumference').value === '60' && el('composition').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 8, 'Undoing an update must return the earlier version');
     el('toastUndo').click();
     assert(snapshot() === fresh, 'Opening a project was not undone');
     el('saveProject').click(); el('reset').click(); el('saveProject').click();
@@ -62,7 +62,7 @@ const load = () => new Promise(resolve => {
     w = await load(); d = w.document;
     assert(names() === all, 'Damaged projects were shown');
     open('Red hat');
-    assert(el('headCircumference').value === '' && el('maker').value === 'Brand', 'A damaged value must be dropped alone');
+    assert(el('headCircumference').value === '' && el('composition').value === 'Brand', 'A damaged value must be dropped alone');
     localStorage.clear();
     document.getElementById('result').textContent = 'PASS';
   } catch (error) {

@@ -17,41 +17,9 @@ function example(cols, rows) {
 let state = {...defaults, colors: [...defaults.colors], cells: example(defaults.patternCols, defaults.patternRows)};
 let active = 1, drawing = false, strokeRecorded = false;
 const patternHistory = [];
-const presets = [
-  ['diamonds', 'Diamonds'], ['zigzag', 'Zigzag'], ['checker', 'Checks'],
-  ['dots', 'Dots'], ['stripes', 'Stripes'], ['vertical', 'Columns'],
-  ['diagonal', 'Diagonal'], ['cross', 'Crosses'], ['heart', 'Hearts'],
-  ['snowflake', 'Snowflake'], ['star', 'Star'], ['leaf', 'Leaf'], ['fir', 'Fir'],
-  ['flower', 'Flower'], ['braid', 'Braid'], ['waves', 'Waves'], ['rosette', 'Rosette'],
-  ['selbu', 'Nordic star'], ['deer', 'Reindeer'], ['mountains', 'Mountains'], ['tulip', 'Tulip'], ['mushroom', 'Mushroom'],
-  ['cat', 'Cat'], ['paw', 'Paw'], ['anchor', 'Anchor'], ['seeds', 'Seeds'], ['houndstooth', 'Houndstooth'],
-  ['key', 'Greek key'], ['argyle', 'Argyle'], ['triangles', 'Triangles']
-];
-// Motifs drawn cell by cell: # is color 2, o is color 3.
-const motifs = {
-  selbu: ['..#....#..', '..##..##..', '##.####.##', '.##.##.##.', '..##..##..', '..##..##..', '.##.##.##.', '##.####.##', '..##..##..', '..#....#..'],
-  deer: ['..#.#..#........', '..#.#.##........', '...###.#........', '.....###........', '...####.........', '..#####.......#.',
-    '....###########.', '....##########..', '....##########..', '....##.....###..', '....#.#....#.#..', '....#.#....#.#..'],
-  mountains: ['................', '....oo..........', '...oooo.........', '..oo#ooo........', '..#######..oo...', '.########.oooo..',
-    '.#########o##oo.', '################', '################', '################', '................', '................'],
-  tulip: ['....#..##..#....', '....##.##.##....', '....########....', '....########....', '.....######.....', '......####......',
-    '.......oo.......', '..oo...oo...oo..', '...oo..oo..oo...', '....oo.oo.oo....', '.....oooooo.....', '.......oo.......'],
-  mushroom: ['.....oooooo.....', '...oooo..oooo...', '..oo..oooooooo..', '..oo..oooo..oo..', '.ooooooooo..ooo.', '.oooooooooooooo.',
-    '......#..#......', '......#..#......', '......#..#......', '.....#....#.....', '.....######.....', '................'],
-  cat: ['..#..........#..', '..##........##..', '..####....####..', '..############..', '.##############.', '.###..####..###.',
-    '.###..####..###.', '.##############.', '.######oo######.', '..####.##.####..', '...##########...', '................'],
-  paw: ['....##....##....', '....##....##....', '.##.##....##.##.', '.##..........##.', '.##...####...##.', '.....######.....',
-    '....########....', '...##########...', '...##########...', '....###..###....', '................', '................'],
-  anchor: ['.......##.......', '......#..#......', '.......##.......', '.....######.....', '.......##.......', '.......##.......',
-    '.#.....##.....#.', '###....##....###', '.##....##....##.', '..###..##..###..', '....########....', '......####......']
-};
-// Small tiles: a whole number of them fills the repeat, so the edges always meet.
-const tiles = {
-  seeds: ['#...', '....', '..#.', '....'],
-  houndstooth: ['.#..', '.###', '###.', '..#.'],
-  key: ['........', '#####.', '#...#.', '#.#.#.', '#.###.', '#.....', '######', '........'].map(row => row.slice(0, 6))
-};
-const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crown','crownHeight','maker','yarn','composition','length','weight'];
+// Saved with the project and shown together in the yarn field.
+const yarnKeys = ['maker','yarn'], MAX_YARN = 100;
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crown','crownHeight','composition','length','weight'];
 const MIN_COLORS = 4, MAX_COLORS = 16;
 function drawingValid(saved) {
   const size = (value, max) => Number.isInteger(value) && value >= 2 && value <= max;
@@ -61,6 +29,7 @@ function drawingValid(saved) {
 }
 // Field limits come from the inputs; setFields() later replaces the values probed here.
 function savedFieldValid(id, value) {
+  if (yarnKeys.includes(id)) return typeof value === 'string' && value.length <= MAX_YARN;
   const el = $(id);
   if (value === '') return id !== 'patternOffset';
   if (el.tagName === 'SELECT') return [...el.options].some(option => option.value === value);
@@ -73,7 +42,7 @@ const MAX_NAME = 60;
 // Turns saved data into a project; wrong values are dropped one by one.
 function projectFrom(saved) {
   const project = {...structuredClone(defaults), hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', swatchNeedle: '', needleSize: '', colors: [...saved.colors], cells: saved.cells.map(row => [...row])};
-  const present = fields.filter(id => Object.hasOwn(saved, id));
+  const present = [...fields, ...yarnKeys].filter(id => Object.hasOwn(saved, id));
   const accepted = present.filter(id => savedFieldValid(id, saved[id]));
   accepted.forEach(id => { project[id] = saved[id]; });
   // Older projects had one needle size, and the sample gauge is for 4 mm needles.
@@ -872,7 +841,7 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   if (['headCircumference','stretch'].includes(id) && valid(id)) { $('stitches').value = ''; state.stitches = ''; }
   if (id === 'hatRows') state.heightSource = 'rows';
   if (id === 'hatHeight') state.heightSource = 'cm';
-  if (['maker','yarn','composition','hatStyle','brim','crown'].includes(id)) state[id] = el.value;
+  if (['composition','hatStyle','brim','crown'].includes(id)) state[id] = el.value;
   else state[id] = valid(id) ? Number(el.value) : '';
   if (['hatRows','hatHeight','gaugeRows','swatchNeedle','needleSize'].includes(id)) syncHeight();
   renderCalculations(); renderPreview(); save();
@@ -997,7 +966,7 @@ function openYarns(query) {
   if (!yarnOptions.length) {
     const empty = document.createElement('li');
     empty.className = 'empty'; empty.setAttribute('role', 'option'); empty.setAttribute('aria-disabled', 'true');
-    empty.textContent = t('This yarn is not in the list. Enter needles and gauge from its label.');
+    empty.textContent = t('Not in the list: the name will be kept. Enter needles and gauge from the label.');
     list.append(empty);
   }
   if (!list.matches(':popover-open')) list.showPopover();
@@ -1023,14 +992,21 @@ function chooseYarn(yarn) {
   rememberValues(t('The previous yarn is back'), keys);
   // A manual stitch count was meant for the previous gauge.
   Object.assign(state, {maker: yarn.brand, yarn: yarn.name, swatchNeedle: needle, needleSize: needle, gaugeStitches: yarn.stitches, gaugeRows: yarn.rows, stitches: ''});
-  keys.forEach(id => { $(id).value = state[id]; });
-  showYarn(); closeYarns(); syncHeight(); renderCalculations(); renderPreview(); save();
+  setFields(); closeYarns(); syncHeight(); renderCalculations(); renderPreview(); save();
   showToast(t('{yarn}: needles and gauge filled in', {yarn: `${yarn.brand} ${yarn.name}`}));
+}
+// A name that is not in the list is kept as it is; an unfinished search brings the current yarn back.
+function keepOwnYarn() {
+  const typed = $('yarnSearch').value.trim();
+  if (typed !== '' && yarns.some(yarn => searchable(typed).split(/\s+/).every(word => yarn.words.includes(word)))) return;
+  if (typed === [state.maker, state.yarn].filter(Boolean).join(' ')) return;
+  rememberValues(t('The previous yarn is back'), yarnKeys);
+  Object.assign(state, {maker: '', yarn: typed}); save();
 }
 $('yarnSearch').addEventListener('input', () => openYarns($('yarnSearch').value));
 $('yarnSearch').addEventListener('click', () => { if (!$('yarnList').matches(':popover-open')) openYarns(''); });
 $('yarnSearch').addEventListener('focus', () => { $('yarnSearch').select(); focusedRelation = 'yarnSearch'; showRelations(focusedRelation); });
-$('yarnSearch').addEventListener('blur', () => { closeYarns(); showYarn(); focusedRelation = ''; showRelations(hoveredRelation); });
+$('yarnSearch').addEventListener('blur', () => { closeYarns(); keepOwnYarn(); showYarn(); focusedRelation = ''; showRelations(hoveredRelation); });
 $('yarnSearch').addEventListener('keydown', e => {
   const open = $('yarnList').matches(':popover-open'), step = {ArrowDown: 1, ArrowUp: -1}[e.key];
   if (step) {
@@ -1038,89 +1014,14 @@ $('yarnSearch').addEventListener('keydown', e => {
     if (!open) openYarns('');
     if (yarnOptions.length) moveYarnCursor(yarnCursor < 0 && step < 0 ? yarnOptions.length - 1 : (yarnCursor + step + yarnOptions.length) % yarnOptions.length);
   } else if (e.key === 'Enter' && open && yarnCursor >= 0) { e.preventDefault(); chooseYarn(yarnOptions[yarnCursor]); }
-  else if (e.key === 'Escape' && open) { e.preventDefault(); closeYarns(); showYarn(); }
+  else if (e.key === 'Enter') { closeYarns(); keepOwnYarn(); showYarn(); }
+  else if (e.key === 'Escape') { e.preventDefault(); closeYarns(); showYarn(); }
 });
 // Keep the focus in the field while the list is clicked or scrolled.
 $('yarnList').addEventListener('pointerdown', e => e.preventDefault());
 $('yarnList').addEventListener('mousedown', e => e.preventDefault());
 document.querySelector('.settings-scroll').addEventListener('scroll', closeYarns);
 window.addEventListener('resize', closeYarns);
-['maker','yarn'].forEach(id => $(id).addEventListener('input', showYarn));
-// A motif keeps its shape in the middle of a larger repeat and is squeezed into a smaller one.
-function drawImage(kind, cols, rows) {
-  const image = motifs[kind] || tiles[kind], width = image[0].length, height = image.length;
-  const scale = motifs[kind] && kind !== 'mountains' ? Math.floor(Math.min(cols / width, rows / height)) : 0;
-  const left = Math.floor((cols - width * scale) / 2), top = Math.floor((rows - height * scale) / 2);
-  const across = tiles[kind] ? Math.max(1, Math.floor(cols / width)) : 1, upward = tiles[kind] ? Math.max(1, Math.floor(rows / height)) : 1;
-  const squeeze = (i, size, count, length) => Math.floor((i + 0.5) / size * count % 1 * length);
-  return Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
-    const mark = scale ? image[Math.floor((y - top) / scale)]?.[Math.floor((x - left) / scale)] : image[squeeze(y, rows, upward, height)][squeeze(x, cols, across, width)];
-    return Math.max(0, '.#o'.indexOf(mark));
-  }));
-}
-function generatePattern(kind, cols, rows) {
-  const cells = motifs[kind] || tiles[kind] ? drawImage(kind, cols, rows) : Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
-    if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;
-    if (kind === 'zigzag') {
-      const wave = (1 - Math.abs(2 * ((x + 0.5) / cols) - 1)) * (rows - 1);
-      return Math.abs(y - wave) < 1 ? 1 : 0;
-    }
-    if (kind === 'stripes') return y < rows / 2 ? 1 : 0;
-    if (kind === 'vertical') return x < cols / 2 ? 1 : 0;
-    if (kind === 'diagonal') return ((x / cols + y / rows) % 1) < 0.5 ? 1 : 0;
-    const nx = (x + 0.5) / cols * 2 - 1;
-    const ny = (y + 0.5) / rows * 2 - 1;
-    if (kind === 'dots') return [-0.5, 0.5].some(center => Math.hypot(nx - center, ny - center) < 0.34) ? 1 : 0;
-    if (kind === 'cross') return Math.abs(nx) < 0.25 || Math.abs(ny) < 0.25 ? 1 : 0;
-    if (kind === 'heart') {
-      const side = Math.abs(nx);
-      if (ny < -0.25) return ((side - 0.46) / 0.46) ** 2 + ((ny + 0.25) / 0.7) ** 2 < 1 ? 1 : 0;
-      return side < 0.92 * (0.95 - ny) / 1.2 ? 1 : 0;
-    }
-    const radius = Math.hypot(nx, ny), angle = Math.atan2(ny, nx);
-    if (kind === 'snowflake') {
-      const line = Math.min(Math.abs(nx), Math.abs(ny), Math.abs(Math.abs(nx) - Math.abs(ny)));
-      const branches = Math.abs(Math.abs(nx) + Math.abs(ny) - 0.75) < 0.12;
-      return radius < 0.85 && (line < 0.12 || (branches && Math.max(Math.abs(nx), Math.abs(ny)) > 0.28)) ? 1 : 0;
-    }
-    if (kind === 'star') return radius < 0.48 + 0.22 * Math.cos(5 * angle + Math.PI / 2) ? 1 : 0;
-    if (kind === 'leaf') {
-      if (Math.abs(nx) > 0.7 * (1 - Math.abs(ny))) return 0;
-      return Math.abs(nx) < 0.12 ? 2 : 1;
-    }
-    if (kind === 'fir') {
-      if (ny > 0.55) return Math.abs(nx) < 0.13 && ny < 0.9 ? 2 : 0;
-      const level = ((ny + 1) * 2.5) % 1;
-      return ny > -0.85 && Math.abs(nx) < (0.25 + (ny + 1) * 0.3) * (0.5 + level * 0.5) ? 1 : 0;
-    }
-    if (kind === 'flower') {
-      if (radius < 0.18) return 2;
-      return radius < 0.40 + 0.22 * Math.cos(6 * angle) ? 1 : 0;
-    }
-    if (kind === 'braid') {
-      const curve = 0.42 * Math.sin((ny + 1) * Math.PI);
-      if (Math.abs(nx - curve) < 0.17) return 1;
-      return Math.abs(nx + curve) < 0.17 ? 2 : 0;
-    }
-    if (kind === 'argyle') {
-      if (Math.abs(nx) + Math.abs(ny) < 0.8) return Math.abs(Math.abs(nx) - Math.abs(ny)) < 1.5 / cols ? 2 : 1;
-      return Math.abs(Math.abs(nx) - Math.abs(ny)) < 1.5 / cols ? 2 : 0;
-    }
-    if (kind === 'triangles') return Math.abs(nx) < (ny + 1) / 2 ? 1 : 0;
-    if (kind === 'waves') return Math.abs(ny - 0.45 * Math.sin(nx * Math.PI)) < 0.18 ? 1 : 0;
-    if (kind === 'rosette') {
-      if (radius < 0.18) return 2;
-      return radius < 0.65 && (Math.abs(nx) < 0.15 || Math.abs(ny) < 0.15 || Math.abs(Math.abs(nx) - Math.abs(ny)) < 0.14) ? 1 : 0;
-    }
-    const dx = Math.abs((x + 0.5) / cols - 0.5) * 2;
-    const dy = Math.abs((y + 0.5) / rows - 0.5) * 2;
-    return dx + dy < 0.75 ? 1 : 0;
-  }));
-  if (cells.every(row => row.every(cell => cell === cells[0][0]))) {
-    return Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => (x + y) % 2));
-  }
-  return cells;
-}
 function patternPicture(cells, colors) {
   const ns = 'http://www.w3.org/2000/svg', picture = document.createElementNS(ns, 'svg');
   picture.setAttribute('viewBox', `0 0 ${cells[0].length} ${cells.length}`);
@@ -1134,31 +1035,53 @@ function patternPicture(cells, colors) {
   }));
   return picture;
 }
+let openGroup = 'nordic', lastRandom = '';
+// Patterns made by the app can be replaced silently, a drawing made by hand gets a message.
+function ownDrawing() {
+  const drawing = JSON.stringify(state.cells);
+  return !state.patternPreset && state.cells.some(row => row.some(Boolean)) && drawing !== lastRandom && drawing !== JSON.stringify(example(state.patternCols, state.patternRows));
+}
+const dice = ['#######', '#.....#', '#.#.#.#', '#..#..#', '#.#.#.#', '#.....#', '#######'].map(row => [...row].map(mark => Number(mark === '#')));
+function randomCard() {
+  const button = document.createElement('button'), title = document.createElement('span');
+  button.type = 'button'; button.id = 'randomPattern'; button.className = 'preset preset-content';
+  title.textContent = t('Random');
+  button.append(patternPicture(dice, ['transparent', 'currentColor']), title);
+  button.addEventListener('click', () => {
+    const replaced = ownDrawing(), before = JSON.stringify(state.cells);
+    let next;
+    for (let i = 0; i < 10; i++) { next = randomPattern(openGroup, state.patternCols, state.patternRows, state.colors); if (JSON.stringify(next) !== before) break; }
+    rememberPattern();
+    state.patternPreset = ''; state.cells = next; lastRandom = JSON.stringify(next);
+    document.querySelectorAll('input[name=patternPreset]').forEach(input => { input.checked = false; });
+    renderGrid(false); renderPreview(); save();
+    if (replaced) showToast(t('The drawing was replaced with a random pattern'));
+  });
+  return button;
+}
 function renderPresets() {
   const list = $('patternPresets');
-  const scrolled = list.scrollLeft;
-  list.replaceChildren();
-  presets.forEach(([kind, name]) => {
+  list.replaceChildren(randomCard());
+  Object.entries(patternGroups).forEach(([group, kinds]) => kinds.forEach(([kind, name]) => {
     const label = document.createElement('label');
-    label.className = 'preset';
+    label.className = 'preset'; label.dataset.group = group; label.hidden = group !== openGroup;
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === state.patternPreset;
     input.addEventListener('click', () => {
       const next = generatePattern(kind, state.patternCols, state.patternRows);
       if (kind === state.patternPreset && next.every((row, y) => row.every((cell, x) => cell === state.cells[y][x]))) return;
-      const ownDrawing = !state.patternPreset && state.cells.some(row => row.some(Boolean)) && JSON.stringify(state.cells) !== JSON.stringify(example(state.patternCols, state.patternRows));
+      const replaced = ownDrawing();
       rememberPattern();
       state.patternPreset = kind;
       state.cells = next;
       renderGrid(false); renderPreview(); save();
-      if (ownDrawing) showToast(t('The drawing was replaced with “{name}”', {name: t(name)}));
+      if (replaced) showToast(t('The drawing was replaced with “{name}”', {name: t(name)}));
     });
     const content = document.createElement('span'); content.className = 'preset-content';
     const preview = patternPicture(generatePattern(kind, state.patternCols, state.patternRows), state.colors);
     const title = document.createElement('span'); title.textContent = t(name);
     content.append(preview, title); label.append(input, content); list.append(label);
-  });
-  list.scrollLeft = scrolled;
+  }));
 }
 $('clear').addEventListener('click', () => {
   if (!state.patternPreset && state.cells.every(row => row.every(cell => cell === 0))) return;
@@ -1186,7 +1109,9 @@ function setDrafts(next) {
 }
 function showPatternList(name) {
   const own = name === 'drafts';
-  $('showPresets').setAttribute('aria-pressed', String(!own)); $('showDrafts').setAttribute('aria-pressed', String(own));
+  if (!own) openGroup = name;
+  document.querySelectorAll('.pattern-tabs button').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.group === name)));
+  $('patternPresets').querySelectorAll('[data-group]').forEach(card => { card.hidden = card.dataset.group !== openGroup; });
   $('patternPresets').hidden = own; $('draftList').hidden = !own;
 }
 function renderDrafts() {
@@ -1221,8 +1146,8 @@ function renderDrafts() {
     card.append(open, remove); return card;
   }));
 }
-$('showPresets').addEventListener('click', () => showPatternList('presets'));
-$('showDrafts').addEventListener('click', () => showPatternList('drafts'));
+document.querySelectorAll('.pattern-tabs button').forEach(tab => tab.addEventListener('click', () => showPatternList(tab.dataset.group)));
+showPatternList(Object.keys(patternGroups).find(group => patternGroups[group].some(([kind]) => kind === state.patternPreset)) || 'nordic');
 $('saveDraft').addEventListener('click', () => {
   const draft = structuredClone(Object.fromEntries(drawingKeys.map(key => [key, state[key]])));
   if (draft.cells.every(row => row.every(cell => cell === 0))) { showToast(t('The drawing is empty, nothing to save'), null); return; }

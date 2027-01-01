@@ -31,7 +31,7 @@ Read [docs/development.md](docs/development.md) before changing code. It covers 
 
 **A yarn.** Add a line to `yarns.js` only when a shop, maker, or label page shows the needles, the stitches, **and** the rows. Never estimate a missing value. Name the source in the comment above the brand.
 
-**A ready pattern.** Add its name to `presets` in `app.js`, its drawing to `motifs`, `tiles`, or `generatePattern()`, and its translation to `i18n.js`. It must work for repeats from 2 × 2 to 32 × 24. Look at it in the app at 16 × 12 and at a small size.
+**A ready pattern.** Everything except the translation is in `patterns.js`: add the name to a group in `patternGroups` and the drawing to `motifs`, `tiles`, or `shapes`. Draw a motif in two or three sizes instead of letting it shrink. It must work for repeats from 2 × 2 to 32 × 24: look at it at 16 × 12, at odd widths, and at small sizes.
 
 Then update the numbers of yarns and patterns in `README.md`, `docs/guide.md`, and the tests.
 

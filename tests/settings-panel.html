@@ -15,7 +15,7 @@ document.getElementById('app').onload = async function() {
     w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','repeatWidth','repeatHeight','crown','crownHeight','patternOffset','stitches','hatStyle','maker','yarn','composition','length','weight'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','repeatWidth','repeatHeight','crown','crownHeight','patternOffset','stitches','hatStyle','composition','length','weight'];
     settings.forEach(id => assert(panel.contains(el(id)) && el(id).closest('label'), `${id} is outside the panel`));
     assert(scroll.scrollHeight <= scroll.clientHeight + 1, `Panel does not fit: ${scroll.scrollHeight} > ${scroll.clientHeight}`);
     assert(panel.getBoundingClientRect().bottom <= 900, `Panel ends below the window: ${panel.getBoundingClientRect().bottom}`);

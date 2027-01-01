@@ -20,7 +20,7 @@ function load(raw) {
       if (localStorage.getItem(KEY) !== raw) return reject(new Error('Loading overwrote the saved project'));
       const d = frame.contentDocument;
       resolve({
-        value: id => d.getElementById(id).value,
+        value: id => ['maker','yarn'].includes(id) ? String(frame.contentWindow.eval('state')[id]) : d.getElementById(id).value,
         message: d.getElementById('saved').textContent,
         cells: d.getElementById('grid').children.length,
         hat: d.getElementById('hat').childElementCount

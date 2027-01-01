@@ -20,6 +20,7 @@ knittern/
 ├── index.html               Markup and controls
 ├── style.css                Color schemes, layout, and motion
 ├── app.js                   State, calculations, editor, and SVG preview
+├── patterns.js              Ready patterns and the random pattern generator
 ├── yarns.js                 Yarns with needles and gauge from the label
 ├── theme.js                 Color scheme switch
 ├── i18n.js                  Translation and language switch
@@ -61,7 +62,13 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Undo.** There are no confirmations: an action runs at once, and `showToast()` offers to take it back. A history entry is either a drawing from `rememberPattern()` or a set of `state` fields from `rememberValues()`. The history holds 50 entries and lives until the page is reloaded.
 
-**Patterns.** `presets` lists the ready patterns, and `generatePattern()` draws them for any size: by formula, or from the small text pictures in `motifs` and `tiles`. Editing a cell by hand clears `patternPreset`, and from then on the grid is only extended or cropped.
+**Patterns.** `patternGroups` in `patterns.js` lists the ready patterns by tab, and `generatePattern()` draws them for any size. It never stretches a drawing:
+
+- `motifs` are single pictures in two or three sizes. The largest one that fits is centered, and repeated or doubled when there is room.
+- `tiles` are bands and allover patterns. Extra stitches go only into the columns and rows listed for the tile.
+- `shapes` are formulas. A long repeat is split into equal parts first, so the shapes keep their proportions.
+
+`randomPattern()` has a set of rules for every tab. It builds bands, snowflakes, and folded shapes that close at the edges, and takes yarn colors that stand out from the background. Editing a cell by hand clears `patternPreset`, and from then on the grid is only extended or cropped.
 
 ## Interface
 
@@ -130,6 +137,7 @@ Each test is a page that runs the real app in a frame. Start the local server an
 | --- | --- |
 | [`height`](../tests/height.html) | Conversion between centimeters and rows |
 | [`height-repeats`](../tests/height-repeats.html) | Height suggestions, brim, and remainders |
+| [`patterns`](../tests/patterns.html) | Every ready pattern at every width, random patterns, and the pattern cards |
 | [`pattern-editor`](../tests/pattern-editor.html) | Ready patterns, resizing, undo, and old projects |
 | [`editor-input`](../tests/editor-input.html) | Keyboard control, color names, field errors, and save status |
 | [`pattern-placement`](../tests/pattern-placement.html) | Offset, copies, rotation, and saving |

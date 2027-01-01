@@ -1,0 +1,79 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Ready and random patterns test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../?lang=ru" style="width:1440px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const groups = w.eval('patternGroups'), motifs = w.eval('motifs'), tiles = w.eval('tiles');
+    w.Storage.prototype.setItem = () => {};
+    const size = cells => [cells[0].length, cells.length, new Set(cells.map(row => row.length)).size];
+    const check = (cells, cols, rows, colors, where) => {
+      const flat = cells.flat(), [width, height, widths] = size(cells);
+      assert(width === cols && height === rows && widths === 1, `${where}: wrong size`);
+      assert(flat.every(cell => Number.isInteger(cell) && cell >= 0 && cell < colors), `${where}: wrong color`);
+      assert(new Set(flat).size > 1, `${where}: one color`);
+    };
+    const contains = (cells, art) => cells.some((_, top) => cells[0].some((__, left) => top + art.length <= cells.length && left + art[0].length <= cells[0].length
+      && art.every((row, y) => [...row].every((mark, x) => cells[top + y][left + x] === '.#o'.indexOf(mark)))));
+
+    Object.values({...motifs, ...Object.fromEntries(Object.entries(tiles).map(([kind, list]) => [kind, list.map(tile => tile.art)]))}).flat().forEach(art => {
+      assert(art.every(row => row.length === art[0].length && /^[.#o]+$/.test(row)), `Uneven drawing: ${art[0]}`);
+    });
+    const kinds = Object.values(groups).flat().map(([kind]) => kind);
+    assert(new Set(kinds).size === kinds.length, 'A pattern is listed twice');
+    for (let cols = 2; cols <= 32; cols++) for (const rows of [2, 3, 5, 8, 9, 12, 13, 17, 24]) kinds.forEach(kind => {
+      const cells = w.generatePattern(kind, cols, rows);
+      check(cells, cols, rows, 3, `${kind} ${cols} × ${rows}`);
+      // A motif must never lose a line of its drawing: below twice its size it appears as it was drawn.
+      const art = motifs[kind]?.find(version => version[0].length <= cols && version.length <= rows);
+      if (art && Math.min(cols / art[0].length, rows / art.length) < 2) assert(contains(cells, art), `${kind} is distorted at ${cols} × ${rows}`);
+    });
+
+    const colors = w.eval('state.colors');
+    Object.keys(groups).forEach(style => {
+      const seen = new Set();
+      for (const [cols, rows] of [[2, 2], [3, 3], [5, 7], [7, 24], [13, 11], [16, 12], [17, 9], [24, 24], [31, 23], [32, 24]]) for (let i = 0; i < 25; i++) {
+        const cells = w.randomPattern(style, cols, rows, colors);
+        check(cells, cols, rows, colors.length, `Random ${style} ${cols} × ${rows}`);
+        if (cols === 16) seen.add(JSON.stringify(cells));
+      }
+      assert(seen.size > 12, `Random ${style}: only ${seen.size} different of 25`);
+      check(w.randomPattern(style, 16, 12, ['#ffffff', '#fefefe', '#fdfdfd', '#fcfcfc']), 16, 12, 4, `Random ${style} with similar colors`);
+    });
+
+    el('reset').click();
+    const list = el('patternPresets'), tab = group => d.querySelector(`.pattern-tabs [data-group=${group}]`);
+    const drawing = () => JSON.stringify(w.eval('state.cells')), start = drawing();
+    Object.keys(groups).forEach(group => {
+      tab(group).click();
+      const cards = [...list.children].filter(card => card.getClientRects().length), box = list.getBoundingClientRect();
+      assert(cards.length === groups[group].length + 1 && tab(group).getAttribute('aria-pressed') === 'true', `${group}: ${cards.length} cards`);
+      assert(list.scrollHeight <= list.clientHeight, `${group}: the cards do not fit without scrolling`);
+      cards.forEach(card => {
+        const frame = card.matches('.preset-content') ? card : card.querySelector('.preset-content'), edge = frame.getBoundingClientRect();
+        const text = d.createRange(); text.selectNodeContents(frame.querySelector('span'));
+        const name = text.getBoundingClientRect();
+        assert(name.bottom <= edge.bottom && name.left >= edge.left && name.right <= edge.right && edge.bottom <= box.bottom, `“${frame.textContent}” leaves its frame`);
+      });
+    });
+    tab('nordic').click();
+    el('randomPattern').click();
+    const first = drawing();
+    assert(first !== start && w.eval('state.patternPreset') === '' && !el('toast').classList.contains('shown'), 'The random card does not work');
+    el('randomPattern').click();
+    assert(drawing() !== first && !el('toast').classList.contains('shown'), 'The next click must draw another pattern without a message');
+    el('undoPattern').click();
+    assert(drawing() === first, 'A random pattern was not undone');
+    el('undoPattern').click();
+    assert(drawing() === start, 'The first drawing did not come back');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

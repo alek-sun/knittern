@@ -25,7 +25,7 @@ Type a brand or a name into **Yarn**, for example `drops air`, and choose a line
 
 ![Yarn search](assets/yarn-search.png)
 
-Treat the label as a starting point: knit a swatch and correct the numbers. If your yarn is not among the 171 in the list, enter the gauge and needles yourself.
+Treat the label as a starting point: knit a swatch and correct the numbers. If your yarn is not among the 171 in the list, type its name anyway: it is saved with the project. Then enter the gauge and needles yourself.
 
 ### Needles
 
@@ -60,7 +60,7 @@ If a value is wrong, its field turns red. The top of the panel names the field, 
 | Decreases | Counts the rows to knit before the decreases and keeps whole copies below them |
 | Offset from below | Adds plain rows above the brim or the lower edge |
 | Stitches by hand | Replaces the calculated stitch count |
-| Style, yarn, fibers, skein | Notes saved with the project; they do not affect the calculation |
+| Style, fibers, skein | Notes saved with the project; they do not affect the calculation |
 
 ## Set the brim and the repeat
 
@@ -95,8 +95,12 @@ One cell is one stitch. A repeat can be 2–32 stitches wide and 2–24 rows hig
 ![The pattern editor](assets/editor.png)
 
 1. Pick a yarn color with the mouse or with keys `1`–`9`.
-2. Click or drag across the cells, or choose one of the **Ready patterns**.
+2. Click or drag across the cells, or choose a ready pattern. They are sorted into **Nordic**, **Geometric**, **Simple**, and **Pictures**.
 3. Change the repeat size if you need to. A ready pattern is redrawn for the new size. Once you edit it, it counts as your own drawing: a smaller grid then crops it.
+
+### Random pattern
+
+Open the tab with the style you like and press **Random**, the first card. Every click draws a new pattern in this style for your repeat size and yarn colors. **Undo** brings the previous one back.
 
 ### Yarn colors
 
@@ -104,7 +108,7 @@ A new project starts with nine yarn colors: five neutral ones, then navy, green,
 
 ### Drafts
 
-**Save draft** puts the drawing and its colors into **Drafts**, next to the ready patterns. Click a draft to bring it back, or **×** to delete it. A new project does not remove your drafts.
+**Save draft** puts the drawing and its colors into **Drafts**, the last tab above the grid. Click a draft to bring it back, or **×** to delete it. A new project does not remove your drafts.
 
 ### Undo
 
@@ -146,6 +150,6 @@ Another browser, device, or address has its own storage. Clearing site data dele
 
 ## Change the language and colors
 
-Open **Settings** to switch between English and Russian, or to choose a color scheme: Navy, Denim, Forest, Burgundy, Graphite, or Night. Both choices stay in your browser and do not affect your yarn colors.
+Open **Settings** to switch between English and Russian, or to choose a color scheme: Navy, Denim, Forest, Burgundy, Graphite, Night, or one of the almost colorless Ash, Linen, Black and white, and Charcoal. Both choices stay in your browser and do not affect your yarn colors.
 
 A link with `?lang=ru` or `?lang=en` opens the app in that language.

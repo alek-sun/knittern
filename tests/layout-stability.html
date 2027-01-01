@@ -30,9 +30,9 @@ document.getElementById('app').onload = function() {
   const results = () => ['calculatedStitches', 'repeatSuggestions', 'stitchSuggestions', 'rowRepeats', 'fitNotice', 'hat'].map(id => el(id).innerHTML);
   const seen = results().map(text => new Set([text]));
   if (!el('hat').innerHTML || !el('repeatSuggestions').childElementCount) jumps.push('the page did not render');
-  steps.push(['saveDraft'], ['showPresets']);
+  steps.push(['saveDraft'], ...['nordic', 'geometric', 'simple', 'pictures'].map(group => [group]), ['randomPattern'], ['nordic']);
   steps.forEach(([id, value]) => {
-    if (value === undefined) el(id).click(); else input(id, value);
+    if (value === undefined) (el(id) || d.querySelector(`.pattern-tabs [data-group=${id}]`)).click(); else input(id, value);
     results().forEach((text, i) => seen[i].add(text));
     places().forEach((place, i) => {
       const shift = Math.max(Math.abs(place[0] - start[i][0]), Math.abs(place[1] - start[i][1]));

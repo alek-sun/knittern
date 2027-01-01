@@ -68,7 +68,7 @@ document.getElementById('app').onload = function() {
     assert(el('patternRows').getAttribute('aria-invalid') === 'false' && !el('gridError').textContent, 'Grid size error not cleared');
 
     w.Storage.prototype.setItem = () => { throw new Error('full'); };
-    input('maker', 'Brand');
+    input('composition', 'Wool');
     assert(el('saved').textContent.includes('Не удалось') && w.getComputedStyle(el('saved')).display !== 'none', 'Save failure is hidden');
     document.getElementById('result').textContent = 'PASS';
   } catch (error) {

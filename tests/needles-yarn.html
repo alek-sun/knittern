@@ -53,8 +53,7 @@ document.getElementById('app').onload = function() {
     search('cotton glace');
     assert(options().join() === 'Rowan Cotton Glacé', 'Accents must not matter');
     search('нет такой');
-    key('Enter');
-    assert(text('yarnList').includes('Впишите') && el('maker').value === '', 'Empty result is not explained');
+    assert(text('yarnList').includes('Впишите') && w.eval('state.yarn') === '', 'Empty result is not explained');
     key('Escape');
     assert(!list.matches(':popover-open') && field.value === '', 'Escape must close the list and restore the field');
 
@@ -63,7 +62,7 @@ document.getElementById('app').onload = function() {
     const box = list.getBoundingClientRect();
     assert(box.width >= 250 && box.top >= field.getBoundingClientRect().bottom && box.bottom <= 900, 'The list is misplaced');
     key('Enter');
-    const filled = () => ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'].map(id => el(id).value).join('|');
+    const filled = () => ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'].map(id => w.eval('state')[id]).join('|');
     assert(filled() === 'DROPS|Air|5|5|17|22|', `Autofill: ${filled()}`);
     assert(results() === '86 п. ≈ 50,6 см 44 р.' && field.value === 'DROPS Air' && !list.matches(':popover-open'), `Results after autofill: ${results()}`);
     assert(text('fieldHelp').includes('спицы 5 мм, 17 п. × 22 р.') && el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, 'Label values are not explained');
@@ -71,10 +70,12 @@ document.getElementById('app').onload = function() {
     key('ArrowDown');
     list.querySelector('li').click();
     assert(filled() === 'YarnArt|Jeans|4|4|24|30|', `Needle range: ${filled()}`);
-    field.value = 'черновик'; field.blur();
+    field.focus(); field.value = 'drops a'; field.blur();
     assert(field.value === 'YarnArt Jeans', 'Unfinished search must not replace the yarn');
-    input('yarn', 'Моя');
-    assert(field.value === 'YarnArt Моя', 'The field must follow the manual name');
+    search('Моя пряжа'); field.blur();
+    assert(field.value === 'Моя пряжа' && filled() === '|Моя пряжа|4|4|24|30|', `An unknown yarn must be kept: ${filled()}`);
+    field.focus(); field.value = ''; field.blur();
+    assert(filled() === '||4|4|24|30|', 'The yarn cannot be cleared');
 
     const brands = w.eval('yarnBrands'), names = new Set();
     brands.forEach(({brand, yarns}) => yarns.forEach(([name, from, to, stitches, rows]) => {
