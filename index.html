@@ -4,20 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knittern — конструктор шапки</title>
-  <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
-  <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="icon" href="favicon.png?v=pixel3" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon.svg?v=pixel3" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel3" sizes="180x180">
+  <link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
-<!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
-OWN-WORLD: Ink-blue controls, pale cool surfaces, crisp ruled grids and a quiet coral working accent.
-STORY: Set the gauge, paint a repeat, and see an honest schematic alongside transparent measurements.
-FIRST VIEWPORT: A compact top bar, a left control column, a large central repeat editor, and a right preview.
-FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. -->
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="favicon.svg?v=pine" alt=""><h1>Knittern<small>конструктор шапки с вашим узором</small></h1></div>
-  <div class="header-right"><span class="saved" id="saved" role="status">● Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
+  <div class="brand"><img class="brand-mark" src="favicon.svg?v=pixel3" alt=""><h1><span class="sr">Knittern, </span><svg class="wordmark" viewBox="0 0 38 7" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h2v1h-2zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM14 2h3v1h-3zM15 3h1v1h-1zM15 4h1v1h-1zM15 5h1v1h-1zM15 6h2v1h-2zM19 0h1v1h-1zM19 1h1v1h-1zM18 2h3v1h-3zM19 3h1v1h-1zM19 4h1v1h-1zM19 5h1v1h-1zM19 6h2v1h-2zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h3v1h-3zM28 2h1v1h-1zM30 2h2v1h-2zM28 3h2v1h-2zM28 4h1v1h-1zM28 5h1v1h-1zM28 6h1v1h-1zM33 2h1v1h-1zM35 2h2v1h-2zM33 3h2v1h-2zM37 3h1v1h-1zM33 4h1v1h-1zM37 4h1v1h-1zM33 5h1v1h-1zM37 5h1v1h-1zM33 6h1v1h-1zM37 6h1v1h-1z"/></svg><small>конструктор шапки с вашим узором</small></h1></div>
+  <div class="header-right"><span class="saved" id="saved" role="status">■ Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
 </header>
 <main>
   <div class="workspace">
@@ -118,11 +113,11 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
       </div>
       <div class="preview-detail"><h3>Как ложится узор</h3><div><span>По кругу</span><strong id="repeats">—</strong><p id="repeatNote"></p></div><div><span>В высоту</span><strong id="rowRepeats">—</strong><p id="rowRepeatNote"></p></div><div><span>Подворот</span><strong id="summaryBrim">—</strong><p id="brimNote"></p></div></div>
-      <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
+      <div class="preview-disclaimer"><span aria-hidden="true">i</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
 </main>
 <script src="yarns.js?v=1"></script>
-<script src="app.js?v=24"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

@@ -61,7 +61,7 @@ function setSaved(text, problem = false) {
   saved.classList.toggle('problem', problem);
 }
 function save() {
-  try { localStorage.setItem(STORAGE, JSON.stringify(state)); setSaved('● Сохраняется на этом устройстве'); }
+  try { localStorage.setItem(STORAGE, JSON.stringify(state)); setSaved('■ Сохраняется на этом устройстве'); }
   catch (error) { setSaved('Не удалось сохранить проект на устройстве', true); }
 }
 function setFields() { fields.forEach(id => { $(id).value = state[id]; }); showYarn(); }
@@ -306,7 +306,7 @@ function colorLabel(index) { return `цвет ${index + 1}, ${colorName(state.co
 function labelSwatch(swatch, picker, index) {
   swatch.setAttribute('aria-label', `Рисовать: ${colorLabel(index)}`); swatch.title = colorName(state.colors[index]);
   const [r, g, b] = [1, 3, 5].map(at => parseInt(state.colors[index].slice(at, at + 2), 16));
-  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#22374a' : '#fff';
+  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#0f3b32' : '#fff';
   picker.setAttribute('aria-label', `Изменить оттенок: ${colorLabel(index)}`);
 }
 function selectColor(index) {
@@ -486,15 +486,15 @@ function renderPreview() {
     const scale = crownScale((Math.max(top, y) + y + cellH) / 2);
     node('use', {href:`#hatPatternRow${(row - firstRow) % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
   }
-  node('path', {d:outline,fill:'none',stroke:'#60746e','stroke-width':'2'});
+  node('path', {d:outline,fill:'none',stroke:'#0f3b32','stroke-width':'2'});
   if (ratio) {
     const height = hatBottom - brimTop, inset = Math.min(6, height / 4);
     const brimGroup = node('g', brimTop < 164 ? {'clip-path':'url(#hatClip)'} : {});
-    node('rect', {x:42,y:brimTop,width:216,height,rx:Math.min(9, height / 2),fill:state.colors[0],stroke:'#60746e','stroke-width':'2'}, brimGroup);
-    const ribs = node('g', {stroke:'#71847b','stroke-width':'1',opacity:'.45'}, brimGroup);
+    node('rect', {x:42,y:brimTop,width:216,height,rx:0,fill:state.colors[0],stroke:'#0f3b32','stroke-width':'2'}, brimGroup);
+    const ribs = node('g', {stroke:'#0f3b32','stroke-width':'1',opacity:'.45'}, brimGroup);
     for(let x=51;x<255;x+=7) node('line',{x1:x,y1:brimTop + inset,x2:x,y2:hatBottom - inset},ribs);
   }
-  node('ellipse',{cx:150,cy:293,rx:95,ry:7,fill:'#c9d8cf',opacity:'.55'});
+  node('path',{d:'M70 287h160v4h9v4h-9v4H70v-4h-9v-4h9z',fill:'#0f3b32',opacity:'.2'});
   updateMessages();
 }
 $('previewRotation').addEventListener('input', () => {
