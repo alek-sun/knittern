@@ -15,7 +15,7 @@ document.getElementById('app').onload = function() {
     };
     const rows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
     const foreground = () => {
-      const path = d.querySelector('#hatPatternRow0 path[fill="#2b4a6b"]');
+      const path = d.querySelector('#hatPatternRow0 path[fill="#2a2b2f"]');
       return path ? (path.getAttribute('d').match(/M/g) || []).length : 0;
     };
     // Without motion the hat turns at once.

@@ -30,7 +30,7 @@ document.getElementById('app').onload = function() {
     key(d.activeElement, 'Home'); key(d.activeElement, 'ArrowLeft');
     assert(d.activeElement === cell(0, 1), 'Grid edge');
     d.activeElement.click();
-    assert(cell(0, 1).getAttribute('aria-label') === 'Ряд 11, петля 1, цвет 2, тёмно-синий', `Cell label: ${cell(0, 1).getAttribute('aria-label')}`);
+    assert(cell(0, 1).getAttribute('aria-label') === 'Ряд 11, петля 1, цвет 2, тёмно-серый', `Cell label: ${cell(0, 1).getAttribute('aria-label')}`);
     key(d.activeElement, 'KeyZ', {key: 'я', ctrlKey: true});
     assert(cell(0, 1).getAttribute('aria-label').includes('цвет 1, белый') && d.activeElement === cell(0, 1), 'Keyboard undo');
     const chosen = () => [...d.querySelectorAll('.swatch')].findIndex(swatch => swatch.getAttribute('aria-pressed') === 'true') + 1;

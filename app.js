@@ -1,6 +1,8 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#ffffff', '#2b4a6b', '#eda08a', '#a9d3ea'] };
+const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b9bec5'] };
+// Starting colours of earlier versions; a project that never changed them gets the current ones.
+const oldDefaultColors = ['#f5f0e2,#344f57,#d5836a,#a8b9a3', '#ffffff,#0b2545,#ff9078,#7ad0ff', '#ffffff,#2b4a6b,#eda08a,#a9d3ea'];
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -64,6 +66,7 @@ try {
   if (drawingValid(saved)) {
     const {project, damaged} = projectFrom(saved);
     state = project;
+    if (oldDefaultColors.includes(state.colors.slice(0, 4).join())) state.colors.splice(0, 4, ...defaults.colors);
     if (damaged) setSaved(t('Some saved settings were damaged and reset. Check the measurements'), true);
   } else if (saved !== null) {
     setSaved(t('The saved project could not be read'), true);
@@ -339,7 +342,7 @@ function showSwatch(index) {
   const swatch = $('palette').children[index], color = state.colors[index];
   const [r, g, b] = [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16));
   swatch.style.background = color;
-  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#173350' : '#fff';
+  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#1b2a41' : '#fff';
   swatch.setAttribute('aria-label', t('Draw with {color}', {color: colorLabel(index)}));
   if (index === active) $('editColor').setAttribute('aria-label', t('Change {color}', {color: colorLabel(index)}));
 }
@@ -367,7 +370,7 @@ function renderPalette() {
 $('editColor').addEventListener('click', openColorEditor);
 $('addColor').addEventListener('click', () => {
   rememberValues(t('The added color is removed'), ['colors']);
-  const unused = ['#d9605a','#f0c063','#6c9bd2','#7fb58a','#9a86cf','#e59a5f','#2b2b2e','#ffffff','#7cc5bd'].find(color => !state.colors.includes(color));
+  const unused = ['#2b4a6b','#3f7d68','#dccbb0','#8f959d','#6c9bd2','#f0c063','#7fb58a','#9a86cf','#ffffff'].find(color => !state.colors.includes(color));
   state.colors.push(unused); active = state.colors.length - 1;
   renderPalette(); save(); openColorEditor();
 });
@@ -384,7 +387,7 @@ $('removeColor').addEventListener('click', () => {
   showToast(t('Color {n} deleted', {n: removed + 1}));
 });
 // Own colour editor instead of the system dialog.
-const threadColors = ['#ffffff','#f5f0e2','#dccbb0','#b08a66','#6b4a35','#2b2b2e','#8f959d','#ccd1d8','#d9605a','#eda08a','#e59a5f','#f0c063','#f3e08f','#b9d38a','#7fb58a','#3f7d68','#7cc5bd','#a9d3ea','#6c9bd2','#3f6aa8','#2b4a6b','#9a86cf','#c9b2e6','#a8b5a2'];
+const threadColors = ['#ffffff','#faf8f3','#dccbb0','#b08a66','#6b4a35','#2a2b2f','#8f959d','#b9bec5','#b3343c','#eda08a','#e59a5f','#f0c063','#f3e08f','#b9d38a','#7fb58a','#3f7d68','#7cc5bd','#a9d3ea','#6c9bd2','#3f6aa8','#2b4a6b','#9a86cf','#c9b2e6','#a8b5a2'];
 const toneIds = ['colorHue','colorSaturation','colorLight'];
 function toTones(hex) {
   const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);

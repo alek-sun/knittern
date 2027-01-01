@@ -1,7 +1,6 @@
 'use strict';
 // English is the source language: the markup and t() hold English texts, RU translates them.
 const RU = {
-  "design a hat with your own pattern": "конструктор шапки с вашим узором",
   "■ Saved on this device": "■ Сохраняется на этом устройстве",
   "Projects": "Проекты",
   "Project name": "Название проекта",
@@ -10,12 +9,12 @@ const RU = {
   "Settings": "Настройки",
   "New project": "Новый проект",
   "Color scheme": "Цветовая схема",
-  "Sky": "Небо",
-  "Mint": "Мята",
-  "Lilac": "Сирень",
-  "Orange": "Апельсин",
-  "Indigo": "Индиго",
-  "Night": "Ночь",
+  "Navy": "Тёмно-синяя",
+  "Denim": "Джинсовая",
+  "Forest": "Хвойная",
+  "Burgundy": "Бордовая",
+  "Graphite": "Графитовая",
+  "Night": "Ночная",
   "Measurements": "Параметры",
   "Stitches": "Петель",
   "Circumference": "Окружность",
