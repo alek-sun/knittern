@@ -145,6 +145,11 @@ function paint(cell) {
   const y = Number(cell.dataset.y), x = Number(cell.dataset.x);
   if (state.cells[y][x] === active) return;
   if (!strokeRecorded) { rememberPattern(); strokeRecorded = true; }
+  // A hand-edited preset becomes a custom drawing, so resizing must not regenerate it.
+  if (state.patternPreset) {
+    state.patternPreset = '';
+    document.querySelectorAll('input[name=patternPreset]').forEach(input => { input.checked = false; });
+  }
   state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; renderPreview(); save();
 }
 function renderGrid(updatePresets = true) {

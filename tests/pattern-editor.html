@@ -50,6 +50,16 @@ document.getElementById('app').onload = function() {
     assert(snapshot() !== star, 'Drawing did not change cells');
     el('undoPattern').click();
     assert(snapshot() === star, 'Undo must restore the whole stroke');
+    const checkedPreset = () => d.querySelector('input[name=patternPreset]:checked')?.value;
+    assert(saved.patternPreset === 'star' && checkedPreset() === 'star', 'Undo must restore the preset');
+    el('grid').children[0].click();
+    assert(saved.patternPreset === '' && !checkedPreset(), 'Edited preset must become a custom drawing');
+    const edited = [...el('grid').children].map(cell => cell.style.backgroundColor);
+    resize('patternCols', '18');
+    assert(edited.every((color, i) => el('grid').children[Math.floor(i / 16) * 18 + i % 16].style.backgroundColor === color), 'Resize lost manual edits');
+    el('undoPattern').click();
+    el('undoPattern').click();
+    assert(snapshot() === star && checkedPreset() === 'star', 'Undo edited resize');
     el('patternLock').click();
     assert(saved.patternLocked && el('clear').disabled && el('reset').disabled, 'Lock state');
     assert(d.querySelectorAll('input[name=patternPreset]:disabled').length === presets.length, 'Presets must be locked');
