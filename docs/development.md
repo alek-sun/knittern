@@ -71,6 +71,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [`tests/height.html`](../tests/height.html) | Пересчёт сантиметров и рядов. |
 | [`tests/height-repeats.html`](../tests/height-repeats.html) | Подсказки по высоте, подворот и защита рисунка. |
 | [`tests/pattern-editor.html`](../tests/pattern-editor.html) | Заготовки, изменение размеров, отмену и совместимость сохранений. |
+| [`tests/editor-input.html`](../tests/editor-input.html) | Управление сеткой с клавиатуры, названия цветов, ошибки у полей и статус сохранения. |
 | [`tests/pattern-placement.html`](../tests/pattern-placement.html) | Размещение и поворот узора, ограничения, сохранение и мобильную ширину. |
 | [`tests/parameter-relations.html`](../tests/parameter-relations.html) | Подсветку связанных полей и результатов, включая ручной ввод петель. |
 | [`tests/saved-project.html`](../tests/saved-project.html) | Загрузку исправных, старых и повреждённых сохранений. |

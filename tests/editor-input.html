@@ -1,0 +1,65 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Editor input test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../" style="width:1440px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value, type = 'input') => { el(id).value = value; el(id).dispatchEvent(new w.Event(type)); };
+    const key = (target, code, options = {}) => target.dispatchEvent(new w.KeyboardEvent('keydown', {key: code, code, bubbles: true, cancelable: true, ...options}));
+    const cell = (x, y) => d.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+    w.Storage.prototype.setItem = () => {};
+    w.confirm = () => true;
+    el('reset').click();
+    el('clear').click();
+
+    input('patternCols', '32', 'change');
+    const scroll = d.querySelector('.grid-scroll');
+    assert(scroll.scrollWidth <= scroll.clientWidth + 1, 'The widest grid does not fit the editor');
+    input('patternCols', '16', 'change');
+
+    const stops = () => d.querySelectorAll('.cell[tabindex="0"]');
+    assert(stops().length === 1, 'Grid must be one tab stop');
+    cell(0, 0).focus();
+    key(d.activeElement, 'ArrowRight'); key(d.activeElement, 'ArrowDown');
+    assert(d.activeElement === cell(1, 1) && stops().length === 1 && stops()[0] === cell(1, 1), 'Arrow keys');
+    key(d.activeElement, 'Home'); key(d.activeElement, 'ArrowLeft');
+    assert(d.activeElement === cell(0, 1), 'Grid edge');
+    d.activeElement.click();
+    assert(cell(0, 1).getAttribute('aria-label') === 'Ряд 11, петля 1, цвет 2, тёмно-бирюзовый', `Cell label: ${cell(0, 1).getAttribute('aria-label')}`);
+    key(d.activeElement, 'KeyZ', {key: 'я', ctrlKey: true});
+    assert(cell(0, 1).getAttribute('aria-label').includes('цвет 1, кремовый') && d.activeElement === cell(0, 1), 'Keyboard undo');
+    cell(0, 1).click();
+    el('hatHeight').focus();
+    key(el('hatHeight'), 'KeyZ', {metaKey: true});
+    assert(cell(0, 1).getAttribute('aria-label').includes('цвет 2'), 'Undo in a text field changed the drawing');
+
+    const error = id => el(id).closest('label').querySelector('.field-error').textContent;
+    el('headCircumference').focus();
+    input('headCircumference', '5');
+    assert(!error('headCircumference'), 'Error shown while typing');
+    input('headCircumference', '5', 'change');
+    assert(error('headCircumference') === 'Число от 20 до 100' && el('headCircumference').getAttribute('aria-invalid') === 'true', 'Field error is missing');
+    assert(el('validation').textContent === 'Проверьте поля: Обхват головы.', 'Error summary');
+    input('headCircumference', '56');
+    assert(!error('headCircumference') && !el('validation').textContent && el('headCircumference').getAttribute('aria-invalid') === 'false', 'Error not cleared');
+    input('weight', '0', 'change');
+    assert(error('weight').startsWith('Целое число от 1 до 10'), 'Yarn error is missing');
+    input('patternRows', '99', 'change');
+    assert(el('patternRows').getAttribute('aria-invalid') === 'true' && el('gridError').textContent, 'Grid size error is missing');
+    input('patternRows', '12', 'change');
+    assert(el('patternRows').getAttribute('aria-invalid') === 'false' && !el('gridError').textContent, 'Grid size error not cleared');
+
+    w.Storage.prototype.setItem = () => { throw new Error('full'); };
+    input('maker', 'Brand');
+    assert(el('saved').textContent.includes('Не удалось') && w.getComputedStyle(el('saved')).display !== 'none', 'Save failure is hidden');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

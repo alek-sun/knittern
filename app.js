@@ -43,20 +43,54 @@ try {
     if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
     if (presets.some(([kind]) => kind === saved.patternPreset)) state.patternPreset = saved.patternPreset;
     state.patternLocked = saved.patternLocked === true;
-    if (accepted.length < present.length) $('saved').textContent = 'Часть сохранённых настроек повреждена и сброшена. Проверьте мерки';
+    if (accepted.length < present.length) setSaved('Часть сохранённых настроек повреждена и сброшена. Проверьте мерки', true);
   } else if (saved !== null) {
-    $('saved').textContent = 'Не удалось прочитать сохранённый проект';
+    setSaved('Не удалось прочитать сохранённый проект', true);
   }
-} catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
+} catch (error) { setSaved('Не удалось прочитать сохранённый проект', true); }
+function setSaved(text, problem = false) {
+  const saved = $('saved');
+  if (saved.textContent !== text) saved.textContent = text;
+  saved.classList.toggle('problem', problem);
+}
 function save() {
-  try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
-  catch (error) { $('saved').textContent = 'Не удалось сохранить проект на устройстве'; }
+  try { localStorage.setItem(STORAGE, JSON.stringify(state)); setSaved('● Сохраняется на этом устройстве'); }
+  catch (error) { setSaved('Не удалось сохранить проект на устройстве', true); }
 }
 function setFields() { fields.forEach(id => { $(id).value = state[id]; }); }
 function valid(id) {
   const el = $(id);
   return el.value !== '' && el.validity.valid && Number.isFinite(Number(el.value));
 }
+const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','needleSize','stitches','length','weight'];
+let typingField = '';
+function fieldError(id) {
+  const el = $(id);
+  if (valid(id)) return '';
+  if (el.value === '' && !el.validity.badInput) return id === 'stretch' ? 'Укажите поправку: 0, если она не нужна' : '';
+  const limit = value => Number(value).toLocaleString('ru-RU');
+  return `${el.step === 'any' ? 'Число' : 'Целое число'} от ${limit(el.min)} до ${limit(el.max)}`;
+}
+function renderFieldErrors() {
+  const names = [];
+  checkedFields.forEach(id => {
+    const el = $(id), label = el.closest('label');
+    let message = label.querySelector('.field-error');
+    if (!message) {
+      message = document.createElement('span');
+      message.className = 'field-error'; message.setAttribute('role', 'status');
+      label.append(message);
+    }
+    let error = fieldError(id);
+    // A half-typed number is not a mistake yet: wait until the user leaves the field.
+    if (id === typingField && !message.textContent) error = '';
+    if (message.textContent !== error) message.textContent = error;
+    el.setAttribute('aria-invalid', String(Boolean(error)));
+    if (error) names.push(label.firstChild.textContent.trim());
+  });
+  $('validation').textContent = names.length ? `Проверьте поля: ${names.join(', ')}.` : '';
+}
+checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); }));
 function syncHeight() {
   const help = $('heightHelp');
   if (state.heightSource === 'cm') {
@@ -117,14 +151,33 @@ function placementSettings() {
     width: optional('repeatWidth')
   };
 }
+function colorName(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), range = max - min, light = (max + min) / 2;
+  if (light > 0.95) return 'белый';
+  if (light < 0.08) return 'чёрный';
+  const saturation = range / (1 - Math.abs(2 * light - 1));
+  const shade = light < 0.35 ? 'тёмно-' : light > 0.72 ? 'светло-' : '';
+  if (saturation < 0.1) return `${shade}серый`;
+  const hue = ((max === r ? (g - b) / range : max === g ? (b - r) / range + 2 : (r - g) / range + 4) * 60 + 360) % 360;
+  if (light > 0.85 && hue >= 20 && hue < 70) return 'кремовый';
+  if (light < 0.4 && hue >= 12 && hue < 45) return 'коричневый';
+  const name = [[12, 'красный'], [42, 'оранжевый'], [68, 'жёлтый'], [165, 'зелёный'], [200, 'бирюзовый'], [255, 'синий'], [295, 'фиолетовый'], [345, 'розовый'], [361, 'красный']].find(([limit]) => hue < limit)[1];
+  return `${shade || (saturation < 0.2 ? 'серо-' : '')}${name}`;
+}
+function colorLabel(index) { return `цвет ${index + 1}, ${colorName(state.colors[index])}`; }
+function labelSwatch(swatch, picker, index) {
+  swatch.setAttribute('aria-label', `Рисовать: ${colorLabel(index)}`); swatch.title = colorName(state.colors[index]);
+  picker.setAttribute('aria-label', `Изменить оттенок: ${colorLabel(index)}`);
+}
 function renderPalette() {
   const palette = $('palette'); palette.replaceChildren();
   state.colors.forEach((color, i) => {
     const swatch = document.createElement('button');
     swatch.type = 'button'; swatch.className = 'swatch' + (i === active ? ' selected' : '');
-    swatch.style.background = color; swatch.setAttribute('aria-label', `Выбрать цвет ${i + 1}`); swatch.setAttribute('aria-pressed', String(i === active));
+    swatch.style.background = color; swatch.setAttribute('aria-pressed', String(i === active));
     swatch.addEventListener('click', () => { active = i; renderPalette(); });
-    const picker = document.createElement('input'); picker.type = 'color'; picker.value = color; picker.setAttribute('aria-label', `Изменить цвет ${i + 1}`);
+    const picker = document.createElement('input'); picker.type = 'color'; picker.value = color; labelSwatch(swatch, picker, i);
     picker.addEventListener('click', e => e.stopPropagation());
     picker.addEventListener('input', () => {
       state.colors[i] = picker.value; active = i;
@@ -132,7 +185,7 @@ function renderPalette() {
         item.classList.toggle('selected', index === active);
         item.setAttribute('aria-pressed', String(index === active));
       });
-      renderGrid(); renderPreview(); save(); swatch.style.background = picker.value;
+      renderGrid(); renderPreview(); save(); swatch.style.background = picker.value; labelSwatch(swatch, picker, i);
     });
     const group = document.createElement('div'); group.className = 'color-group'; group.append(swatch, picker); palette.append(group);
   });
@@ -167,19 +220,52 @@ function paint(cell) {
     state.patternPreset = '';
     document.querySelectorAll('input[name=patternPreset]').forEach(input => { input.checked = false; });
   }
-  state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; renderPreview(); save();
+  state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; labelCell(cell); renderPreview(); save();
+}
+// Only one cell is a tab stop; arrow keys move it.
+const gridCursor = {x: 0, y: 0};
+function labelCell(cell) {
+  const x = Number(cell.dataset.x), y = Number(cell.dataset.y);
+  cell.setAttribute('aria-label', `Ряд ${state.patternRows - y}, петля ${x + 1}, ${colorLabel(state.cells[y][x])}`);
+}
+function setGridCursor(x, y) {
+  const cells = $('grid').children;
+  const previous = cells[gridCursor.y * state.patternCols + gridCursor.x];
+  if (previous) previous.tabIndex = -1;
+  gridCursor.x = Math.min(Math.max(x, 0), state.patternCols - 1);
+  gridCursor.y = Math.min(Math.max(y, 0), state.patternRows - 1);
+  const cell = cells[gridCursor.y * state.patternCols + gridCursor.x];
+  cell.tabIndex = 0;
+  return cell;
+}
+$('grid').addEventListener('focusin', e => setGridCursor(Number(e.target.dataset.x), Number(e.target.dataset.y)));
+$('grid').addEventListener('keydown', e => {
+  const {x, y} = gridCursor;
+  const target = {ArrowLeft: [x - 1, y], ArrowRight: [x + 1, y], ArrowUp: [x, y - 1], ArrowDown: [x, y + 1], Home: [0, y], End: [state.patternCols - 1, y]}[e.key];
+  if (!target || e.ctrlKey || e.metaKey || e.altKey) return;
+  e.preventDefault(); setGridCursor(...target).focus();
+});
+function startStroke(cell, e) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  // Commit a pending field edit first: it may rebuild the grid.
+  document.activeElement?.blur();
+  if (!cell.isConnected) return;
+  drawing = true; strokeRecorded = false; paint(cell);
 }
 function renderGrid(updatePresets = true) {
-  const grid = $('grid'); grid.replaceChildren();
-  grid.style.gridTemplateColumns = `repeat(${state.patternCols}, 22px)`;
+  const grid = $('grid'), hadFocus = grid.contains(document.activeElement); grid.replaceChildren();
+  grid.style.setProperty('--cols', state.patternCols);
   for (let y = 0; y < state.patternRows; y++) for (let x = 0; x < state.patternCols; x++) {
     const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'cell'; cell.dataset.x = x; cell.dataset.y = y;
-    cell.style.backgroundColor = state.colors[state.cells[y][x]]; cell.setAttribute('aria-label', `Ряд ${state.patternRows-y}, петля ${x+1}`);
-    cell.addEventListener('pointerdown', e => { if (e.button !== 0) return; e.preventDefault(); drawing = true; strokeRecorded = false; paint(cell); });
+    cell.style.backgroundColor = state.colors[state.cells[y][x]]; cell.tabIndex = -1; labelCell(cell);
+    cell.addEventListener('pointerdown', e => startStroke(cell, e));
     cell.addEventListener('pointerenter', () => { if (drawing) paint(cell); });
     cell.addEventListener('click', e => { if (e.detail === 0) { strokeRecorded = false; paint(cell); strokeRecorded = false; } });
     grid.append(cell);
   }
+  const current = setGridCursor(gridCursor.x, gridCursor.y);
+  if (hadFocus) current.focus({preventScroll: true});
   $('gridSize').textContent = `${state.patternCols} ПЕТЕЛЬ × ${state.patternRows} РЯДОВ`;
   if (updatePresets) renderPresets();
 }
@@ -291,9 +377,7 @@ function renderCalculations() {
   $('patternOffset').setAttribute('aria-invalid', String(placement.offset === undefined || offsetOverflow));
   $('repeatHeight').setAttribute('aria-invalid', String(placement.height === undefined || heightOverflow));
   $('repeatWidth').setAttribute('aria-invalid', String(placement.width === undefined || widthOverflow));
-  const numericFields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','stretch'];
-  const invalid = numericFields.some(id => $(id).value !== '' && !valid(id)) || !valid('stretch');
-  $('validation').textContent = invalid ? 'Проверьте значения: они должны быть в допустимых пределах.' : '';
+  renderFieldErrors();
   $('calculatedStitches').textContent = count === null ? '—' : `${count} п.`;
   $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / Number($('gaugeStitches').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
   $('height').textContent = valid('hatRows') && valid('gaugeRows') ? `≈ ${(Number($('hatRows').value) / Number($('gaugeRows').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
@@ -360,6 +444,13 @@ function renderCalculations() {
     $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте параметры размещения узора.' : rows === 0 && placement.offset ? 'После отступа для узора не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
   }
 }
+function showSizeError() {
+  const wrong = ['patternCols','patternRows'].filter(id => {
+    $(id).setAttribute('aria-invalid', String(!valid(id)));
+    return !valid(id);
+  });
+  $('gridError').textContent = wrong.length ? 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.' : '';
+}
 function resizeGrid(cols, rows) {
   const next = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     const oldY = state.patternRows - rows + y;
@@ -375,7 +466,7 @@ function applyPatternSize(cols, rows) {
     return;
   }
   $('gridError').textContent = '';
-  $('patternCols').value = cols; $('patternRows').value = rows;
+  $('patternCols').value = cols; $('patternRows').value = rows; showSizeError();
   if (cols === state.patternCols && rows === state.patternRows) return;
   rememberPattern();
   if (state.patternPreset && !state.patternLocked) {
@@ -389,9 +480,10 @@ function applyPatternSize(cols, rows) {
 fields.forEach(id => $(id).addEventListener('input', () => {
   const el = $(id);
   if (id === 'patternCols' || id === 'patternRows') {
-    $('gridError').textContent = valid('patternCols') && valid('patternRows') ? '' : 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.';
+    if (valid('patternCols') && valid('patternRows')) showSizeError();
     return;
   }
+  typingField = document.activeElement === el ? id : '';
   if (['patternOffset','repeatHeight','repeatWidth'].includes(id)) {
     const optionalEmpty = id !== 'patternOffset' && el.value === '' && !el.validity.badInput;
     if (!optionalEmpty && !valid(id)) { renderCalculations(); renderPreview(); return; }
@@ -402,15 +494,12 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   if (id === 'hatRows') state.heightSource = 'rows';
   if (id === 'hatHeight') state.heightSource = 'cm';
   if (['maker','yarn','composition','hatStyle','brim'].includes(id)) state[id] = el.value;
-  else if (['length','weight'].includes(id)) {
-    $('yarnError').textContent = ['length','weight'].every(key => $(key).value === '' || valid(key)) ? '' : 'Метраж и вес должны быть целыми числами от 1 до 10 000.';
-    if (el.value === '') state[id] = ''; else if (valid(id)) state[id] = Number(el.value); else return;
-  }
   else state[id] = valid(id) ? Number(el.value) : '';
   if (['hatRows','hatHeight','gaugeRows'].includes(id)) syncHeight();
   renderCalculations(); renderPreview(); save();
 }));
 ['patternCols','patternRows'].forEach(id => $(id).addEventListener('change', () => {
+  showSizeError();
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
 let focusedRelation = '', hoveredRelation = '';
@@ -569,8 +658,14 @@ $('undoPattern').addEventListener('click', () => {
   if (!previous) return;
   Object.assign(state, previous);
   $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
-  $('gridError').textContent = '';
+  showSizeError();
   updatePatternControls(); renderGrid(); renderPreview(); renderCalculations(); save();
 });
-$('reset').addEventListener('click', () => { if (state.patternLocked || !confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; patternHistory.length = 0; setFields(); syncHeight(); $('gridError').textContent = ''; $('yarnError').textContent = ''; updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
+document.addEventListener('keydown', e => {
+  if (e.code !== 'KeyZ' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+  // Text fields keep the browser's own undo.
+  if (e.target.matches('select, input:not([type=range]):not([type=radio]):not([type=color])')) return;
+  e.preventDefault(); $('undoPattern').click();
+});
+$('reset').addEventListener('click', () => { if (state.patternLocked || !confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; patternHistory.length = 0; setFields(); syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
 setFields(); syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
