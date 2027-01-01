@@ -37,14 +37,17 @@ const load = () => new Promise(resolve => {
     assert(w.eval('JSON.stringify(state)') === before, 'Clearing was not undone');
 
     // Colours
-    assert(d.querySelectorAll('.swatch').length === 9 && el('addColor').hidden, 'Nine colours at the start');
+    assert(d.querySelectorAll('.swatch').length === 9 && !el('addColor').hidden, 'Nine colours and the plus at the start');
     for (let count = 8; count >= 4; count--) { d.querySelectorAll('.swatch')[count].click(); el('removeColor').click(); }
     assert(d.querySelectorAll('.swatch').length === 4 && !el('addColor').hidden, 'Four colours after removing');
     for (let count = 5; count <= 9; count++) {
       el('addColor').click();
       assert(d.querySelectorAll('.swatch').length === count && get('colors').length === count && el('colorEditor').matches(':popover-open'), `Colour ${count}`);
     }
-    assert(el('addColor').hidden && new Set(get('colors')).size === 9, 'More than nine colours or repeated ones');
+    assert(new Set(get('colors')).size === 9, 'Repeated colours');
+    while (!el('addColor').hidden && get('colors').length < 20) el('addColor').click();
+    assert(new Set(get('colors')).size === 16 && get('colors').length === 16 && el('colorKeys').textContent.endsWith('1–9') && w.eval('drawingValid(state)'), `Sixteen different colours: ${get('colors')}`);
+    while (get('colors').length > 9) el('removeColor').click();
     key('Digit9');
     el('grid').children[1].click();
     assert(get('cells')[0][1] === 8, 'Ninth colour does not paint');

@@ -60,7 +60,7 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 - A grid of up to 32 × 24 stitches, drawn with the mouse or the keyboard
 - 30 ready patterns that adapt to the repeat size
-- Nine yarn colors to start with, each of them editable, on keys `1`–`9`
+- Nine yarn colors to start with, on keys `1`–`9`, and room for up to 16
 - Drafts for drawings you want to keep aside
 - Undo instead of “Are you sure?”
 

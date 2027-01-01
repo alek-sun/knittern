@@ -88,7 +88,7 @@ One cell is one stitch. A repeat can be 2–32 stitches wide and 2–24 rows hig
 
 ### Yarn colors
 
-A new project starts with nine yarn colors: five neutral ones, then navy, green, and mustard next to the classic red. The pencil changes the selected color or deletes it; the cells of a deleted color take the background color. A project has from four to nine colors, and **+** appears when there is room for another.
+A new project starts with nine yarn colors: five neutral ones, then navy, green, and mustard next to the classic red. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
 
 ### Drafts
 

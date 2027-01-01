@@ -47,7 +47,7 @@ GitHub Pages publishes the `main` branch to <https://alek-sun.github.io/knittern
 
 ## State and storage
 
-The `state` object in `app.js` holds the measurements, settings, palette, and the `cells` grid. Each cell is an index into a palette of four to nine colors.
+The `state` object in `app.js` holds the measurements, settings, palette, and the `cells` grid. Each cell is an index into a palette of four to sixteen colors.
 
 | `localStorage` key | Contents |
 | --- | --- |

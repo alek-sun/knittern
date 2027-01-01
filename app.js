@@ -52,7 +52,7 @@ const tiles = {
   key: ['........', '#####.', '#...#.', '#.#.#.', '#.###.', '#.....', '######', '........'].map(row => row.slice(0, 6))
 };
 const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
-const MIN_COLORS = 4, MAX_COLORS = 9;
+const MIN_COLORS = 4, MAX_COLORS = 16;
 function drawingValid(saved) {
   const size = (value, max) => Number.isInteger(value) && value >= 2 && value <= max;
   return !!saved && Array.isArray(saved.colors) && saved.colors.length >= MIN_COLORS && saved.colors.length <= MAX_COLORS && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c))
@@ -389,19 +389,19 @@ function renderPalette() {
   $('palette').replaceChildren(...state.colors.map((color, i) => {
     const swatch = document.createElement('button');
     swatch.type = 'button'; swatch.className = 'swatch';
-    swatch.textContent = i + 1; swatch.setAttribute('aria-keyshortcuts', i + 1);
+    swatch.textContent = i + 1; if (i < 9) swatch.setAttribute('aria-keyshortcuts', i + 1);
     swatch.addEventListener('click', () => selectColor(i));
     return swatch;
   }), $('editColor'), $('addColor'));
   state.colors.forEach((color, i) => showSwatch(i));
   selectColor(active);
-  $('colorKeys').textContent = t('keys 1–{n}', {n: state.colors.length});
+  $('colorKeys').textContent = t('keys 1–{n}', {n: Math.min(9, state.colors.length)});
   $('addColor').hidden = state.colors.length >= MAX_COLORS;
 }
 $('editColor').addEventListener('click', openColorEditor);
 $('addColor').addEventListener('click', () => {
   rememberValues(t('The added color is removed'), ['colors']);
-  state.colors.push(defaults.colors.find(color => !state.colors.includes(color))); active = state.colors.length - 1;
+  state.colors.push([...defaults.colors, ...extraColors, ...threadColors].find(color => !state.colors.includes(color))); active = state.colors.length - 1;
   renderPalette(); save(); openColorEditor();
 });
 $('removeColor').addEventListener('click', () => {
@@ -417,7 +417,18 @@ $('removeColor').addEventListener('click', () => {
   showToast(t('Color {n} deleted', {n: removed + 1}));
 });
 // Own colour editor instead of the system dialog.
-const threadColors = ['#ffffff','#faf8f3','#d8c4a0','#b08a66','#6b4a35','#2a2b2f','#7f848c','#b7bcc3','#b3343c','#eda08a','#e59a5f','#f0c063','#c79f3f','#b9d38a','#7fb58a','#3a6b56','#7cc5bd','#a9d3ea','#6c9bd2','#3f6aa8','#2b4a6b','#9a86cf','#c9b2e6','#a8b5a2'];
+// Neutrals, browns, reds, yellows, greens, blues, and purples: one row each, from light to dark.
+const threadColors = [
+  '#ffffff','#faf8f3','#d9dce0','#b7bcc3','#7f848c','#55595f','#2a2b2f','#16171a',
+  '#efe3cc','#d8c4a0','#c4a27a','#b08a66','#948471','#8f6844','#6b4a35','#4a3226',
+  '#f3d3cf','#eda08a','#d9828a','#cf5a45','#a85c6b','#b3343c','#8c2a3a','#641f30',
+  '#f6e7b5','#f3d98b','#f0c063','#e5a93c','#c79f3f','#e59a5f','#c9703a','#9c5426',
+  '#d5dfc0','#b9d38a','#a8b5a2','#7fb58a','#7d8a4e','#4f8a5b','#3a6b56','#244a3c',
+  '#a9d3ea','#7cc5bd','#6c9bd2','#3f8a8f','#3f6aa8','#2f5f78','#2b4a6b','#1d2f4a',
+  '#e3d6ee','#c9b2e6','#b79bb8','#9a86cf','#8a5f96','#6a4a86','#4b3a6b','#7a2f5b'
+];
+// Offered by the plus button after the starting colors.
+const extraColors = ['#8c2a3a','#b08a66','#a9d3ea','#7fb58a','#c9703a','#6b4a35','#9a86cf'];
 const toneIds = ['colorHue','colorSaturation','colorLight'];
 function toTones(hex) {
   const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
