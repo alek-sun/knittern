@@ -9,7 +9,7 @@ const load = () => new Promise(resolve => {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'width:1440px;height:900px';
   frame.onload = () => resolve(frame.contentWindow);
-  frame.src = '../'; document.body.append(frame);
+  frame.src = '../?lang=ru'; document.body.append(frame);
 });
 const channels = color => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
 const light = color => { const [r, g, b] = channels(color); return .2126 * r + .7152 * g + .0722 * b; };

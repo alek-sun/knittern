@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Pattern placement test</title>
 <pre id="result">RUNNING</pre>
-<iframe id="app" src="../"></iframe>
+<iframe id="app" src="../?lang=ru"></iframe>
 <script>
 document.getElementById('app').onload = function() {
   try {
@@ -15,7 +15,7 @@ document.getElementById('app').onload = function() {
     };
     const rows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
     const foreground = () => {
-      const path = d.querySelector('#hatPatternRow0 path[fill="#0b2545"]');
+      const path = d.querySelector('#hatPatternRow0 path[fill="#2b4a6b"]');
       return path ? (path.getAttribute('d').match(/M/g) || []).length : 0;
     };
     // Without motion the hat turns at once.
@@ -78,7 +78,7 @@ document.getElementById('app').onload = function() {
         document.getElementById('result').textContent = `FAIL: ${error.message}`;
       }
     };
-    restored.src = '../';
+    restored.src = '../?lang=ru';
     document.body.append(restored);
   } catch (error) {
     document.getElementById('result').textContent = `FAIL: ${error.message}`;

@@ -1,147 +1,151 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Knittern — конструктор шапки</title>
-  <link rel="icon" href="favicon.png?v=pixel5" type="image/png" sizes="32x32">
-  <link rel="icon" href="favicon.svg?v=pixel5" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel5" sizes="180x180">
+  <title>Knittern — hat designer</title>
+  <link rel="icon" href="favicon.png?v=pixel6" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon.svg?v=pixel6" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel6" sizes="180x180">
   <script src="theme.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=37">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><svg class="brand-mark" viewBox="1 1 10 10" aria-hidden="true"><path style="fill:var(--accent)" d="M5 2h2v1h-2zM4 3h1v1h-1zM7 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM5 9h2v1h-2z"/><path style="fill:var(--ground)" d="M5 3h2v1h-2zM4 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM5 8h2v1h-2z"/><path fill="#fff" d="M5 4h2v1h-2zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM5 7h2v1h-2z"/><path style="fill:var(--header)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><h1><span class="sr">Knittern, </span><svg class="wordmark" viewBox="0 0 38 7" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h2v1h-2zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM14 2h3v1h-3zM15 3h1v1h-1zM15 4h1v1h-1zM15 5h1v1h-1zM15 6h2v1h-2zM19 0h1v1h-1zM19 1h1v1h-1zM18 2h3v1h-3zM19 3h1v1h-1zM19 4h1v1h-1zM19 5h1v1h-1zM19 6h2v1h-2zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h3v1h-3zM28 2h1v1h-1zM30 2h2v1h-2zM28 3h2v1h-2zM28 4h1v1h-1zM28 5h1v1h-1zM28 6h1v1h-1zM33 2h1v1h-1zM35 2h2v1h-2zM33 3h2v1h-2zM37 3h1v1h-1zM33 4h1v1h-1zM37 4h1v1h-1zM33 5h1v1h-1zM37 5h1v1h-1zM33 6h1v1h-1zM37 6h1v1h-1z"/></svg><small>конструктор шапки с вашим узором</small></h1></div>
-  <div class="header-right"><span class="saved" id="saved" role="status">■ Сохраняется на этом устройстве</span><button class="button subtle plain" id="projectsButton" type="button" popovertarget="projectsMenu">Проекты</button><button class="button subtle plain" id="themeButton" type="button" popovertarget="themeMenu">Оформление</button><button class="button subtle" id="reset">Новый проект</button></div>
+  <div class="brand"><svg class="brand-mark" viewBox="1 1 10 10" aria-hidden="true"><path style="fill:var(--accent)" d="M5 2h2v1h-2zM4 3h1v1h-1zM7 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM5 9h2v1h-2z"/><path style="fill:var(--ground)" d="M5 3h2v1h-2zM4 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM5 8h2v1h-2z"/><path fill="#fff" d="M5 4h2v1h-2zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM5 7h2v1h-2z"/><path style="fill:var(--header)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><h1><span class="sr">Knittern, </span><svg class="wordmark" viewBox="0 0 38 7" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h2v1h-2zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM14 2h3v1h-3zM15 3h1v1h-1zM15 4h1v1h-1zM15 5h1v1h-1zM15 6h2v1h-2zM19 0h1v1h-1zM19 1h1v1h-1zM18 2h3v1h-3zM19 3h1v1h-1zM19 4h1v1h-1zM19 5h1v1h-1zM19 6h2v1h-2zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h3v1h-3zM28 2h1v1h-1zM30 2h2v1h-2zM28 3h2v1h-2zM28 4h1v1h-1zM28 5h1v1h-1zM28 6h1v1h-1zM33 2h1v1h-1zM35 2h2v1h-2zM33 3h2v1h-2zM37 3h1v1h-1zM33 4h1v1h-1zM37 4h1v1h-1zM33 5h1v1h-1zM37 5h1v1h-1zM33 6h1v1h-1zM37 6h1v1h-1z"/></svg><small>design a hat with your own pattern</small></h1></div>
+  <div class="header-right"><span class="saved" id="saved" role="status">■ Saved on this device</span><button class="button subtle plain" id="projectsButton" type="button" popovertarget="projectsMenu">Projects</button><button class="button subtle plain" id="themeButton" type="button" popovertarget="themeMenu">Settings</button><button class="button subtle" id="reset">New project</button></div>
   <div id="projectsMenu" popover role="dialog" aria-labelledby="projectsTitle">
-    <h3 id="projectsTitle">Проекты</h3>
-    <div class="save-project"><label class="sr" for="projectName">Название проекта</label><input id="projectName" type="text" maxlength="60" autocomplete="off" placeholder="Название шапки"><button id="saveProject" class="button" type="button">Сохранить</button></div>
+    <h3 id="projectsTitle">Projects</h3>
+    <div class="save-project"><label class="sr" for="projectName">Project name</label><input id="projectName" type="text" maxlength="60" autocomplete="off" placeholder="Hat name"><button id="saveProject" class="button" type="button">Save</button></div>
     <ul id="projectList"></ul>
   </div>
-  <div id="themeMenu" popover><fieldset><legend>Цветовая схема сайта</legend>
-    <label class="theme" data-theme="sky"><input type="radio" name="theme" value="sky"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Небо</label>
-    <label class="theme" data-theme="mint"><input type="radio" name="theme" value="mint"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Мята</label>
-    <label class="theme" data-theme="lilac"><input type="radio" name="theme" value="lilac"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Сирень</label>
-    <label class="theme" data-theme="orange"><input type="radio" name="theme" value="orange"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Апельсин</label>
-    <label class="theme" data-theme="indigo"><input type="radio" name="theme" value="indigo"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Индиго</label>
-    <label class="theme" data-theme="night"><input type="radio" name="theme" value="night"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ночь</label>
+  <div id="themeMenu" popover><fieldset class="languages"><legend>Language</legend>
+    <label class="theme"><input type="radio" name="language" value="en"><span lang="en">English</span></label>
+    <label class="theme"><input type="radio" name="language" value="ru"><span lang="ru">Русский</span></label>
+  </fieldset><fieldset><legend>Color scheme</legend>
+    <label class="theme" data-theme="sky"><input type="radio" name="theme" value="sky"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Sky</label>
+    <label class="theme" data-theme="mint"><input type="radio" name="theme" value="mint"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Mint</label>
+    <label class="theme" data-theme="lilac"><input type="radio" name="theme" value="lilac"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Lilac</label>
+    <label class="theme" data-theme="orange"><input type="radio" name="theme" value="orange"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Orange</label>
+    <label class="theme" data-theme="indigo"><input type="radio" name="theme" value="indigo"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Indigo</label>
+    <label class="theme" data-theme="night"><input type="radio" name="theme" value="night"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Night</label>
   </fieldset></div>
 </header>
 <main>
   <div class="workspace">
     <aside class="settings" aria-labelledby="settingsTitle">
       <div class="settings-summary">
-        <h2 id="settingsTitle">Параметры</h2>
-        <div class="calculation"><div><span>Петель</span><strong id="calculatedStitches">—</strong></div><div><span>Окружность</span><strong id="circumference">—</strong></div><div><span>Рядов</span><strong id="height">—</strong></div></div>
-        <div class="settings-status"><p id="validation" role="status"></p><p id="calculationNote"></p><button id="stitchesAuto" class="repeat-choice" type="button" hidden>Считать по обхвату</button></div>
+        <h2 id="settingsTitle">Measurements</h2>
+        <div class="calculation"><div><span>Stitches</span><strong id="calculatedStitches">—</strong></div><div><span>Circumference</span><strong id="circumference">—</strong></div><div><span>Rows</span><strong id="height">—</strong></div></div>
+        <div class="settings-status"><p id="validation" role="status"></p><p id="calculationNote"></p><button id="stitchesAuto" class="repeat-choice" type="button" hidden>Use head size</button></div>
       </div>
       <div class="settings-scroll">
         <fieldset>
-          <legend>Шапка</legend>
-          <label class="row">Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">см</i><span class="hint">Обхват головы по мерке. Число петель округляется до целого.</span></label>
-          <label class="row">Растяжение<input id="stretch" type="number" min="0" max="50" step="1"><i class="unit" aria-hidden="true">%</i><span class="hint">На сколько процентов шапка меньше обхвата. Зависит от пряжи и узора.</span></label>
+          <legend>Hat</legend>
+          <label class="row">Head size<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">cm</i><span class="hint">Head circumference as measured. The stitch count is rounded.</span></label>
+          <label class="row">Stretch<input id="stretch" type="number" min="0" max="50" step="1"><i class="unit" aria-hidden="true">%</i><span class="hint">How much smaller than the head the hat is. Depends on yarn and pattern.</span></label>
           <div class="pair">
-            <label class="row">Высота<input id="hatHeight" data-name="Высота шапки" type="number" min="0.1" max="3000" step="any" placeholder="—"><i class="unit" aria-hidden="true">см</i><span class="hint">Высота готовой шапки. Длина на подворот и убавки не учитываются.</span></label>
-            <label class="row"><span class="sr">Высота в рядах</span><input id="hatRows" data-name="Ряды шапки" type="number" min="1" max="300" step="1" placeholder="—"><i class="unit" aria-hidden="true">р.</i><span class="hint">Можно задать вместо сантиметров: высота рассчитается сама.</span></label>
+            <label class="row">Height<input id="hatHeight" data-name="Hat height" type="number" min="0.1" max="3000" step="any" placeholder="—"><i class="unit" aria-hidden="true">cm</i><span class="hint">Height of the finished hat, without extra length for brim and crown.</span></label>
+            <label class="row"><span class="sr">Height in rows</span><input id="hatRows" data-name="Hat rows" type="number" min="1" max="300" step="1" placeholder="—"><i class="unit" aria-hidden="true">r</i><span class="hint">Can be set instead of centimeters: the height follows.</span></label>
           </div>
           <p id="heightHelp" class="message" role="status"></p>
           <div class="pair">
-            <label class="row">Подворот<select id="brim"><option value="yes">Есть</option><option value="no">Нет</option></select><span class="hint">Отворот по нижнему краю. Узор начинается над ним.</span></label>
-            <div id="brimSettings"><label class="row"><span class="sr">Высота подворота</span><input id="brimHeight" data-name="Высота подворота" type="number" min="0.1" max="3000" step="any" aria-describedby="brimError"><i class="unit" aria-hidden="true">см</i><span class="hint">Видимая высота подворота в готовом виде.</span></label></div>
+            <label class="row">Brim<select id="brim"><option value="yes">Yes</option><option value="no">No</option></select><span class="hint">Folded lower edge. The pattern starts above it.</span></label>
+            <div id="brimSettings"><label class="row"><span class="sr">Brim height</span><input id="brimHeight" data-name="Brim height" type="number" min="0.1" max="3000" step="any" aria-describedby="brimError"><i class="unit" aria-hidden="true">cm</i><span class="hint">Visible height of the folded brim.</span></label></div>
           </div>
           <p id="brimError" class="message" role="status"></p>
         </fieldset>
         <fieldset>
-          <legend class="sr">Пряжа, плотность и спицы</legend>
-          <label class="row wide">Пряжа<input id="yarnSearch" type="text" role="combobox" aria-expanded="false" aria-controls="yarnList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Бренд или название"><span class="hint">Поиск по бренду и названию. Подставит спицы и плотность с этикетки.</span></label>
-          <ul id="yarnList" popover="manual" role="listbox" aria-label="Найденная пряжа"></ul>
+          <legend class="sr">Yarn, gauge and needles</legend>
+          <label class="row wide">Yarn<input id="yarnSearch" type="text" role="combobox" aria-expanded="false" aria-controls="yarnList" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Brand or name"><span class="hint">Search by brand or name. Fills in needles and gauge from the label.</span></label>
+          <ul id="yarnList" popover="manual" role="listbox" aria-label="Yarns found"></ul>
           <div class="pair">
-            <label class="row"><span class="name">Плотность <small>в 10 см</small></span><span class="sr">петли</span><input id="gaugeStitches" data-name="Плотность, петли" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">п.</i><span class="hint">Сколько петель в 10 см образца после стирки.</span></label>
-            <label class="row"><span class="sr">Плотность, ряды</span><input id="gaugeRows" data-name="Плотность, ряды" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">р.</i><span class="hint">Сколько рядов в 10 см образца после стирки.</span></label>
+            <label class="row"><span class="name">Gauge <small>per 10 cm</small></span><span class="sr">stitches</span><input id="gaugeStitches" data-name="Gauge, stitches" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">st</i><span class="hint">Stitches in 10 cm of a washed swatch.</span></label>
+            <label class="row"><span class="sr">Gauge, rows</span><input id="gaugeRows" data-name="Gauge, rows" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">r</i><span class="hint">Rows in 10 cm of a washed swatch.</span></label>
           </div>
           <div class="pair">
-            <label class="row"><span class="name">Спицы <small>образец, шапка</small></span><input id="swatchNeedle" data-name="Спицы образца" type="number" min="0.5" max="20" step="any" placeholder="—"><i class="unit" aria-hidden="true">мм</i><span class="hint">Спицы, которыми связан образец. Плотность измерена на них.</span></label>
-            <label class="row"><span class="sr">Спицы шапки</span><input id="needleSize" data-name="Спицы шапки" type="number" min="0.5" max="20" step="any" placeholder="—"><i class="unit" aria-hidden="true">мм</i><span class="hint">Если они не такие, как у образца, плотность пересчитается примерно.</span></label>
+            <label class="row"><span class="name">Needles <small>swatch, hat</small></span><input id="swatchNeedle" data-name="Swatch needles" type="number" min="0.5" max="20" step="any" placeholder="—"><i class="unit" aria-hidden="true">mm</i><span class="hint">Needles used for the swatch. The gauge was measured with them.</span></label>
+            <label class="row"><span class="sr">Hat needles</span><input id="needleSize" data-name="Hat needles" type="number" min="0.5" max="20" step="any" placeholder="—"><i class="unit" aria-hidden="true">mm</i><span class="hint">If they differ from the swatch needles, the gauge is adjusted roughly.</span></label>
           </div>
         </fieldset>
         <fieldset>
-          <legend>Узор<span class="columns" aria-hidden="true"><span>по кругу</span><span>в высоту</span></span></legend>
+          <legend>Pattern<span class="columns" aria-hidden="true"><span>around</span><span>upward</span></span></legend>
           <div class="pair">
-            <label class="row">Раппорт<span class="sr"> по кругу</span><input id="patternCols" data-name="Раппорт по кругу" type="number" min="2" max="32" step="1"><i class="unit" aria-hidden="true">п.</i><span class="hint">Петель в раппорте — повторяющейся части узора. От 2 до 32.</span></label>
-            <label class="row"><span class="sr">Раппорт в высоту</span><input id="patternRows" data-name="Раппорт в высоту" type="number" min="2" max="24" step="1"><i class="unit" aria-hidden="true">р.</i><span class="hint">Рядов в раппорте — повторяющейся части узора. От 2 до 24.</span></label>
+            <label class="row">Repeat<span class="sr"> around</span><input id="patternCols" data-name="Repeat width" type="number" min="2" max="32" step="1"><i class="unit" aria-hidden="true">st</i><span class="hint">Stitches in the part of the pattern that repeats. From 2 to 32.</span></label>
+            <label class="row"><span class="sr">Repeat height</span><input id="patternRows" data-name="Repeat height" type="number" min="2" max="24" step="1"><i class="unit" aria-hidden="true">r</i><span class="hint">Rows in the part of the pattern that repeats. From 2 to 24.</span></label>
           </div>
           <p id="gridError" class="message" role="status"></p>
-          <div class="chips"><span>По кругу без остатка, петель</span><div class="slot"><div id="repeatSuggestions" class="suggestion-list sizes"></div><p id="suggestionNote"></p></div></div>
-          <div class="chips"><span>В высоту без остатка, рядов</span><div class="slot"><div id="rowRepeatSuggestions" class="suggestion-list sizes"></div><p id="rowSuggestionNote"></p></div></div>
-          <div class="chips"><span>Или изменить число петель шапки</span><div class="slot"><div id="stitchSuggestions" class="suggestion-list"></div><p id="stitchNote"></p></div></div>
+          <div class="chips"><span>Widths that fit around, stitches</span><div class="slot"><div id="repeatSuggestions" class="suggestion-list sizes"></div><p id="suggestionNote"></p></div></div>
+          <div class="chips"><span>Heights that fit upward, rows</span><div class="slot"><div id="rowRepeatSuggestions" class="suggestion-list sizes"></div><p id="rowSuggestionNote"></p></div></div>
+          <div class="chips"><span>Or change the hat stitch count</span><div class="slot"><div id="stitchSuggestions" class="suggestion-list"></div><p id="stitchNote"></p></div></div>
         </fieldset>
         <details class="advanced-settings">
-          <summary>Дополнительно</summary>
+          <summary>More options</summary>
           <div class="advanced-content">
             <div class="pair">
-              <label class="row"><span class="name">Повторы <small>по кругу, в высоту</small></span><input id="repeatWidth" data-name="Повторы по кругу" type="number" min="1" max="150" step="1" placeholder="Авто"><span class="hint">Пустое поле — узор по всему кругу. Иначе остальное однотонное.</span></label>
-              <label class="row"><span class="sr">Повторы в высоту</span><input id="repeatHeight" data-name="Повторы в высоту" type="number" min="1" max="150" step="1" placeholder="Авто"><span class="hint">Пустое поле — узор заполнит шапку до макушки.</span></label>
+              <label class="row"><span class="name">Copies <small>around, upward</small></span><input id="repeatWidth" data-name="Copies around" type="number" min="1" max="150" step="1" placeholder="Auto"><span class="hint">Empty: the pattern goes all the way around. Otherwise the rest is plain.</span></label>
+              <label class="row"><span class="sr">Copies upward</span><input id="repeatHeight" data-name="Copies upward" type="number" min="1" max="150" step="1" placeholder="Auto"><span class="hint">Empty: the pattern fills the hat up to the crown.</span></label>
             </div>
-            <label class="row">Отступ снизу<input id="patternOffset" type="number" min="0" max="300" step="1" required><i class="unit" aria-hidden="true">р.</i><span class="hint">Однотонные ряды над подворотом или нижним краем.</span></label>
+            <label class="row">Offset from below<input id="patternOffset" type="number" min="0" max="300" step="1" required><i class="unit" aria-hidden="true">r</i><span class="hint">Plain rows above the brim or the lower edge.</span></label>
             <p id="placementError" class="message" role="status"></p>
-            <label class="row">Петли вручную<input id="stitches" type="number" min="8" max="300" step="1" placeholder="Авто"><i class="unit" aria-hidden="true">п.</i><span class="hint">Заменяет расчёт. Новый обхват или растяжение вернёт его.</span></label>
-            <label class="row wide">Фасон<select id="hatStyle"><option value="">Не выбран</option><option value="low">Низкая</option><option value="high">Высокая</option></select><span class="hint">Для заметки: число рядов и убавки не меняет.</span></label>
-            <label class="row wide">Бренд пряжи<input id="maker" type="text" maxlength="100" placeholder="Название бренда"></label>
-            <label class="row wide">Пряжа<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
-            <label class="row wide">Состав<input id="composition" type="text" maxlength="100" placeholder="100% шерсть"></label>
+            <label class="row">Stitches by hand<input id="stitches" type="number" min="8" max="300" step="1" placeholder="Auto"><i class="unit" aria-hidden="true">st</i><span class="hint">Replaces the calculation until you change head size or stretch.</span></label>
+            <label class="row wide">Style<select id="hatStyle"><option value="">Not set</option><option value="low">Short</option><option value="high">Tall</option></select><span class="hint">A note for you: it does not change the rows or the crown.</span></label>
+            <label class="row wide">Yarn brand<input id="maker" type="text" maxlength="100" placeholder="Brand name"></label>
+            <label class="row wide">Yarn<input id="yarn" type="text" maxlength="100" placeholder="Exact name"></label>
+            <label class="row wide">Fibers<input id="composition" type="text" maxlength="100" placeholder="100% wool"></label>
             <div class="pair">
-              <label class="row">Моток<span class="sr">, метраж</span><input id="length" data-name="Метраж" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">м</i><span class="hint">Метров в мотке. Расход пряжи не рассчитывается.</span></label>
-              <label class="row"><span class="sr">Вес мотка</span><input id="weight" data-name="Вес" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">г</i><span class="hint">Граммов в мотке. Расход пряжи не рассчитывается.</span></label>
+              <label class="row">Skein<span class="sr">, length</span><input id="length" data-name="Skein length" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">m</i><span class="hint">Meters per skein. Yarn usage is not calculated.</span></label>
+              <label class="row"><span class="sr">Skein weight</span><input id="weight" data-name="Skein weight" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">g</i><span class="hint">Grams per skein. Yarn usage is not calculated.</span></label>
             </div>
           </div>
         </details>
       </div>
-      <p id="helpLegend" class="help-legend" aria-hidden="true"><span>участвует в расчёте</span><span>пересчитывается</span></p>
+      <p id="helpLegend" class="help-legend" aria-hidden="true"><span>used in the calculation</span><span>recalculated</span></p>
       <p id="fieldHelp" class="settings-help" aria-hidden="true"></p>
     </aside>
     <section class="editor">
-      <div class="editor-heading"><div><h2>Нарисуйте узор</h2></div></div>
+      <div class="editor-heading"><div><h2>Draw the pattern</h2></div></div>
       <div class="generator">
-        <div class="pattern-tabs" role="group" aria-label="Список узоров">
-          <button id="showPresets" type="button" aria-pressed="true">Готовые узоры</button>
-          <button id="showDrafts" type="button" aria-pressed="false">Черновики <span id="draftCount"></span></button>
+        <div class="pattern-tabs" role="group" aria-label="Pattern lists">
+          <button id="showPresets" type="button" aria-pressed="true">Ready patterns</button>
+          <button id="showDrafts" type="button" aria-pressed="false">Drafts <span id="draftCount"></span></button>
         </div>
-        <div class="preset-list" id="patternPresets" role="group" aria-label="Готовые узоры"></div>
-        <div class="preset-list" id="draftList" role="group" aria-label="Черновики" hidden></div>
+        <div class="preset-list" id="patternPresets" role="group" aria-label="Ready patterns"></div>
+        <div class="preset-list" id="draftList" role="group" aria-label="Drafts" hidden></div>
       </div>
       <div class="toolbar">
-        <div><span class="toolbar-label">Цвет нити <small id="colorKeys"></small></span><div class="palette" id="palette"><button id="editColor" class="palette-tool" type="button" aria-haspopup="dialog"></button><button id="addColor" class="palette-tool" type="button" aria-label="Добавить цвет">+</button></div></div>
+        <div><span class="toolbar-label">Yarn color <small id="colorKeys"></small></span><div class="palette" id="palette"><button id="editColor" class="palette-tool" type="button" aria-haspopup="dialog"></button><button id="addColor" class="palette-tool" type="button" aria-label="Add a color">+</button></div></div>
         <div class="editor-actions">
-          <button id="undoPattern" class="button outline" type="button" aria-keyshortcuts="Control+Z Meta+Z" disabled>Отменить<kbd id="undoKey" aria-hidden="true">Ctrl+Z</kbd></button>
-          <button id="saveDraft" class="button outline" type="button">В черновики</button>
-          <button id="clear" class="button outline" type="button">Очистить</button>
+          <button id="undoPattern" class="button outline" type="button" aria-keyshortcuts="Control+Z Meta+Z" disabled>Undo<kbd id="undoKey" aria-hidden="true">Ctrl+Z</kbd></button>
+          <button id="saveDraft" class="button outline" type="button">Save draft</button>
+          <button id="clear" class="button outline" type="button">Clear</button>
         </div>
       </div>
-      <div class="grid-stage"><div id="fitNotice" class="fit-notice" role="status"></div><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Рисуйте мышью или стрелками и пробелом</span></div></div>
+      <div class="grid-stage"><div id="fitNotice" class="fit-notice" role="status"></div><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Pattern editor"></div></div></div><div class="grid-bottom"><span>← Knitting direction</span><span>Draw with the mouse, or with arrow keys and Space</span></div></div>
     </section>
     <aside class="preview">
-      <div class="preview-head"><div><h2>Ваша шапка</h2></div></div>
-      <div class="preview-art"><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg></div>
+      <div class="preview-head"><div><h2>Your hat</h2></div></div>
+      <div class="preview-art"><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Schematic preview of the hat"></svg></div>
       <div class="rotation-control">
-        <div><label for="previewRotation">Повернуть шапку</label><output id="rotationValue" for="previewRotation">0°</output></div>
+        <div><label for="previewRotation">Turn the hat</label><output id="rotationValue" for="previewRotation">0°</output></div>
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
       </div>
-      <div class="preview-detail"><div><span>По кругу</span><strong id="repeats">—</strong></div><div><span>В высоту</span><strong id="rowRepeats">—</strong></div></div>
-      <div class="preview-disclaimer"><span aria-hidden="true">i</span><p>Схема условная: посадка и убавки на макушке не рассчитываются. <span id="previewAssumptions"></span></p></div>
+      <div class="preview-detail"><div><span>Around</span><strong id="repeats">—</strong></div><div><span>Upward</span><strong id="rowRepeats">—</strong></div></div>
+      <div class="preview-disclaimer"><span aria-hidden="true">i</span><p>A rough scheme: fit and crown decreases are not calculated. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
 </main>
 <div id="colorEditor" popover role="dialog" aria-labelledby="colorTitle">
-  <div class="window-head"><h3 id="colorTitle">Цвет</h3><button id="removeColor" class="text-button" type="button">Удалить</button></div>
-  <div id="threadColors" class="threads" role="group" aria-label="Готовые цвета"></div>
-  <label>Тон<input id="colorHue" type="range" min="0" max="359" step="1"></label>
-  <label>Насыщенность<input id="colorSaturation" type="range" min="0" max="100" step="1"></label>
-  <label>Яркость<input id="colorLight" type="range" min="0" max="100" step="1"></label>
-  <label>Код<input id="colorHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+  <div class="window-head"><h3 id="colorTitle">Color</h3><button id="removeColor" class="text-button" type="button">Delete</button></div>
+  <div id="threadColors" class="threads" role="group" aria-label="Ready colors"></div>
+  <label>Hue<input id="colorHue" type="range" min="0" max="359" step="1"></label>
+  <label>Saturation<input id="colorSaturation" type="range" min="0" max="100" step="1"></label>
+  <label>Lightness<input id="colorLight" type="range" min="0" max="100" step="1"></label>
+  <label>Code<input id="colorHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
 </div>
-<div id="toast" class="toast" role="status" inert><span id="toastText"></span><button id="toastUndo" class="button" type="button">Отменить</button></div>
+<div id="toast" class="toast" role="status" inert><span id="toastText"></span><button id="toastUndo" class="button" type="button">Undo</button></div>
+<script src="i18n.js?v=1"></script>
 <script src="yarns.js?v=1"></script>
-<script src="app.js?v=34"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const load = () => new Promise(resolve => {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'width:1440px;height:900px';
   frame.onload = () => resolve(frame.contentWindow);
-  frame.src = '../'; document.body.append(frame);
+  frame.src = '../?lang=ru'; document.body.append(frame);
 });
 (async () => {
   try {

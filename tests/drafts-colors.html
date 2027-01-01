@@ -9,7 +9,7 @@ const load = () => new Promise(resolve => {
   const frame = document.createElement('iframe');
   frame.style.cssText = 'width:1440px;height:900px';
   frame.onload = () => resolve(frame.contentWindow);
-  frame.src = '../'; document.body.append(frame);
+  frame.src = '../?lang=ru'; document.body.append(frame);
 });
 (async () => {
   try {
@@ -46,8 +46,9 @@ const load = () => new Promise(resolve => {
     key('Digit9');
     el('grid').children[1].click();
     assert(get('cells')[0][1] === 8, 'Ninth colour does not paint');
+    const ninth = get('colors')[8];
     input('colorHue', '120');
-    assert(d.querySelectorAll('.swatch')[8].getAttribute('aria-label').includes('цвет 9') && get('colors')[8] !== '#2ec4b6', 'Ninth colour does not change');
+    assert(d.querySelectorAll('.swatch')[8].getAttribute('aria-label').includes('цвет 9') && get('colors')[8] !== ninth, 'Ninth colour does not change');
     const nine = cells();
     d.querySelectorAll('.swatch')[4].click(); el('removeColor').click();
     assert(get('colors').length === 8 && get('cells')[0][1] === 7 && undoable(), 'Removing a colour did not move the later ones');
