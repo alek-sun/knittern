@@ -541,6 +541,8 @@ fields.forEach(id => $(id).addEventListener('input', () => {
     renderCalculations(); renderPreview(); save();
     return;
   }
+  // A manual stitch count ignores these two, so editing them means "calculate again".
+  if (['headCircumference','stretch'].includes(id) && valid(id)) { $('stitches').value = ''; state.stitches = ''; }
   if (id === 'hatRows') state.heightSource = 'rows';
   if (id === 'hatHeight') state.heightSource = 'cm';
   if (['maker','yarn','composition','hatStyle','brim'].includes(id)) state[id] = el.value;
@@ -601,7 +603,7 @@ fields.forEach(id => {
   field.addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
   field.addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
 });
-['stitches','brim'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
+['stitches','brim','headCircumference','stretch'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;

@@ -36,6 +36,17 @@ document.getElementById('app').onload = function() {
     el('stitchesAuto').click();
     assert(el('stitches').value === '' && el('calculatedStitches').textContent === '111 п.', 'Calculation from measurements not restored');
 
+    stitchChoices()[0].click();
+    input('headCircumference', '5');
+    assert(el('stitches').value === '112', 'Unfinished head size dropped the manual stitch count');
+    input('headCircumference', '60');
+    assert(el('stitches').value === '' && el('calculatedStitches').textContent === '119 п.', 'Head size is ignored after choosing a stitch count');
+    input('stitches', '112');
+    input('stretch', '0');
+    assert(el('stitches').value === '' && el('calculatedStitches').textContent === '132 п.', 'Stretch is ignored after choosing a stitch count');
+    input('stretch', '10');
+    input('headCircumference', '56');
+
     input('brim', 'no');
     assert(sizes().join(',') === '2,3,4,5,6,10,12,15,20', 'Expected divisors for 60 rows without brim');
     input('hatRows', '47');
