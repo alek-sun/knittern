@@ -54,9 +54,10 @@ function load(raw) {
   assert(app.value('brim') === 'yes' && app.message.includes('Сохраняется'), 'Old unset brim');
 
   const colors = async saved => { await load(JSON.stringify({...good, colors: saved})); return JSON.parse(document.querySelector('iframe:last-of-type').contentWindow.eval('JSON.stringify(state.colors)')).join(); };
-  const current = '#faf8f3,#2a2b2f,#b3343c,#b9bec5';
+  const first = '#faf8f3,#2a2b2f,#b3343c,#b7bcc3', rest = ['#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f'], current = [first, ...rest].join();
   assert(await colors(['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3']) === current, 'Old starting colours stayed');
-  assert(await colors(['#ffffff', '#2b4a6b', '#eda08a', '#a9d3ea', '#123456']) === current + ',#123456', 'An added colour was lost');
+  assert(await colors(['#faf8f3', '#2a2b2f', '#b3343c', '#b9bec5']) === current, 'The previous four colours were not extended');
+  assert(await colors(['#ffffff', '#2b4a6b', '#eda08a', '#a9d3ea', '#123456']) === [first, '#123456', ...rest.slice(1)].join(), 'An added colour was lost');
   assert(await colors(['#f5f0e2', '#344f57', '#d5836a', '#123456']) === '#f5f0e2,#344f57,#d5836a,#123456', 'Chosen colours were replaced');
 
   const bad = {

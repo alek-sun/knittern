@@ -1,8 +1,8 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b9bec5'] };
+const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b7bcc3', '#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f'] };
 // Starting colours of earlier versions; a project that never changed them gets the current ones.
-const oldDefaultColors = ['#f5f0e2,#344f57,#d5836a,#a8b9a3', '#ffffff,#0b2545,#ff9078,#7ad0ff', '#ffffff,#2b4a6b,#eda08a,#a9d3ea'];
+const oldDefaultColors = ['#f5f0e2,#344f57,#d5836a,#a8b9a3', '#ffffff,#0b2545,#ff9078,#7ad0ff', '#ffffff,#2b4a6b,#eda08a,#a9d3ea', '#faf8f3,#2a2b2f,#b3343c,#b9bec5'];
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -93,7 +93,10 @@ try {
   if (drawingValid(saved)) {
     const {project, damaged} = projectFrom(saved);
     state = project;
-    if (oldDefaultColors.includes(state.colors.slice(0, 4).join())) state.colors.splice(0, 4, ...defaults.colors);
+    if (oldDefaultColors.includes(state.colors.slice(0, 4).join())) {
+      // Colors added by hand keep their places.
+      state.colors = defaults.colors.map((color, i) => i < 4 ? color : state.colors[i] ?? color);
+    }
     if (damaged) setSaved(t('Some saved settings were damaged and reset. Check the measurements'), true);
   } else if (saved !== null) {
     setSaved(t('The saved project could not be read'), true);
@@ -360,6 +363,7 @@ function colorName(hex) {
   const hue = ((max === r ? (g - b) / range : max === g ? (b - r) / range + 2 : (r - g) / range + 4) * 60 + 360) % 360;
   if (light > 0.85 && hue >= 20 && hue < 70) return t('cream');
   if (light < 0.4 && hue >= 12 && hue < 45) return t('brown');
+  if (light > 0.6 && saturation < 0.45 && hue >= 20 && hue < 50) return t('beige');
   const name = [[12, 'red'], [42, 'orange'], [68, 'yellow'], [165, 'green'], [200, 'teal'], [255, 'blue'], [295, 'purple'], [345, 'pink'], [361, 'red']].find(([limit]) => hue < limit)[1];
   const tint = shade || (saturation < 0.2 ? 'grayish {color}' : '');
   return tint ? t(tint, {color: t(name)}) : t(name);
@@ -397,8 +401,7 @@ function renderPalette() {
 $('editColor').addEventListener('click', openColorEditor);
 $('addColor').addEventListener('click', () => {
   rememberValues(t('The added color is removed'), ['colors']);
-  const unused = ['#2b4a6b','#3f7d68','#dccbb0','#8f959d','#6c9bd2','#f0c063','#7fb58a','#9a86cf','#ffffff'].find(color => !state.colors.includes(color));
-  state.colors.push(unused); active = state.colors.length - 1;
+  state.colors.push(defaults.colors.find(color => !state.colors.includes(color))); active = state.colors.length - 1;
   renderPalette(); save(); openColorEditor();
 });
 $('removeColor').addEventListener('click', () => {
@@ -414,7 +417,7 @@ $('removeColor').addEventListener('click', () => {
   showToast(t('Color {n} deleted', {n: removed + 1}));
 });
 // Own colour editor instead of the system dialog.
-const threadColors = ['#ffffff','#faf8f3','#dccbb0','#b08a66','#6b4a35','#2a2b2f','#8f959d','#b9bec5','#b3343c','#eda08a','#e59a5f','#f0c063','#f3e08f','#b9d38a','#7fb58a','#3f7d68','#7cc5bd','#a9d3ea','#6c9bd2','#3f6aa8','#2b4a6b','#9a86cf','#c9b2e6','#a8b5a2'];
+const threadColors = ['#ffffff','#faf8f3','#d8c4a0','#b08a66','#6b4a35','#2a2b2f','#7f848c','#b7bcc3','#b3343c','#eda08a','#e59a5f','#f0c063','#c79f3f','#b9d38a','#7fb58a','#3a6b56','#7cc5bd','#a9d3ea','#6c9bd2','#3f6aa8','#2b4a6b','#9a86cf','#c9b2e6','#a8b5a2'];
 const toneIds = ['colorHue','colorSaturation','colorLight'];
 function toTones(hex) {
   const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);

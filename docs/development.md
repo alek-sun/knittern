@@ -57,7 +57,7 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 | `knittern-theme` | Color scheme |
 | `knittern-language` | Language |
 
-**Loading.** `drawingValid()` checks the grid, cell indexes, and colors; a damaged drawing starts a new project. `projectFrom()` checks every other field by type and by the limits in `index.html`. It resets only the wrong values and fills in the fields that older projects lack. An open project with untouched starting colors from an earlier version gets the current ones.
+**Loading.** `drawingValid()` checks the grid, cell indexes, and colors; a damaged drawing starts a new project. `projectFrom()` checks every other field by type and by the limits in `index.html`. It resets only the wrong values and fills in the fields that older projects lack. An open project with untouched starting colors from an earlier version gets the current ones, and colors added by hand stay.
 
 **Undo.** There are no confirmations: an action runs at once, and `showToast()` offers to take it back. A history entry is either a drawing from `rememberPattern()` or a set of `state` fields from `rememberValues()`. The history holds 50 entries and lives until the page is reloaded.
 

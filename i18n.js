@@ -149,6 +149,7 @@ const RU = {
   "white": "белый",
   "black": "чёрный",
   "cream": "кремовый",
+  "beige": "бежевый",
   "brown": "коричневый",
   "The added color is removed": "Добавленный цвет убран",
   "The color is back": "Цвет возвращён",

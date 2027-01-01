@@ -27,7 +27,7 @@ const load = () => new Promise(resolve => {
     el('projectsButton').click();
     assert(!items().length && d.querySelector('#projectList .empty'), 'No projects at the start');
     input('headCircumference', '60'); input('maker', 'Brand'); input('swatchNeedle', '3.5');
-    el('addColor').click(); el('grid').children[0].click();
+    el('removeColor').click(); el('grid').children[0].click();
     input('projectName', 'Red hat'); el('saveProject').click();
     const red = snapshot();
     assert(names() === 'Red hat' && undoable(), 'Project was not saved');
@@ -38,7 +38,7 @@ const load = () => new Promise(resolve => {
     assert(el('projectName').value === '', 'A new project keeps the old name');
     const fresh = snapshot();
     open('Red hat');
-    assert(snapshot() === red && el('headCircumference').value === '60' && el('maker').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 5, 'Undoing an update must return the earlier version');
+    assert(snapshot() === red && el('headCircumference').value === '60' && el('maker').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 8, 'Undoing an update must return the earlier version');
     el('toastUndo').click();
     assert(snapshot() === fresh, 'Opening a project was not undone');
     el('saveProject').click(); el('reset').click(); el('saveProject').click();

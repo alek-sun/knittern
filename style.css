@@ -369,13 +369,15 @@ body,.topbar,.settings,.editor,.preview,.settings-help,.toolbar,.grid-stage,.pre
 .advanced-settings::details-content{height:0;overflow:clip;overflow-clip-margin:6px;transition:height .35s var(--ease),content-visibility .35s allow-discrete}
 .advanced-settings[open]::details-content{height:auto}
 @media(prefers-reduced-motion:reduce){:is(.button,.repeat-choice,.swatch,.palette-tool,.thread,.theme,.preset-content){transform:none!important}*,::before,::after{transition:none!important}.advanced-settings::details-content{transition:none}}
-.palette{flex-wrap:wrap;gap:8px 6px}
-.toolbar{align-items:start}
+.palette{flex-wrap:wrap;gap:8px 4px}
+.toolbar{align-items:start;flex-wrap:wrap;gap:0 16px}
 .editor-actions{margin-top:26px}
-.palette-tool{position:relative;width:32px;height:32px;padding:0;border:0;background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line);font-size:20px;font-weight:700;line-height:1}
+.swatch,.palette-tool{width:30px;height:30px}
+.palette-tool{position:relative;padding:0;border:0;background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--line);font-size:20px;font-weight:700;line-height:1}
 .palette-tool:hover{background:var(--hover)}
 #editColor::before{content:"";position:absolute;left:9px;top:9px;width:14px;height:14px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h1v-1h1z'/%3E%3C/svg%3E") 0 0/14px 14px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M5 0h1v1h1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-1h1v-1h1z'/%3E%3C/svg%3E") 0 0/14px 14px no-repeat}
-.toolbar>div:first-child{flex:1 1 0;min-width:0}
+/* Nine colors and the pencil fit in one line; the buttons move below when there is no room. */
+.toolbar>div:first-child{flex:1 1 340px;min-width:0}
 .pattern-tabs{display:flex;gap:16px}
 .pattern-tabs button{padding:4px 0;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:13px;font-weight:700}
 .pattern-tabs button:hover{color:var(--ink)}
