@@ -14,7 +14,7 @@ document.getElementById('app').onload = function() {
       el(id).dispatchEvent(new w.Event('input'));
     };
     const sizes = () => [...el('rowRepeatSuggestions').querySelectorAll('button')].map(button => Number.parseInt(button.textContent, 10));
-    const choose = size => [...el('rowRepeatSuggestions').querySelectorAll('button')].find(button => button.textContent === `${size} р.`).click();
+    const choose = size => [...el('rowRepeatSuggestions').querySelectorAll('button')].find(button => button.textContent === String(size)).click();
     const previewRows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
     w.Storage.prototype.setItem = function() {};
     w.confirm = () => true;
@@ -24,6 +24,7 @@ document.getElementById('app').onload = function() {
     assert(el('rowRepeats').textContent === '3 + 9 р.', 'Incorrect vertical remainder');
     assert(previewRows().length === 45, 'Preview does not use rows above brim');
     choose(9);
+    assert(el('rowRepeatSuggestions').querySelector('[aria-pressed=true]').textContent === '9', 'Current size is not marked');
     assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5', 'Choosing a repeat height');
     assert(el('rowRepeatNote').textContent.includes('без остатка'), 'Missing full-repeat status');
 
@@ -31,8 +32,8 @@ document.getElementById('app').onload = function() {
     assert(stitchChoices().map(button => button.textContent).join('|') === '112 п. — 7 повторов|96 п. — 6 повторов', 'Nearest stitch counts');
     stitchChoices()[0].click();
     assert(el('calculatedStitches').textContent === '112 п.' && el('repeats').textContent === '7', 'Nearest stitch count not applied');
-    assert(stitchChoices().length === 1, 'Exact count still offers alternatives');
-    stitchChoices()[0].click();
+    assert(stitchChoices().length === 0 && el('stitchNote').textContent.includes('ровно 7 повторов'), 'Exact count still offers alternatives');
+    el('stitchesAuto').click();
     assert(el('stitches').value === '' && el('calculatedStitches').textContent === '111 п.', 'Calculation from measurements not restored');
 
     input('brim', 'no');

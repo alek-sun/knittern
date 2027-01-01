@@ -55,7 +55,7 @@ document.getElementById('app').onload = function() {
     input('brimHeight', '5');
     assert(band() && !el('brimError').textContent, 'Brim did not recover');
     input('brim', 'no');
-    assert(!band() && el('brimSettings').hidden && el('brimSummary').hidden, 'Brim controls should be hidden');
+    assert(!band() && el('brimSettings').hidden && el('summaryBrim').textContent === 'нет', 'Brim controls should be hidden');
     checkBottom(275);
     input('brim', 'yes');
     assert(el('brimHeight').value === '5' && band(), 'Brim height not restored after toggling');

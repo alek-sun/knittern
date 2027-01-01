@@ -65,22 +65,24 @@ function valid(id) {
   return el.value !== '' && el.validity.valid && Number.isFinite(Number(el.value));
 }
 const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','needleSize','stitches','length','weight'];
-let typingField = '';
+let typingField = '', helpField = '';
 function fieldError(id) {
   const el = $(id);
   if (valid(id)) return '';
-  if (el.value === '' && !el.validity.badInput) return id === 'stretch' ? 'Укажите поправку: 0, если она не нужна' : '';
+  if (el.value === '' && !el.validity.badInput) {
+    if (id === 'stretch') return 'Укажите растяжение: 0, если оно не нужно';
+    return id === 'hatHeight' && $('hatRows').value === '' && !$('hatRows').validity.badInput ? 'Укажите высоту шапки в сантиметрах или рядах' : '';
+  }
   const limit = value => Number(value).toLocaleString('ru-RU');
   return `${el.step === 'any' ? 'Число' : 'Целое число'} от ${limit(el.min)} до ${limit(el.max)}`;
 }
 function renderFieldErrors() {
-  const names = [];
   checkedFields.forEach(id => {
     const el = $(id), label = el.closest('label');
     let message = label.querySelector('.field-error');
     if (!message) {
       message = document.createElement('span');
-      message.className = 'field-error'; message.setAttribute('role', 'status');
+      message.className = 'field-error message'; message.setAttribute('role', 'status');
       label.append(message);
     }
     let error = fieldError(id);
@@ -88,11 +90,29 @@ function renderFieldErrors() {
     if (id === typingField && !message.textContent) error = '';
     if (message.textContent !== error) message.textContent = error;
     el.setAttribute('aria-invalid', String(Boolean(error)));
-    if (error) names.push(label.firstChild.textContent.trim());
   });
-  $('validation').textContent = names.length ? `Проверьте поля: ${names.join(', ')}.` : '';
 }
-checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); }));
+// Messages have fixed places, so a changed value never moves the fields:
+// the status line names the wrong fields, the help area explains one of them.
+function updateMessages() {
+  const names = [...document.querySelectorAll('.settings [aria-invalid=true]')]
+    .map(el => el.dataset.name || el.closest('label').firstChild.textContent.trim());
+  const status = names.length ? `Проверьте: ${names[0]}${names.length > 1 ? ` и ещё ${names.length - 1}` : ''}` : '';
+  if ($('validation').textContent !== status) $('validation').textContent = status;
+  $('validation').title = names.join(', ');
+  const problems = checkedFields.map(id => [[id], $(id).closest('label').querySelector('.field-error')?.textContent]);
+  problems.push(
+    [['patternCols','patternRows'], $('gridError').textContent],
+    [['brimHeight','brim'], $('brimError').textContent],
+    [['patternOffset','repeatHeight','repeatWidth'], $('placementError').textContent]
+  );
+  if (!$('heightHelp').classList.contains('quiet')) problems.push([['hatHeight','hatRows','gaugeRows'], $('heightHelp').textContent]);
+  const problem = problems.find(([ids, text]) => text && (!helpField || ids.includes(helpField)));
+  const hint = helpField && $(helpField).closest('label').querySelector('.hint');
+  $('fieldHelp').classList.toggle('problem', Boolean(problem));
+  $('fieldHelp').textContent = problem ? problem[1] : hint ? hint.textContent : 'Выберите поле, чтобы увидеть пояснение. Связанные поля подсветятся.';
+}
+checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); updateMessages(); }));
 function syncHeight() {
   const help = $('heightHelp');
   // Routine notes stay hidden: the field hints already explain them.
@@ -298,10 +318,9 @@ function renderPreview() {
   const error = brimError();
   $('brimSettings').hidden = !hasBrim;
   $('brimError').textContent = error;
-  $('brimHeight').setAttribute('aria-invalid', String(Boolean(error)));
-  $('brimSummary').hidden = !hasBrim;
+  $('brimHeight').setAttribute('aria-invalid', String(Boolean(error) && (valid('hatHeight') || !valid('brimHeight'))));
   const ratio = brimRatio() ?? 0;
-  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см · ${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}%` : '—';
+  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см · ${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}%` : hasBrim ? '—' : 'нет';
   const top = 34, hatBottom = 275, brimTop = hatBottom - (hatBottom - top) * ratio;
   const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
   const defs = node('defs', {}); const clip = node('clipPath', {id:'hatClip'}, defs);
@@ -356,6 +375,7 @@ function renderPreview() {
     for(let x=51;x<255;x+=7) node('line',{x1:x,y1:brimTop + inset,x2:x,y2:hatBottom - inset},ribs);
   }
   node('ellipse',{cx:150,cy:293,rx:95,ry:7,fill:'#c9d8cf',opacity:'.55'});
+  updateMessages();
 }
 $('previewRotation').addEventListener('input', () => {
   const angle = $('previewRotation').value;
@@ -388,14 +408,15 @@ function renderCalculations() {
   $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / Number($('gaugeStitches').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
   $('height').textContent = valid('hatRows') ? `${$('hatRows').value} р.` : '—';
   if ($('stitches').value !== '' && valid('stitches')) {
-    $('calculationNote').textContent = 'Петли заданы вручную, растяжение не учитывается.';
+    $('calculationNote').textContent = 'Петли заданы вручную';
   } else if (count !== null) {
-    $('calculationNote').textContent = '';
+    $('calculationNote').textContent = 'Расчёт по меркам и плотности';
   } else if (['headCircumference','gaugeStitches','stretch'].every(valid) && $('stitches').value === '') {
-    $('calculationNote').textContent = 'Расчёт вне диапазона 8–300 петель. Проверьте параметры или укажите число петель вручную.';
+    $('calculationNote').textContent = 'Вышло не 8–300 петель: проверьте мерки';
   } else {
-    $('calculationNote').textContent = 'Укажите обхват и плотность по ширине или введите число петель вручную. Растяжение зависит от образца.';
+    $('calculationNote').textContent = 'Укажите обхват, растяжение и плотность';
   }
+  $('stitchesAuto').hidden = $('stitches').value === '';
   if (count !== null && !invalidPlacement && rows === 0) {
     $('repeats').textContent = '0';
     $('repeatNote').textContent = 'Для узора не осталось рядов по высоте.';
@@ -407,21 +428,10 @@ function renderCalculations() {
       ? `${covered} п. с узором по кругу; остальные однотонные.`
       : rest ? `Раппорт не укладывается целиком: останется ${rest} п. Проверьте стык узора.` : 'Раппорт укладывается по кругу без остатка.';
   } else { $('repeats').textContent = '—'; $('repeatNote').textContent = ''; }
-  const suggestions = $('repeatSuggestions'); suggestions.replaceChildren();
-  if (count !== null) {
-    for (let size = 2; size <= 32; size++) {
-      if (count % size !== 0) continue;
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${size} п.`;
-      button.setAttribute('aria-label', `Выбрать раппорт шириной ${size} петель`);
-      button.addEventListener('click', () => applyPatternSize(size, state.patternRows));
-      suggestions.append(button);
-    }
-  }
-  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : count % state.patternCols === 0 ? `${count} п.: раппорт ${state.patternCols} п. укладывается без остатка.` : `Раппорт ${state.patternCols} п. не делит ${count} п. Выберите другую ширину${suggestions.childElementCount ? '' : ' вручную'} или число петель.`;
-  $('suggestionNote').classList.toggle('quiet', count !== null && suggestions.childElementCount > 0);
+  renderSizes('repeatSuggestions', count, 32, state.patternCols, size => `Раппорт шириной ${size} п.`, size => applyPatternSize(size, state.patternRows));
+  $('suggestionNote').textContent = $('repeatSuggestions').childElementCount ? '' : count === null ? 'Сначала укажите мерки.' : `Нет подходящих для ${count} п. (от 2 до 32).`;
   renderStitchSuggestions(count, placement.width);
-  const rowSuggestions = $('rowRepeatSuggestions'); rowSuggestions.replaceChildren();
+  renderSizes('rowRepeatSuggestions', invalidPlacement ? null : rows, 24, state.patternRows, size => `Раппорт высотой ${size} р.`, size => applyPatternSize(state.patternCols, size));
   if (rows !== null && rows > 0 && !invalidPlacement) {
     const covered = placement.height === null ? rows : Math.min(rows, placement.height * state.patternRows);
     const whole = Math.floor(covered / state.patternRows), rest = covered % state.patternRows;
@@ -433,49 +443,53 @@ function renderCalculations() {
       : rest
       ? `${rowCount} ${area}: ${whole} полных повторов и ещё ${rest} р. узора.`
       : `${rowCount} ${area}: узор укладывается без остатка.`;
-    for (let size = 2; size <= 24; size++) {
-      if (rows % size !== 0) continue;
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${size} р.`;
-      button.setAttribute('aria-label', `Выбрать раппорт высотой ${size} рядов`);
-      button.addEventListener('click', () => applyPatternSize(state.patternCols, size));
-      rowSuggestions.append(button);
-    }
-    const offsetNote = placement.offset ? ' после отступа' : '';
-    const countNote = state.brim === 'no' ? `${rows} р.${offsetNote} в высоту.` : `≈ ${rows} р. над подворотом${offsetNote}, округлено до целого ряда.`;
-    $('rowSuggestionNote').textContent = `${countNote} ${rowSuggestions.childElementCount ? 'Для заполнения всей высоты выберите раппорт.' : 'Нет подходящих раппортов от 2 до 24 рядов.'}`;
+    $('rowSuggestionNote').textContent = $('rowRepeatSuggestions').childElementCount ? '' : `Нет подходящих для ${rows} р. (от 2 до 24).`;
   } else {
     $('rowRepeats').textContent = '—';
     $('rowRepeatNote').textContent = '';
-    $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте параметры размещения узора.' : rows === 0 && placement.offset ? 'После отступа для узора не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
+    $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте отступ и число повторов.' : rows === 0 && placement.offset ? 'После отступа не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите ряды, высоту и подворот.';
   }
-  $('rowSuggestionNote').classList.toggle('quiet', rowSuggestions.childElementCount > 0);
+  updateMessages();
 }
 function repeatsText(number) {
   const tens = number % 100, ones = number % 10;
   const word = ones === 1 && tens !== 11 ? 'повтор' : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? 'повтора' : 'повторов';
-  return `${number} ${word}`;
+  return `${number} ${number < 100 ? word : 'повт.'}`;
 }
+// Lists the repeat sizes that divide the total; the current one is marked.
+function renderSizes(listId, total, limit, current, label, choose) {
+  const list = $(listId), focused = list.contains(document.activeElement);
+  list.replaceChildren();
+  for (let size = 2; total && size <= limit; size++) {
+    if (total % size !== 0) continue;
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'repeat-choice'; button.textContent = size;
+    button.setAttribute('aria-label', label(size)); button.setAttribute('aria-pressed', String(size === current));
+    button.addEventListener('click', () => choose(size));
+    list.append(button);
+  }
+  if (focused) (list.querySelector('[aria-pressed=true]') || list.firstChild)?.focus();
+}
+function setStitches(value) {
+  $('stitches').value = value; $('stitches').dispatchEvent(new Event('input'));
+}
+$('stitchesAuto').addEventListener('click', () => setStitches(''));
 // Offers the closest stitch counts that hold whole repeats of the current width.
 function renderStitchSuggestions(count, chosenWidth) {
   const list = $('stitchSuggestions'), size = state.patternCols; list.replaceChildren();
-  const add = (text, value) => {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'repeat-choice'; button.textContent = text;
-    button.addEventListener('click', () => {
-      $('stitches').value = value; $('stitches').dispatchEvent(new Event('input'));
-      list.querySelector('button')?.focus();
-    });
-    list.append(button);
-  };
-  if (count !== null && chosenWidth === null && count % size !== 0) {
+  const exact = count !== null && count % size === 0;
+  if (count !== null && chosenWidth === null && !exact) {
     const lower = Math.floor(count / size) * size;
     [lower, lower + size].filter(value => value >= Math.max(8, size) && value <= 300)
       .sort((a, b) => Math.abs(a - count) - Math.abs(b - count))
-      .forEach(value => add(`${value} п. — ${repeatsText(value / size)}`, value));
+      .forEach(value => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${value} п. — ${repeatsText(value / size)}`;
+        button.addEventListener('click', () => setStitches(value));
+        list.append(button);
+      });
   }
-  if ($('stitches').value !== '') add('Вернуть расчёт по меркам', '');
-  $('stitchRow').hidden = !list.childElementCount;
+  $('stitchNote').textContent = list.childElementCount ? '' : count === null ? 'Сначала укажите мерки.' : exact ? `✓ ${count} п. — ровно ${repeatsText(count / size)}` : chosenWidth !== null ? 'Не нужно: число повторов задано.' : 'Нет подходящих от 8 до 300 п.';
 }
 function showSizeError() {
   const wrong = ['patternCols','patternRows'].filter(id => {
@@ -483,6 +497,7 @@ function showSizeError() {
     return !valid(id);
   });
   $('gridError').textContent = wrong.length ? 'Введите размер раппорта: от 2 до 32 петель и от 2 до 24 рядов.' : '';
+  updateMessages();
 }
 function resizeGrid(cols, rows) {
   const next = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
@@ -495,7 +510,7 @@ function applyPatternSize(cols, rows) {
   const removesDrawing = state.cells.some((row, y) => row.some((cell, x) => cell !== 0 && (x >= cols || y < state.patternRows - rows)));
   if (state.patternLocked && removesDrawing) {
     $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
-    $('gridError').textContent = 'Размер удалит часть защищённого рисунка. Сначала снимите защиту.';
+    $('gridError').textContent = 'Размер удалит часть защищённого рисунка. Сначала снимите защиту.'; updateMessages();
     return;
   }
   $('gridError').textContent = '';
@@ -536,12 +551,8 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
 let focusedRelation = '', hoveredRelation = '';
-function showHelp(id) {
-  const hint = id && $(id).closest('label').querySelector('.hint');
-  $('fieldHelp').textContent = hint ? hint.textContent : 'Выберите поле, чтобы увидеть пояснение. Связанные поля подсветятся.';
-}
 function showRelations(id) {
-  showHelp(id);
+  helpField = id; updateMessages();
   document.querySelectorAll('.relation-linked, .relation-result').forEach(el => el.classList.remove('relation-linked', 'relation-result'));
   if (!id) return;
   const manual = $('stitches').value !== '';
@@ -588,7 +599,6 @@ fields.forEach(id => {
   field.addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
   field.addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
 });
-showHelp('');
 ['stitches','brim'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
@@ -692,7 +702,7 @@ $('clear').addEventListener('click', () => {
 });
 $('patternLock').addEventListener('click', () => {
   state.patternLocked = !state.patternLocked;
-  $('gridError').textContent = '';
+  showSizeError();
   updatePatternControls(); renderPresets(); save();
 });
 $('undoPattern').addEventListener('click', () => {

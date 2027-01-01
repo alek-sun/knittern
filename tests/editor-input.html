@@ -44,7 +44,7 @@ document.getElementById('app').onload = function() {
     assert(!error('headCircumference'), 'Error shown while typing');
     input('headCircumference', '5', 'change');
     assert(error('headCircumference') === 'Число от 20 до 100' && el('headCircumference').getAttribute('aria-invalid') === 'true', 'Field error is missing');
-    assert(el('validation').textContent === 'Проверьте поля: Обхват головы.', 'Error summary');
+    assert(el('validation').textContent === 'Проверьте: Обхват головы', 'Error summary');
     input('headCircumference', '56');
     assert(!error('headCircumference') && !el('validation').textContent && el('headCircumference').getAttribute('aria-invalid') === 'false', 'Error not cleared');
     input('weight', '0', 'change');
