@@ -38,7 +38,7 @@ const load = () => new Promise(resolve => {
     assert(el('projectName').value === '', 'A new project keeps the old name');
     const fresh = snapshot();
     open('Red hat');
-    assert(snapshot() === red && el('headCircumference').value === '60' && el('composition').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 8, 'Undoing an update must return the earlier version');
+    assert(snapshot() === red && el('headCircumference').value === '60' && el('composition').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 11, 'Undoing an update must return the earlier version');
     el('toastUndo').click();
     assert(snapshot() === fresh, 'Opening a project was not undone');
     el('saveProject').click(); el('reset').click(); el('saveProject').click();

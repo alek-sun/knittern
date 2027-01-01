@@ -1,8 +1,10 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', crown: 'no', crownHeight: 6, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b7bcc3', '#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f'] };
+const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', crown: 'no', crownHeight: 6, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b7bcc3', '#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f', '#8c2a3a', '#a9d3ea', '#6b4a35'], palette: 12 };
 // Starting colours of earlier versions; a project that never changed them gets the current ones.
 const oldDefaultColors = ['#f5f0e2,#344f57,#d5836a,#a8b9a3', '#ffffff,#0b2545,#ff9078,#7ad0ff', '#ffffff,#2b4a6b,#eda08a,#a9d3ea', '#faf8f3,#2a2b2f,#b3343c,#b9bec5'];
+// The starting palette before it grew to twelve; `palette` in a saved project tells that it has been extended.
+const nineColors = defaults.colors.slice(0, 9).join();
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -65,6 +67,8 @@ try {
     if (oldDefaultColors.includes(state.colors.slice(0, 4).join())) {
       // Colors added by hand keep their places.
       state.colors = defaults.colors.map((color, i) => i < 4 ? color : state.colors[i] ?? color);
+    } else if (!Object.hasOwn(saved, 'palette') && state.colors.join() === nineColors) {
+      state.colors = [...defaults.colors];
     }
     if (damaged) setSaved(t('Some saved settings were damaged and reset. Check the measurements'), true);
   } else if (saved !== null) {
@@ -421,7 +425,7 @@ const threadColors = [
   '#e3d6ee','#c9b2e6','#b79bb8','#9a86cf','#8a5f96','#6a4a86','#4b3a6b','#7a2f5b'
 ];
 // Offered by the plus button after the starting colors.
-const extraColors = ['#8c2a3a','#b08a66','#a9d3ea','#7fb58a','#c9703a','#6b4a35','#9a86cf'];
+const extraColors = ['#b08a66','#7fb58a','#c9703a','#9a86cf'];
 const toneIds = ['colorHue','colorSaturation','colorLight'];
 function toTones(hex) {
   const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);

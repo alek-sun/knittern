@@ -58,7 +58,7 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 ### Pattern editor
 
-<img src="docs/assets/editor.png" width="400" align="right" alt="The pattern editor with the Nordic patterns, nine yarn colors and the color window">
+<img src="docs/assets/editor.png" width="400" align="right" alt="The pattern editor with the Nordic patterns, twelve yarn colors and the color window">
 
 - A grid of up to 32 × 24 stitches, drawn with the mouse or the keyboard
 - 37 ready patterns, from Nordic stars to cats, drawn for every repeat size

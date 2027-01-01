@@ -104,7 +104,7 @@ Open the tab with the style you like and press **Random**, the first card. Every
 
 ### Yarn colors
 
-A new project starts with nine yarn colors: five neutral ones, then navy, green, and mustard next to the classic red. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
+A new project starts with twelve yarn colors: six neutral ones from cream to brown, then red, burgundy, navy, light blue, green, and mustard. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
 
 ### Drafts
 
