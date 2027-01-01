@@ -126,8 +126,8 @@ main{padding:16px 3% 24px}
 /* One grid for every row: a name and one or two equal fields on the right */
 .settings{--field:72px}
 .settings .row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--field);align-items:center;gap:0 8px;margin:0;font-size:13px;font-weight:400;color:#33504c}
-.settings .row .name{margin:0;font-size:13px;color:inherit}
-.settings .row small{font-size:12px;color:#526c69}
+.settings .row .name{margin:0;font-size:13px;line-height:14px;color:inherit}
+.settings .row small{display:block;font-size:12px;line-height:14px;white-space:nowrap;color:#526c69}
 .settings .row.wide{grid-template-columns:minmax(0,1fr) calc(2*var(--field) + 8px)}
 .settings .pair{display:grid;grid-template-columns:minmax(0,1fr) var(--field);gap:0 8px}
 .settings .pair>:last-child.row,.settings .pair>:last-child>.row{grid-template-columns:var(--field)}
@@ -199,3 +199,11 @@ div.relation-active{box-shadow:0 0 0 4px #fff,0 0 0 6px #e48b71}
 .toolbar-label small{font-weight:400;font-size:12px;color:#526c69}
 .button kbd{margin-left:6px;font:inherit;font-weight:400;font-size:12px;opacity:.8}
 .swatch{font-size:13px;font-weight:700;line-height:1}
+/* Yarn search: the list lies above the panel, so it is not clipped */
+#yarnList{position:fixed;inset:auto;width:300px;margin:0;padding:4px;overflow-y:auto;list-style:none;border:1px solid #7f918c;border-radius:6px;background:#fff;color:#22374a;box-shadow:0 6px 18px #253d3933;font-size:13px}
+#yarnList li{padding:6px 8px;border-radius:4px;cursor:pointer}
+#yarnList strong,#yarnList span{display:block}
+#yarnList span{margin-top:1px;font-size:12px;color:#526c69}
+#yarnList li:hover{background:#eef4f1}
+#yarnList li[aria-selected=true]{background:#d5e8de}
+#yarnList .empty{cursor:default;background:none}

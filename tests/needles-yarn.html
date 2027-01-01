@@ -1,0 +1,91 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Needles and yarn search test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../" style="width:1440px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value) => { el(id).value = value; el(id).dispatchEvent(new w.Event('input')); el(id).dispatchEvent(new w.Event('change')); };
+    const text = id => el(id).textContent.replace(/\u00a0/g, ' ');
+    w.Storage.prototype.setItem = () => {};
+    w.confirm = () => true;
+    el('reset').click();
+
+    const results = () => [text('calculatedStitches'), text('circumference'), text('height')].join(' ');
+    assert(results() === '111 п. ≈ 50,5 см 60 р.', `Same needles change the calculation: ${results()}`);
+    el('needleSize').focus();
+    input('needleSize', '3.5');
+    assert(results() === '120 п. ≈ 50,3 см 66 р.', `Thinner needles: ${results()}`);
+    assert(text('fieldHelp').startsWith('22 п. × 30 р. → 23,8 п. × 32,9 р. в 10 см') && text('fieldHelp').includes('оценка'), `Needle formula: ${text('fieldHelp')}`);
+    assert(el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, 'Needle help is cut off');
+    assert(text('calculationNote').includes('спицы') && el('calculationNote').scrollWidth <= el('calculationNote').clientWidth, 'Adjustment is not mentioned');
+    assert(el('gaugeStitches').value === '22' && el('gaugeRows').value === '30', 'The measured gauge was overwritten');
+    el('headCircumference').focus();
+    assert(text('fieldHelp').startsWith('56 см × 90% × 2,38 п./см ≈ 120 п.'), `Stitch formula: ${text('fieldHelp')}`);
+    input('needleSize', '5');
+    assert(results() === '97 п. ≈ 50,4 см 51 р.', `Thicker needles: ${results()}`);
+    input('swatchNeedle', '5');
+    assert(results() === '111 п. ≈ 50,5 см 60 р.', 'Equal sizes must cancel the adjustment');
+    input('hatRows', '60'); input('needleSize', '4.5');
+    assert(el('hatRows').value === '60' && Number(el('hatHeight').value) < 20, 'Chosen rows must stay, the height must change');
+    input('swatchNeedle', '');
+    assert(results().startsWith('111 п.') && el('hatHeight').value === '20', 'One known size must not change the calculation');
+    el('needleSize').focus();
+    assert(text('fieldHelp').includes('спицы образца'), 'The missing swatch size is not explained');
+
+    el('reset').click();
+    const field = el('yarnSearch'), list = el('yarnList');
+    const options = () => [...list.children].map(option => option.querySelector('strong')?.textContent ?? '');
+    const search = value => { field.focus(); field.value = value; field.dispatchEvent(new w.Event('input')); };
+    const key = name => field.dispatchEvent(new w.KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true}));
+    search('air');
+    assert(options().join() === 'DROPS Air' && list.matches(':popover-open') && field.getAttribute('aria-expanded') === 'true', `Search by name: ${options()}`);
+    search('merino drops');
+    assert(options().length === 4 && options().every(name => name.startsWith('DROPS')), `Words in any order: ${options()}`);
+    search('дропс');
+    assert(options().length === 28, 'Search by the Russian brand name');
+    search('ШОТЛАНДСКИЙ');
+    assert(options().join() === 'Троицкая Шотландский твид', 'Case-insensitive Cyrillic search');
+    search('cotton glace');
+    assert(options().join() === 'Rowan Cotton Glacé', 'Accents must not matter');
+    search('нет такой');
+    key('Enter');
+    assert(text('yarnList').includes('Впишите') && el('maker').value === '', 'Empty result is not explained');
+    key('Escape');
+    assert(!list.matches(':popover-open') && field.value === '', 'Escape must close the list and restore the field');
+
+    input('stitches', '112');
+    search('drops air');
+    const box = list.getBoundingClientRect();
+    assert(box.width >= 250 && box.top >= field.getBoundingClientRect().bottom && box.bottom <= 900, 'The list is misplaced');
+    key('Enter');
+    const filled = () => ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'].map(id => el(id).value).join('|');
+    assert(filled() === 'DROPS|Air|5|5|17|22|', `Autofill: ${filled()}`);
+    assert(results() === '86 п. ≈ 50,6 см 44 р.' && field.value === 'DROPS Air' && !list.matches(':popover-open'), `Results after autofill: ${results()}`);
+    assert(text('fieldHelp').includes('спицы 5 мм, 17 п. × 22 р.') && el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, 'Label values are not explained');
+    search('jeans');
+    key('ArrowDown');
+    list.querySelector('li').click();
+    assert(filled() === 'YarnArt|Jeans|4|4|24|30|', `Needle range: ${filled()}`);
+    field.value = 'черновик'; field.blur();
+    assert(field.value === 'YarnArt Jeans', 'Unfinished search must not replace the yarn');
+    input('yarn', 'Моя');
+    assert(field.value === 'YarnArt Моя', 'The field must follow the manual name');
+
+    const brands = w.eval('yarnBrands'), names = new Set();
+    brands.forEach(({brand, yarns}) => yarns.forEach(([name, from, to, stitches, rows]) => {
+      assert(!names.has(brand + name) && from <= to && from >= 2 && to <= 20 && stitches < rows && stitches >= 5 && rows <= 45, `Wrong yarn record: ${brand} ${name}`);
+      names.add(brand + name);
+    }));
+    el('reset').click();
+    assert(field.value === '', 'New project keeps the yarn');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

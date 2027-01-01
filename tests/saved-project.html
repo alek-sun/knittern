@@ -7,7 +7,7 @@ const KEY = 'petelka-project-v1';
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const good = {
   stitches: 100, hatRows: 66, hatHeight: 22, heightSource: 'cm', gaugeStitches: 20.5, gaugeRows: 30, headCircumference: 54.5,
-  needleSize: 3.5, hatStyle: 'high', brim: 'yes', brimHeight: 4, stretch: 8, patternCols: 2, patternRows: 2, patternPreset: '',
+  swatchNeedle: 3.5, needleSize: 3.5, hatStyle: 'high', brim: 'yes', brimHeight: 4, stretch: 8, patternCols: 2, patternRows: 2, patternPreset: '',
   patternLocked: true, patternOffset: 3, repeatHeight: 2, repeatWidth: '', maker: 'Brand', yarn: 'Yarn', composition: '100% wool',
   length: 200, weight: 50, colors: ['#111111', '#222222', '#333333', '#444444'], cells: [[0, 1], [2, 3]]
 };
@@ -41,6 +41,15 @@ function load(raw) {
   app = await load(JSON.stringify(old));
   assert(app.value('hatRows') === '66' && app.value('hatHeight') === '22' && app.value('gaugeStitches') === '' && app.value('brimHeight') === '5', 'Old project defaults');
   assert(app.message.includes('Сохраняется'), 'Missing old fields reported as damage');
+
+  const needles = async changes => {
+    const saved = {...good, ...changes}; delete saved.swatchNeedle;
+    app = await load(JSON.stringify(saved));
+    return `${app.value('swatchNeedle')}|${app.value('needleSize')}|${app.value('hatRows')}`;
+  };
+  assert(await needles({}) === '3.5|3.5|66', 'Old needle size must belong to the swatch too');
+  assert(await needles({needleSize: '', gaugeStitches: 22}) === '4|4|66', 'Sample gauge needs its needles');
+  assert(await needles({needleSize: ''}) === '||66', 'Unknown needles must stay unknown');
 
   app = await load(JSON.stringify({...good, brim: ''}));
   assert(app.value('brim') === 'yes' && app.message.includes('Сохраняется'), 'Old unset brim');

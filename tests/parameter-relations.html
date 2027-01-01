@@ -50,6 +50,7 @@ document.getElementById('app').onload = async function() {
     el('gaugeStitches').focus();
     expect('gaugeStitches', 'stitches', 'circumference', '112 п. ÷ 2,2 п./см ≈ 50,9 см', 'Gauge with manual stitches');
     assert(d.querySelector('.advanced-settings > summary').classList.contains('relation-source'), 'Hidden manual field is not indicated');
+    d.querySelector('.advanced-settings').open = true;
     input('stitches', '');
     expect('gaugeStitches', 'headCircumference stretch', 'calculatedStitches circumference repeats', '56 см × 90% × 2,2 п./см ≈ 111 п.', 'Gauge');
 

@@ -15,7 +15,7 @@ document.getElementById('app').onload = function() {
     w.confirm = () => true;
     el('reset').click();
     const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','needleSize','hatStyle','maker','yarn','composition','length','weight'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','patternOffset','repeatHeight','repeatWidth','stitches','hatStyle','maker','yarn','composition','length','weight'];
     settings.forEach(id => assert(panel.contains(el(id)) && el(id).closest('label'), `${id} is outside the panel`));
     assert(scroll.scrollHeight <= scroll.clientHeight + 1, `Panel does not fit: ${scroll.scrollHeight} > ${scroll.clientHeight}`);
     assert(panel.getBoundingClientRect().bottom <= 900, `Panel ends below the window: ${panel.getBoundingClientRect().bottom}`);
@@ -29,7 +29,7 @@ document.getElementById('app').onload = function() {
       assert(name.right <= box.left, `${id} label overlaps the field`);
     });
 
-    [['hatHeight', 'hatRows'], ['brim', 'brimHeight'], ['gaugeStitches', 'gaugeRows'], ['patternCols', 'patternRows'], ['repeatWidth', 'repeatHeight']].forEach(([left, right]) => {
+    [['hatHeight', 'hatRows'], ['brim', 'brimHeight'], ['gaugeStitches', 'gaugeRows'], ['swatchNeedle', 'needleSize'], ['patternCols', 'patternRows']].forEach(([left, right]) => {
       const a = el(left).getBoundingClientRect(), b = el(right).getBoundingClientRect(), top = el('headCircumference').getBoundingClientRect();
       assert(Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(b.right - top.right) < 1, `${left} and ${right} are not aligned`);
     });

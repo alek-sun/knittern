@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -22,7 +22,7 @@ const presets = [
   ['snowflake', 'Снежинка'], ['star', 'Звезда'], ['leaf', 'Лист'], ['fir', 'Ёлочка'],
   ['flower', 'Цветок'], ['braid', 'Плетёнка'], ['waves', 'Волны'], ['rosette', 'Розетка']
 ];
-const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
 // Field limits come from the inputs; setFields() later replaces the values probed here.
 function savedFieldValid(id, value) {
   const el = $(id);
@@ -36,10 +36,15 @@ function savedFieldValid(id, value) {
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE));
   if (saved && Array.isArray(saved.cells) && Array.isArray(saved.colors) && saved.colors.length === 4 && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && Number.isInteger(saved.patternCols) && saved.patternCols >= 2 && saved.patternCols <= 32 && Number.isInteger(saved.patternRows) && saved.patternRows >= 2 && saved.patternRows <= 24 && saved.cells.length === saved.patternRows && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < 4))) {
-    Object.assign(state, {hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', colors: saved.colors, cells: saved.cells});
+    Object.assign(state, {hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', swatchNeedle: '', needleSize: '', colors: saved.colors, cells: saved.cells});
     const present = fields.filter(id => Object.hasOwn(saved, id));
     const accepted = present.filter(id => savedFieldValid(id, saved[id]));
     accepted.forEach(id => { state[id] = saved[id]; });
+    // Older projects had one needle size, and the sample gauge is for 4 mm needles.
+    if (!Object.hasOwn(saved, 'swatchNeedle')) {
+      if (state.needleSize === '' && state.gaugeStitches === defaults.gaugeStitches && state.gaugeRows === defaults.gaugeRows) state.needleSize = defaults.needleSize;
+      state.swatchNeedle = state.needleSize;
+    }
     // Older projects could leave the brim unset; it was drawn as a brim.
     if (state.brim === '') state.brim = 'yes';
     if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
@@ -59,12 +64,12 @@ function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); setSaved('● Сохраняется на этом устройстве'); }
   catch (error) { setSaved('Не удалось сохранить проект на устройстве', true); }
 }
-function setFields() { fields.forEach(id => { $(id).value = state[id]; }); }
+function setFields() { fields.forEach(id => { $(id).value = state[id]; }); showYarn(); }
 function valid(id) {
   const el = $(id);
   return el.value !== '' && el.validity.valid && Number.isFinite(Number(el.value));
 }
-const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','needleSize','stitches','length','weight'];
+const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','swatchNeedle','needleSize','stitches','length','weight'];
 let typingField = '', helpField = '';
 const resultIds = ['calculatedStitches','circumference','height','repeats','rowRepeats','summaryBrim'];
 function fieldError(id) {
@@ -116,8 +121,16 @@ function updateMessages() {
 }
 function helpText(id) {
   if (!id) return 'Выберите поле, чтобы увидеть расчёт с вашими числами и связанные значения.';
+  if (id === 'yarnSearch') {
+    const yarn = chosenYarn();
+    return yarn ? `По этикетке: спицы ${needleRange(yarn)}, ${yarnGauge(yarn)} в 10 см. Свяжите образец и поправьте числа.` : $(id).closest('label').querySelector('.hint').textContent;
+  }
   if (!fields.includes(id)) return 'Подсвечены значения, от которых зависит этот результат.';
   if (['headCircumference','stretch'].includes(id) && valid('stitches')) return `Сейчас вручную задано ${$('stitches').value} п. Новое значение вернёт расчёт.`;
+  if (['swatchNeedle','needleSize'].includes(id)) {
+    if (valid('swatchNeedle') !== valid('needleSize')) return `Укажите и спицы ${valid('needleSize') ? 'образца' : 'шапки'}: без них размер не влияет на расчёт.`;
+    if (needlesDiffer()) return 'Это оценка: у каждой пряжи и руки своя. Точнее — новый образец.';
+  }
   return $(id).closest('label').querySelector('.hint')?.textContent || '';
 }
 // A formula is a list of plain strings and [text, ids] terms; the last term is the result.
@@ -126,22 +139,28 @@ function formula(id) {
   const number = (value, digits = 3) => value.toLocaleString('ru-RU', {maximumFractionDigits: digits});
   const value = field => Number($(field).value);
   const equals = (exact, shown) => Math.abs(exact - shown) < 1e-6 ? ' = ' : ' ≈ ';
+  const needles = needlesDiffer() ? ['swatchNeedle','needleSize'] : [];
+  const perCm = (field, unit) => [`${number(gauge(field) / 10, needles.length ? 2 : 3)} ${unit}/см`, [field, ...needles]];
   const count = stitchCount(), ratio = brimRatio();
+  if (['swatchNeedle','needleSize'].includes(id)) {
+    if (!needles.length || !valid('gaugeStitches') || !valid('gaugeRows')) return null;
+    return [[`${number(value('gaugeStitches'))} п. × ${number(value('gaugeRows'))} р.`, ['gaugeStitches','gaugeRows']], ' → ', [`${number(gauge('gaugeStitches'), 1)} п. × ${number(gauge('gaugeRows'), 1)} р.`, []], ' в 10 см'];
+  }
   if (['headCircumference','stretch'].includes(id) || (!manual && ['gaugeStitches','calculatedStitches'].includes(id))) {
     const exact = measuredStitches();
     if (Number.isNaN(exact)) return null;
-    return [[`${number(value('headCircumference'))} см`, ['headCircumference']], ' × ', [`${number(100 - value('stretch'))}%`, ['stretch']], ' × ', [`${number(value('gaugeStitches') / 10)} п./см`, ['gaugeStitches']], equals(exact, Math.round(exact)), [`${Math.round(exact)} п.`, []]];
+    return [[`${number(value('headCircumference'))} см`, ['headCircumference']], ' × ', [`${number(100 - value('stretch'))}%`, ['stretch']], ' × ', perCm('gaugeStitches', 'п.'), equals(exact, Math.round(exact)), [`${Math.round(exact)} п.`, []]];
   }
   if (['stitches','gaugeStitches','circumference'].includes(id)) {
     if (count === null || !valid('gaugeStitches')) return null;
-    const exact = count / value('gaugeStitches') * 10;
-    return [[`${count} п.`, ['stitches']], ' ÷ ', [`${number(value('gaugeStitches') / 10)} п./см`, ['gaugeStitches']], equals(exact, Number(exact.toFixed(1))), [`${number(exact, 1)} см`, []]];
+    const exact = count / gauge('gaugeStitches') * 10;
+    return [[`${count} п.`, ['stitches']], ' ÷ ', perCm('gaugeStitches', 'п.'), equals(exact, Number(exact.toFixed(1))), [`${number(exact, 1)} см`, []]];
   }
   if (['hatHeight','hatRows','gaugeRows','height'].includes(id)) {
     if (!['hatHeight','hatRows','gaugeRows'].every(valid)) return null;
-    const gauge = [`${number(value('gaugeRows') / 10)} р./см`, ['gaugeRows']], rows = value('hatRows'), cm = value('hatHeight');
-    if (id === 'hatRows' || (id !== 'hatHeight' && state.heightSource === 'rows')) return [[`${rows} р.`, ['hatRows']], ' ÷ ', gauge, equals(rows * 10 / value('gaugeRows'), cm), [`${number(cm)} см`, []]];
-    return [[`${number(cm)} см`, ['hatHeight']], ' × ', gauge, equals(cm * value('gaugeRows') / 10, rows), [`${rows} р.`, []]];
+    const density = perCm('gaugeRows', 'р.'), rows = value('hatRows'), cm = value('hatHeight');
+    if (id === 'hatRows' || (id !== 'hatHeight' && state.heightSource === 'rows')) return [[`${rows} р.`, ['hatRows']], ' ÷ ', density, equals(rows * 10 / gauge('gaugeRows'), cm), [`${number(cm)} см`, []]];
+    return [[`${number(cm)} см`, ['hatHeight']], ' × ', density, equals(cm * gauge('gaugeRows') / 10, rows), [`${rows} р.`, []]];
   }
   if (['brim','brimHeight','summaryBrim'].includes(id)) {
     if (!ratio) return null;
@@ -192,6 +211,16 @@ function markChangedResults() {
   });
 }
 checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); updateMessages(); }));
+// How strongly gauge follows the needle size, fitted to published swatches; see docs/development.md.
+const needleEffect = {gaugeStitches: 0.6, gaugeRows: 0.7};
+function needlesDiffer() {
+  return valid('swatchNeedle') && valid('needleSize') && Number($('swatchNeedle').value) !== Number($('needleSize').value);
+}
+// The swatch gauge, adjusted when the hat is knitted with other needles than the swatch.
+function gauge(id) {
+  const measured = Number($(id).value);
+  return needlesDiffer() ? measured * (Number($('swatchNeedle').value) / Number($('needleSize').value)) ** needleEffect[id] : measured;
+}
 function syncHeight() {
   const help = $('heightHelp');
   // Routine notes stay hidden: the field hints already explain them.
@@ -199,7 +228,7 @@ function syncHeight() {
   if (state.heightSource === 'cm') {
     let rows = null;
     if (valid('hatHeight') && valid('gaugeRows')) {
-      rows = Math.round(Number($('hatHeight').value) * Number($('gaugeRows').value) / 10);
+      rows = Math.round(Number($('hatHeight').value) * gauge('gaugeRows') / 10);
     }
     state.hatRows = rows !== null && rows >= 1 && rows <= 300 ? rows : '';
     $('hatRows').value = state.hatRows;
@@ -215,7 +244,7 @@ function syncHeight() {
     }
   } else {
     state.hatHeight = valid('hatRows') && valid('gaugeRows')
-      ? Number((Number($('hatRows').value) * 10 / Number($('gaugeRows').value)).toFixed(2))
+      ? Number((Number($('hatRows').value) * 10 / gauge('gaugeRows')).toFixed(2))
       : '';
     $('hatHeight').value = state.hatHeight;
     help.textContent = valid('hatRows') && !valid('gaugeRows')
@@ -231,7 +260,7 @@ function stitchCount() {
 }
 function measuredStitches() {
   if (!['headCircumference', 'gaugeStitches', 'stretch'].every(valid)) return NaN;
-  return Number($('headCircumference').value) * (1 - Number($('stretch').value) / 100) * Number($('gaugeStitches').value) / 10;
+  return Number($('headCircumference').value) * (1 - Number($('stretch').value) / 100) * gauge('gaugeStitches') / 10;
 }
 function brimError() {
   if (state.brim === 'no') return '';
@@ -496,12 +525,12 @@ function renderCalculations() {
   $('repeatWidth').setAttribute('aria-invalid', String(placement.width === undefined || widthOverflow));
   renderFieldErrors();
   $('calculatedStitches').textContent = count === null ? '—' : `${count} п.`;
-  $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / Number($('gaugeStitches').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
+  $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / gauge('gaugeStitches') * 10).toFixed(1).replace('.', ',')} см` : '—';
   $('height').textContent = valid('hatRows') ? `${$('hatRows').value} р.` : '—';
   if ($('stitches').value !== '' && valid('stitches')) {
     $('calculationNote').textContent = 'Задано вручную';
   } else if (count !== null) {
-    $('calculationNote').textContent = 'Расчёт по меркам и плотности';
+    $('calculationNote').textContent = needlesDiffer() ? 'С поправкой на спицы, примерно' : 'Расчёт по меркам и плотности';
   } else if (['headCircumference','gaugeStitches','stretch'].every(valid) && $('stitches').value === '') {
     $('calculationNote').textContent = 'Вышло не 8–300 петель: проверьте мерки';
   } else {
@@ -662,7 +691,7 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   if (id === 'hatHeight') state.heightSource = 'cm';
   if (['maker','yarn','composition','hatStyle','brim'].includes(id)) state[id] = el.value;
   else state[id] = valid(id) ? Number(el.value) : '';
-  if (['hatRows','hatHeight','gaugeRows'].includes(id)) syncHeight();
+  if (['hatRows','hatHeight','gaugeRows','swatchNeedle','needleSize'].includes(id)) syncHeight();
   renderCalculations(); renderPreview(); save();
 }));
 ['patternCols','patternRows'].forEach(id => $(id).addEventListener('change', () => {
@@ -673,18 +702,26 @@ let focusedRelation = '', hoveredRelation = '', hoverTimer = 0;
 // sources take part in the calculation, results change when the field does.
 function relations(id) {
   const manual = $('stitches').value !== '', rowsFirst = state.heightSource === 'rows';
-  const measured = ['headCircumference','stretch','gaugeStitches'];
+  const needles = ['swatchNeedle','needleSize'];
+  const measured = ['headCircumference','stretch','gaugeStitches', ...needles];
   const brim = state.brim === 'no' ? [] : ['brimHeight'], brimResult = brim.length ? ['summaryBrim'] : [];
   const rowSources = ['hatRows', ...brim, 'patternOffset', 'patternRows', 'repeatHeight'];
   const width = ['calculatedStitches','circumference','repeats'];
+  const needleRelation = [
+    ['gaugeStitches','gaugeRows', ...needles],
+    [...(manual ? ['circumference'] : width), ...(rowsFirst ? ['hatHeight'] : ['hatRows','height']), 'rowRepeats', ...(rowsFirst ? brimResult : [])]
+  ];
   return {
+    yarnSearch: [[], ['swatchNeedle','needleSize','gaugeStitches','gaugeRows']],
+    swatchNeedle: needleRelation,
+    needleSize: needleRelation,
     headCircumference: [measured, width],
     stretch: [measured, width],
-    gaugeStitches: manual ? [['stitches'], ['circumference']] : [measured, width],
-    stitches: [['gaugeStitches'], width],
-    hatHeight: [['gaugeRows'], ['hatRows','height','rowRepeats', ...brimResult]],
-    hatRows: [['gaugeRows'], ['hatHeight','height','rowRepeats', ...brimResult]],
-    gaugeRows: rowsFirst ? [['hatRows'], ['hatHeight','rowRepeats', ...brimResult]] : [['hatHeight'], ['hatRows','height','rowRepeats']],
+    gaugeStitches: manual ? [['stitches', ...needles], ['circumference']] : [measured, width],
+    stitches: [['gaugeStitches', ...needles], width],
+    hatHeight: [['gaugeRows', ...needles], ['hatRows','height','rowRepeats', ...brimResult]],
+    hatRows: [['gaugeRows', ...needles], ['hatHeight','height','rowRepeats', ...brimResult]],
+    gaugeRows: rowsFirst ? [['hatRows', ...needles], ['hatHeight','rowRepeats', ...brimResult]] : [['hatHeight', ...needles], ['hatRows','height','rowRepeats']],
     brim: [brim.length ? ['brimHeight','hatHeight'] : [], ['summaryBrim','rowRepeats']],
     brimHeight: [['hatHeight'], ['summaryBrim','rowRepeats']],
     patternCols: [['calculatedStitches','repeatWidth'], ['repeats']],
@@ -693,8 +730,8 @@ function relations(id) {
     repeatHeight: [rowSources, ['rowRepeats']],
     patternOffset: [rowSources, ['rowRepeats']],
     calculatedStitches: [manual ? ['stitches'] : measured, []],
-    circumference: [manual ? ['stitches','gaugeStitches'] : measured, []],
-    height: [rowsFirst ? ['hatRows'] : ['hatHeight','gaugeRows'], []],
+    circumference: [manual ? ['stitches','gaugeStitches', ...needles] : measured, []],
+    height: [rowsFirst ? ['hatRows'] : ['hatHeight','gaugeRows', ...needles], []],
     repeats: [['calculatedStitches','patternCols','repeatWidth'], []],
     rowRepeats: [rowSources, []],
     summaryBrim: [[...brim, 'hatHeight'], []]
@@ -736,6 +773,82 @@ fields.forEach(id => {
     showRelations(focusedRelation || hoveredRelation);
   });
 });
+// Yarn search: picking a yarn fills the needles and the gauge printed on its label.
+const yarns = yarnBrands.flatMap(({brand, alias, yarns}) => yarns.map(([name, from, to, stitches, rows]) => (
+  {brand, name, from, to, stitches, rows, words: searchable(`${brand} ${name} ${alias}`)}
+)));
+let yarnOptions = [], yarnCursor = -1;
+function searchable(text) { return text.toLowerCase().replaceAll('ё', 'е').normalize('NFD').replace(/[\u0300-\u0305]/g, ''); }
+function chosenYarn() { return yarns.find(({brand, name}) => brand === state.maker && name === state.yarn); }
+function showYarn() { $('yarnSearch').value = [state.maker, state.yarn].filter(Boolean).join(' '); }
+function needleRange({from, to}) { return `${[...new Set([from, to])].map(size => size.toLocaleString('ru-RU')).join('–')} мм`; }
+function yarnGauge({stitches, rows}) { return `${stitches.toLocaleString('ru-RU')} п. × ${rows.toLocaleString('ru-RU')} р.`; }
+function closeYarns() {
+  const list = $('yarnList');
+  if (list.matches(':popover-open')) list.hidePopover();
+  $('yarnSearch').setAttribute('aria-expanded', 'false'); $('yarnSearch').removeAttribute('aria-activedescendant');
+  yarnCursor = -1;
+}
+function openYarns(query) {
+  const list = $('yarnList'), field = $('yarnSearch'), words = searchable(query).split(/\s+/).filter(Boolean);
+  yarnOptions = yarns.filter(yarn => words.every(word => yarn.words.includes(word)));
+  list.replaceChildren(...yarnOptions.map((yarn, i) => {
+    const option = document.createElement('li'), name = document.createElement('strong'), details = document.createElement('span');
+    option.id = `yarn${i}`; option.setAttribute('role', 'option'); option.setAttribute('aria-selected', 'false');
+    name.textContent = `${yarn.brand} ${yarn.name}`; details.textContent = `${needleRange(yarn)}, ${yarnGauge(yarn)}`;
+    option.append(name, ' ', details);
+    option.addEventListener('click', () => chooseYarn(yarn));
+    return option;
+  }));
+  if (!yarnOptions.length) {
+    const empty = document.createElement('li');
+    empty.className = 'empty'; empty.setAttribute('role', 'option'); empty.setAttribute('aria-disabled', 'true');
+    empty.textContent = 'Этой пряжи нет в списке. Впишите спицы и плотность с этикетки.';
+    list.append(empty);
+  }
+  if (!list.matches(':popover-open')) list.showPopover();
+  const box = field.getBoundingClientRect();
+  list.style.top = `${box.bottom + 4}px`; list.style.left = `${box.left}px`;
+  list.style.maxHeight = `${Math.max(120, Math.min(320, innerHeight - box.bottom - 16))}px`;
+  list.scrollTop = 0;
+  field.setAttribute('aria-expanded', 'true');
+  moveYarnCursor(words.length && yarnOptions.length ? 0 : -1);
+}
+function moveYarnCursor(index) {
+  const options = $('yarnList').querySelectorAll('[aria-selected]');
+  options.forEach((option, i) => option.setAttribute('aria-selected', String(i === index)));
+  yarnCursor = index;
+  if (index < 0) { $('yarnSearch').removeAttribute('aria-activedescendant'); return; }
+  $('yarnSearch').setAttribute('aria-activedescendant', options[index].id);
+  options[index].scrollIntoView({block: 'nearest'});
+}
+function chooseYarn(yarn) {
+  // Half-millimetre sizes are the ones actually sold.
+  const needle = yarn.from === yarn.to ? yarn.from : Math.round(yarn.from + yarn.to) / 2;
+  // A manual stitch count was meant for the previous gauge.
+  Object.assign(state, {maker: yarn.brand, yarn: yarn.name, swatchNeedle: needle, needleSize: needle, gaugeStitches: yarn.stitches, gaugeRows: yarn.rows, stitches: ''});
+  ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'].forEach(id => { $(id).value = state[id]; });
+  showYarn(); closeYarns(); syncHeight(); renderCalculations(); renderPreview(); save();
+}
+$('yarnSearch').addEventListener('input', () => openYarns($('yarnSearch').value));
+$('yarnSearch').addEventListener('click', () => { if (!$('yarnList').matches(':popover-open')) openYarns(''); });
+$('yarnSearch').addEventListener('focus', () => { $('yarnSearch').select(); focusedRelation = 'yarnSearch'; showRelations(focusedRelation); });
+$('yarnSearch').addEventListener('blur', () => { closeYarns(); showYarn(); focusedRelation = ''; showRelations(hoveredRelation); });
+$('yarnSearch').addEventListener('keydown', e => {
+  const open = $('yarnList').matches(':popover-open'), step = {ArrowDown: 1, ArrowUp: -1}[e.key];
+  if (step) {
+    e.preventDefault();
+    if (!open) openYarns('');
+    if (yarnOptions.length) moveYarnCursor(yarnCursor < 0 && step < 0 ? yarnOptions.length - 1 : (yarnCursor + step + yarnOptions.length) % yarnOptions.length);
+  } else if (e.key === 'Enter' && open && yarnCursor >= 0) { e.preventDefault(); chooseYarn(yarnOptions[yarnCursor]); }
+  else if (e.key === 'Escape' && open) { e.preventDefault(); closeYarns(); showYarn(); }
+});
+// Keep the focus in the field while the list is clicked or scrolled.
+$('yarnList').addEventListener('pointerdown', e => e.preventDefault());
+$('yarnList').addEventListener('mousedown', e => e.preventDefault());
+document.querySelector('.settings-scroll').addEventListener('scroll', closeYarns);
+window.addEventListener('resize', closeYarns);
+['maker','yarn'].forEach(id => $(id).addEventListener('input', showYarn));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;
