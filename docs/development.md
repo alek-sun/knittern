@@ -42,6 +42,8 @@ Open <http://127.0.0.1:8000/>. The app and its tests must share one origin. Anot
 
 After you change markup, CSS, or JavaScript, raise the `?v=` numbers in `index.html`. They make browsers load the new files instead of cached ones.
 
+GitHub Pages publishes the `main` branch to <https://alek-sun.github.io/knittern/>, so every push to `main` goes live.
+
 ## State and storage
 
 The `state` object in `app.js` holds the measurements, settings, palette, and the `cells` grid. Each cell is an index into a palette of four to nine colors.

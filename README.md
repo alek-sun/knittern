@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://alek-sun.github.io/knittern/"><b>Open the app</b></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="docs/development.md">Developer docs</a> ·
@@ -82,7 +83,17 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 ## Quick start
 
-You need a browser and any static HTTP server. With Python 3:
+Open **[alek-sun.github.io/knittern](https://alek-sun.github.io/knittern/)** in a desktop browser. There is nothing to install.
+
+1. Find your yarn, or knit a swatch and enter its stitches and rows per 10 cm.
+2. Set the head size, height, and brim.
+3. Pick a ready pattern or draw your own, then turn the hat.
+
+Knittern is made for desktop browsers. The interface opens in English; switch to Russian in **Settings**.
+
+### Run it locally
+
+Any static HTTP server will do. With Python 3:
 
 ```bash
 git clone https://github.com/alek-sun/knittern.git
@@ -90,13 +101,7 @@ cd knittern
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:8000/>.
-
-1. Find your yarn, or knit a swatch and enter its stitches and rows per 10 cm.
-2. Set the head size, height, and brim.
-3. Pick a ready pattern or draw your own, then turn the hat.
-
-Knittern is made for desktop browsers. The interface opens in English; switch to Russian in **Settings**.
+Then open <http://127.0.0.1:8000/>. This copy keeps its own projects, separate from the online one.
 
 ## Good to know
 
