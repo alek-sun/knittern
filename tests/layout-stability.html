@@ -8,6 +8,7 @@ document.getElementById('app').onload = function() {
   const w = this.contentWindow, d = this.contentDocument;
   const el = id => d.getElementById(id);
   const input = (id, value) => {
+    if (id === 'crown') { d.querySelector(`input[name=crown][value=${value}]`).click(); return; }
     el(id).value = value;
     el(id).dispatchEvent(new w.Event('input'));
     el(id).dispatchEvent(new w.Event('change'));

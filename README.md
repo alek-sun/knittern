@@ -41,8 +41,8 @@ It is a static web page: no build, no account, no server. Everything you make st
 - Gauge adjusted when the hat needles differ from the swatch needles
 - The formula with your own numbers, and a highlight on every value it uses or changes
 - Repeat sizes and stitch counts that fit without a remainder
-- A chosen number of repeats around and upward
-- An optional count of the rows before the decreases, so that no repeat is cut
+- A chosen number of repeats around and upward, with the drawing resized to fill the hat
+- A pattern that goes to the top of the hat or stops where the decreases begin
 - A folded brim drawn to scale
 
 <br clear="both">

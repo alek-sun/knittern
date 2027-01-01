@@ -1,19 +1,20 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', crown: 'no', crownHeight: 6, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b7bcc3', '#b08a66', '#c9703a', '#c79f3f', '#3a6b56', '#3f8a8f', '#a9d3ea', '#2b4a6b', '#6a4a86'], palette: 13 };
+const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', fill: true, crown: 'no', crownHeight: 6, maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#faf8f3', '#2a2b2f', '#b3343c', '#b7bcc3', '#b08a66', '#c9703a', '#c79f3f', '#3a6b56', '#3f8a8f', '#a9d3ea', '#2b4a6b', '#6a4a86'], palette: 13 };
 // Starting colours of earlier versions; a project that never changed them gets the current ones.
 const oldDefaultColors = ['#f5f0e2,#344f57,#d5836a,#a8b9a3', '#ffffff,#0b2545,#ff9078,#7ad0ff', '#ffffff,#2b4a6b,#eda08a,#a9d3ea', '#faf8f3,#2a2b2f,#b3343c,#b9bec5'];
 // Later starting palettes by the `palette` number of the project; the nine colors had no number yet.
 const nineColors = '#faf8f3,#2a2b2f,#b3343c,#b7bcc3,#7f848c,#d8c4a0,#2b4a6b,#3a6b56,#c79f3f';
 const oldPalettes = {9: nineColors, 12: `${nineColors},#8c2a3a,#a9d3ea,#6b4a35`};
 const $ = id => document.getElementById(id);
+// The drawing of a new project: diamonds between two dotted lines, two of them at 16 × 12.
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
+  const part = cols / Math.max(1, Math.round(cols / rows * 1.5)), scale = Math.min(part / 8, rows / 12), middle = Math.floor(rows / 2), edge = Math.floor(rows / 6);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const dx = Math.abs((x % 8) - 3.5);
-    if ((y === 2 || y === 9) && x % 2 === 0) cells[y][x] = 2;
-    if (y >= 4 && y <= 8 && Math.abs(y - 6) + dx < 3.4) cells[y][x] = 1;
-    if (y === 6 && (x % 8 === 3 || x % 8 === 4)) cells[y][x] = 2;
+    const dx = Math.abs((x + 0.5) % part - part / 2) / scale, dy = Math.abs(y - middle) / scale;
+    if ((y === edge || y === rows - 1 - edge) && x % 2 === 0 && x < cols - cols % 2) cells[y][x] = 2;
+    if (dx + dy < 3.4) cells[y][x] = dy < 0.5 && dx < 1 ? 2 : 1;
   }
   return cells;
 }
@@ -22,7 +23,7 @@ let active = 1, drawing = false, strokeRecorded = false;
 const patternHistory = [];
 // Saved with the project and shown together in the yarn field.
 const yarnKeys = ['maker','yarn'], MAX_YARN = 100;
-const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crown','crownHeight','composition','length','weight'];
+const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crownHeight','composition','length','weight'];
 const MIN_COLORS = 4, MAX_COLORS = 16;
 function drawingValid(saved) {
   const size = (value, max) => Number.isInteger(value) && value >= 2 && value <= max;
@@ -55,6 +56,9 @@ function projectFrom(saved) {
   }
   // Older projects could leave the brim unset; it was drawn as a brim.
   if (project.brim === '') project.brim = 'yes';
+  // Before the switch existed, a chosen number of copies left the rest plain.
+  project.fill = typeof saved.fill === 'boolean' ? saved.fill : !project.repeatWidth && !project.repeatHeight;
+  if (['yes','no'].includes(saved.crown)) project.crown = saved.crown;
   if (['cm','rows'].includes(saved.heightSource)) project.heightSource = saved.heightSource;
   if (presets.some(([kind]) => kind === saved.patternPreset)) project.patternPreset = saved.patternPreset;
   if (typeof saved.name === 'string') project.name = saved.name.slice(0, MAX_NAME);
@@ -106,7 +110,11 @@ function hideToast() {
   $('toast').classList.remove('shown'); $('toast').inert = true; toastUndo = null;
 }
 function calmMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
-function setFields() { fields.forEach(id => { $(id).value = state[id]; }); showYarn(); }
+function setFields() { fields.forEach(id => { $(id).value = state[id]; }); showSwitches(); showYarn(); }
+function showSwitches() {
+  $('fillHat').checked = state.fill;
+  document.querySelectorAll('input[name=crown]').forEach(input => { input.checked = input.value === state.crown; });
+}
 function valid(id) {
   const el = $(id);
   return el.value !== '' && el.validity.valid && Number.isFinite(Number(el.value));
@@ -151,7 +159,7 @@ function updateMessages() {
   problems.push(
     [['patternCols','patternRows'], $('gridError').textContent],
     [['brimHeight','brim'], $('brimError').textContent],
-    [['crownHeight','crown','beforeCrown'], $('crownError').textContent],
+    [['crownHeight','beforeCrown'], $('crownError').textContent],
     [['patternOffset','repeatHeight','repeatWidth'], $('placementError').textContent]
   );
   if (!$('heightHelp').classList.contains('quiet')) problems.push([['hatHeight','hatRows','gaugeRows'], $('heightHelp').textContent]);
@@ -209,8 +217,8 @@ function formula(id) {
     const percent = Number((ratio * 100).toFixed(1));
     return [[`${number(value('brimHeight'))} ${t('cm')}`, ['brim','brimHeight']], ' ÷ ', [`${number(value('hatHeight'))} ${t('cm')}`, ['hatHeight']], equals(ratio * 100, percent), [`${number(percent)}%`, []]];
   }
-  if (['crown','crownHeight','beforeCrown'].includes(id)) {
-    const crown = crownRows();
+  if (['crownHeight','beforeCrown'].includes(id)) {
+    const crown = crownPart();
     if (!crown || ratio === null || !valid('hatRows')) return null;
     const total = visiblePatternRows(value('hatRows'), ratio);
     return crown > total ? null : [[`${total} ${t('r')}`, ['hatRows']], ' − ', [`${crown} ${t('r')}`, ['crownHeight']], ' = ', [`${total - crown} ${t('r')}`, []]];
@@ -218,6 +226,10 @@ function formula(id) {
   const placement = placementSettings();
   const repeats = (total, size, unit, chosen, sizeId, chosenId, totalTerm) => {
     if (total < 1 || chosen === undefined) return null;
+    if (chosen !== null && state.fill && id === chosenId && chosen * size <= total) {
+      const left = total - chosen * size;
+      return [...totalTerm, ' ÷ ', [`${chosen}`, [chosenId]], ' = ', [`${size} ${unit}${left ? ` + ${left} ${unit}` : ''}`, []]];
+    }
     if (chosen !== null) return [[`${chosen}`, [chosenId]], ' × ', [`${size} ${unit}`, [sizeId]], ' = ', [`${Math.min(total, chosen * size)} ${unit}`, []], t(' of {total}', {total})];
     const rest = total % size;
     return [...totalTerm, ' ÷ ', [`${size} ${unit}`, [sizeId]], ' = ', [`${Math.floor(total / size)} ${t('rep.')}${rest ? ` + ${rest} ${unit}` : ''}`, []]];
@@ -253,7 +265,7 @@ function formulaLine(id) {
 const shownResults = new Map();
 function markChangedResults() {
   const first = shownResults.size === 0, calm = calmMotion();
-  [...resultIds, 'hatHeight', 'hatRows'].forEach(id => {
+  [...resultIds, 'hatHeight', 'hatRows', 'patternCols', 'patternRows'].forEach(id => {
     const el = $(id), text = el.value ?? el.parentElement.textContent, changed = shownResults.get(id) !== text;
     shownResults.set(id, text);
     if (first || !changed || calm || el === document.activeElement) return;
@@ -324,8 +336,9 @@ function brimRatio() {
   return brimError() ? null : Number($('brimHeight').value) / Number($('hatHeight').value);
 }
 // Rows kept plain for the decreases; null when they cannot be calculated.
-function crownRows() {
-  if (state.crown !== 'yes') return 0;
+// Rows of the part with decreases, and the rows the pattern leaves plain because of them.
+function crownRows() { return state.crown === 'yes' ? crownPart() : 0; }
+function crownPart() {
   return valid('crownHeight') && valid('gaugeRows') ? Math.ceil(Number($('crownHeight').value) * gauge('gaugeRows') / 10 - 1e-9) : null;
 }
 // The lowest hat of whole rows, in centimeters, that holds this many copies below the decreases.
@@ -490,8 +503,9 @@ function remember(entry) {
 function rememberValues(undone, keys = Object.keys(state)) {
   remember({undone, values: structuredClone(Object.fromEntries(keys.map(key => [key, state[key]])))});
 }
-function rememberPattern() {
+function rememberPattern(more = []) {
   remember({
+    ...Object.fromEntries(more.map(key => [key, state[key]])),
     cells: state.cells.map(row => [...row]),
     patternCols: state.patternCols,
     patternRows: state.patternRows,
@@ -601,9 +615,9 @@ function renderPreview() {
   const firstRow = invalidPlacement ? visibleRows : Math.min(placement.offset, visibleRows);
   const crown = crownRows() ?? 0, bodyEnd = Math.max(firstRow, visibleRows - crown);
   // Below the decreases only whole copies are drawn.
-  const wholeEnd = crown ? firstRow + Math.floor((bodyEnd - firstRow) / state.patternRows) * state.patternRows : visibleRows;
+  const fills = filling(placement), wholeEnd = crown || fills ? firstRow + Math.floor((bodyEnd - firstRow) / state.patternRows) * state.patternRows : visibleRows;
   const endRow = placement.height === null ? wholeEnd : Math.min(wholeEnd, firstRow + (placement.height || 0) * state.patternRows);
-  const endStitch = placement.width === null ? count : Math.min(count, (placement.width || 0) * state.patternCols);
+  const endStitch = placement.width === null ? fills ? count - count % state.patternCols : count : Math.min(count, (placement.width || 0) * state.patternCols);
   const columns = [];
   for (let col = Math.floor(start); col < Math.ceil(end); col++) {
     const left = Math.max(col, start), right = Math.min(col + 1, end);
@@ -628,7 +642,9 @@ function renderPreview() {
     const scale = crownScale((Math.max(top, y) + y + cellH) / 2);
     node('use', {href:`#hatPatternRow${(row - firstRow) % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
   }
-  if (crown && crown < visibleRows) node('path', {id:'hatDecreases', d:`M48 ${brimTop - (visibleRows - crown) * cellH}H252`, stroke:'#0f3b32', 'stroke-width':'1.5', 'stroke-dasharray':'5 4'}, group);
+  const part = crownPart(), line = brimTop - (visibleRows - part) * cellH;
+  if (part && part < visibleRows && !crown) node('path', {id:'hatNotch', d:`M${145 + 102 * crownScale(line)} ${line}h13`});
+  if (crown && crown < visibleRows) node('path', {id:'hatDecreases', d:`M48 ${line}H252`, stroke:'#0f3b32', 'stroke-width':'1.5', 'stroke-dasharray':'5 4'}, group);
   node('path', {d:outline,fill:'none',stroke:'#0f3b32','stroke-width':'2'});
   if (ratio) {
     const height = hatBottom - brimTop, inset = Math.min(6, height / 4);
@@ -657,21 +673,67 @@ $('previewRotation').addEventListener('input', () => {
   $('rotationValue').textContent = `${angle}°`;
   turnHat();
 });
+// Rows between the brim or the lower edge and the top.
+function bodyRows() {
+  const ratio = brimRatio();
+  return valid('hatRows') && ratio !== null ? visiblePatternRows(Number($('hatRows').value), ratio) : null;
+}
+function patternRoom(placement) {
+  const total = bodyRows(), crown = crownRows();
+  return total !== null && placement.offset !== undefined && crown !== null ? Math.max(0, total - placement.offset - crown) : null;
+}
+// The chosen copies decide the size of the repeat, and only whole copies are drawn.
+function filling({width, height} = placementSettings()) { return state.fill && Boolean(width || height); }
+const MAX_COLS = 32, MAX_ROWS = 24, patternKeys = ['cells','patternCols','patternRows','patternPreset'];
+let fitted = null, editStart = null, fitEntry = null;
+// Resizes the repeat so that the chosen copies take the whole hat. Returns whether the drawing has changed.
+function fitToCopies() {
+  const placement = placementSettings(), {width, height} = placement;
+  if (!filling(placement) || width === undefined || height === undefined) return false;
+  // Every fit starts from the drawing as it was before the first one, so it does not wear out.
+  const drawing = JSON.stringify(state.cells), isExample = drawing === JSON.stringify(example(state.patternCols, state.patternRows));
+  const source = fitted && fitted.drawing === drawing && fitted.source.preset === state.patternPreset ? fitted.source : {cells: state.cells.map(row => [...row]), cols: state.patternCols, rows: state.patternRows, preset: state.patternPreset, isExample};
+  const share = (total, copies, limit) => Math.min(limit, Math.max(2, Math.floor(total / copies)));
+  // The side left on Auto keeps the proportions, as far as whole copies allow.
+  const closest = (total, target, limit) => {
+    let best = Math.min(limit, Math.max(2, Math.round(target))), lowest = Infinity;
+    for (let size = 2; total !== null && size <= Math.min(limit, total); size++) {
+      const miss = Math.abs(size - target) / target + total % size / total;
+      if (miss < lowest) { lowest = miss; best = size; }
+    }
+    return best;
+  };
+  const count = stitchCount(), room = patternRoom(placement);
+  if ((width && count === null) || (height && !room)) return false;
+  let cols = width && share(count, width, MAX_COLS), rows = height && share(room, height, MAX_ROWS);
+  cols ||= closest(count, source.cols * rows / source.rows, MAX_COLS);
+  rows ||= closest(room, source.rows * cols / source.cols, MAX_ROWS);
+  const next = source.preset ? generatePattern(source.preset, cols, rows, true) : source.isExample ? example(cols, rows) : stretchCells(source.cells, cols, rows);
+  fitted = {source, drawing: JSON.stringify(next)};
+  if (fitted.drawing === drawing) return false;
+  state.cells = next; state.patternCols = cols; state.patternRows = rows;
+  $('patternCols').value = cols; $('patternRows').value = rows; showSizeError(); renderGrid();
+  return true;
+}
+// Fits after a change of a field; the whole edit of one field is one step of undo.
+function fitAfterEdit() {
+  const before = structuredClone(Object.fromEntries(patternKeys.map(key => [key, state[key]])));
+  if (!fitToCopies()) return;
+  if (!fitEntry || patternHistory.at(-1) !== fitEntry) { fitEntry = {...before, ...editStart}; remember(fitEntry); }
+}
 function renderCalculations() {
   const count = stitchCount();
-  const ratio = brimRatio();
-  const totalPatternRows = valid('hatRows') && ratio !== null ? visiblePatternRows(Number($('hatRows').value), ratio) : null;
+  const totalPatternRows = bodyRows();
   const placement = placementSettings();
   const invalidPlacement = Object.values(placement).some(value => value === undefined);
   const crown = crownRows(), crownOn = state.crown === 'yes';
-  const rows = totalPatternRows !== null && placement.offset !== undefined && crown !== null ? Math.max(0, totalPatternRows - placement.offset - crown) : null;
-  const crownProblem = !crownOn ? '' : !valid('crownHeight') ? t('Enter the height of the part with decreases, above zero.') : totalPatternRows !== null && crown >= totalPatternRows ? t('The decreases take the whole hat above the brim. Make them lower or the hat taller.') : '';
-  $('crownSettings').hidden = !crownOn; $('crownError').textContent = crownProblem;
+  const rows = patternRoom(placement);
+  const crownProblem = !valid('crownHeight') ? t('Enter the height of the part with decreases, above zero.') : crownOn && totalPatternRows !== null && crown >= totalPatternRows ? t('The decreases take the whole hat above the brim. Make them lower or the hat taller.') : '';
+  $('crownError').textContent = crownProblem;
   $('crownHeight').setAttribute('aria-invalid', String(Boolean(crownProblem)));
-  $('countCrown').hidden = crownOn; $('beforeCrown').hidden = !crownOn;
-  const before = crownOn && totalPatternRows !== null && crown !== null ? Math.max(0, totalPatternRows - crown) : null;
+  const before = totalPatternRows !== null && crownPart() !== null ? Math.max(0, totalPatternRows - crownPart()) : null;
   $('beforeCrown').textContent = before === null ? '—' : `${before} ${t('r')} ≈ ${(before * 10 / gauge('gaugeRows')).toLocaleString(locale(), {maximumFractionDigits: 1})} ${t('cm')}`;
-  $('beforeCrownNote').textContent = !crownOn ? t('Optional: where to start them') : state.brim === 'no' ? t('from the lower edge') : t('above the brim');
+  $('beforeCrownNote').textContent = state.brim === 'no' ? t('from the lower edge') : t('above the brim');
   const offsetOverflow = totalPatternRows !== null && placement.offset > 0 && placement.offset >= totalPatternRows;
   const heightOverflow = !crownProblem && rows !== null && placement.height != null && placement.height * state.patternRows > rows;
   const widthOverflow = count !== null && placement.width != null && placement.width * state.patternCols > count;
@@ -708,7 +770,7 @@ function renderCalculations() {
     $('rowSuggestionNote').textContent = $('rowRepeatSuggestions').childElementCount ? '' : t('Nothing suitable for {n} r (2 to 24).', {n: rows});
   } else {
     $('rowSuggestionNote').textContent = invalidPlacement ? t('Check the offset and the copies.') : rows === 0 && placement.offset ? t('No rows are left after the offset.') : rows === 0 ? t('Less than one row above the brim.') : state.brim === 'no' ? t('Enter the number of rows.') : t('Enter rows, height and brim.');
-    if (crownProblem) $('rowSuggestionNote').textContent = t('No rows are left before the decreases.');
+    if (crownProblem && crownOn) $('rowSuggestionNote').textContent = t('No rows are left before the decreases.');
   }
   updateMessages();
   queueMicrotask(markChangedResults);
@@ -718,19 +780,20 @@ function repeatsText(number) {
 }
 // Says in words whether the repeat fits: in the notice above the grid and next to the hat.
 function renderFit(invalidPlacement, count, rows, placement) {
+  const fills = filling(placement);
   const around = {
-    name: t('Around'), total: count, size: state.patternCols, chosen: placement.width, missing: t('enter head size and gauge'),
+    name: t('Around'), limit: MAX_COLS, plain: 'plainStitch', total: count, size: state.patternCols, chosen: placement.width, missing: t('enter head size and gauge'),
     extra: rest => counted(rest, 'stitch'),
     effect: t('the pattern breaks at the seam'), value: $('repeats')
   };
   const upward = {
-    name: t('Upward'), total: rows, size: state.patternRows, chosen: placement.height, missing: t('enter height, gauge and brim'),
+    name: t('Upward'), limit: MAX_ROWS, plain: 'plainRow', total: rows, size: state.patternRows, chosen: placement.height, missing: t('enter height, gauge and brim'),
     extra: rest => counted(rest, 'row'),
     effect: t('the top copy is cut off'), value: $('rowRepeats')
   };
   const lines = [around, upward].map(side => {
     const {total, size, chosen} = side;
-    let value = '—', line = `${side.name}: ${side.missing}`, tone = '';
+    let value = '—', line = `${side.name}: ${side.missing}`, tone = '', exact = true;
     if (!invalidPlacement && total !== null) {
       const fits = Math.floor(total / size), rest = total % size;
       value = repeatsText(chosen === null ? fits : Math.min(chosen, fits));
@@ -741,6 +804,11 @@ function renderFit(invalidPlacement, count, rows, placement) {
         tone = 'warn'; line = t('{side}: no room is left for the pattern', {side: side.name});
       } else if (chosen !== null && chosen > fits) {
         tone = 'warn'; line = t('{side}: {set} set, {fits} fit completely', {side: side.name, set: repeatsText(chosen), fits});
+      } else if (fills && (chosen !== null || rest)) {
+        const copies = chosen ?? fits, left = total - copies * size, few = chosen !== null && left >= copies && size === side.limit;
+        tone = few ? 'warn' : 'ok'; exact = !left;
+        line = few ? t('{side}: to fill the hat, set {n} copies or more', {side: side.name, n: Math.ceil(total / side.limit)})
+          : left ? t('{side}: {set}, then {rest}', {side: side.name, set: repeatsText(copies), rest: counted(left, side.plain)}) : t('{side}: exactly {fits}', {side: side.name, fits: repeatsText(copies)});
       } else if (chosen !== null) {
         tone = 'ok'; line = t('{side}: {set}, plain after that', {side: side.name, set: repeatsText(chosen)});
       } else if (side === upward && crownRows()) {
@@ -752,11 +820,11 @@ function renderFit(invalidPlacement, count, rows, placement) {
       }
     }
     side.value.textContent = value;
-    return {line, tone};
+    return {line, tone, exact};
   });
   const tones = lines.map(({tone}) => tone);
   const tone = tones.includes('warn') ? 'warn' : tones.includes('') ? '' : 'ok';
-  const title = invalidPlacement ? t('Check the offset and the copies') : tone === 'warn' ? t('The pattern does not fit: pick a size on the left') : tone === 'ok' ? t('The pattern fits exactly') : t('Not enough data to check whether the pattern fits');
+  const title = invalidPlacement ? t('Check the offset and the copies') : tone === 'warn' ? t('The pattern does not fit: pick a size on the left') : tone === 'ok' ? lines.every(({exact}) => exact) ? t('The pattern fits exactly') : t('The pattern fits') : t('Not enough data to check whether the pattern fits');
   const shown = [title, ...(invalidPlacement ? [] : lines.map(({line, tone}) => `${{warn: '! ', ok: '✓ '}[tone] || ''}${line}`))];
   const notice = $('fitNotice');
   notice.className = `fit-notice ${tone}`.trim();
@@ -786,19 +854,21 @@ $('stitchesAuto').addEventListener('click', () => setStitches(''));
 // Offers the closest stitch counts that hold whole repeats of the current width.
 function renderStitchSuggestions(count, chosenWidth) {
   const list = $('stitchSuggestions'), size = state.patternCols; list.replaceChildren();
-  const exact = count !== null && count % size === 0;
-  if (count !== null && chosenWidth === null && !exact) {
-    const lower = Math.floor(count / size) * size;
-    [lower, lower + size].filter(value => value >= Math.max(8, size) && value <= 300)
+  // With the copies set to fill the hat, it is the number of copies that must divide the stitches.
+  const copies = state.fill && chosenWidth ? chosenWidth : null, step = copies || size, other = copies ? MAX_COLS : Infinity;
+  const exact = count !== null && count % step === 0 && count / step <= other;
+  if (count !== null && (copies || chosenWidth === null) && !exact) {
+    const lower = Math.floor(count / step) * step;
+    [lower, lower + step].filter(value => value >= Math.max(8, step * (copies ? 2 : 1)) && value <= 300 && value / step <= other)
       .sort((a, b) => Math.abs(a - count) - Math.abs(b - count))
       .forEach(value => {
         const button = document.createElement('button');
-        button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${value} ${t('st')} — ${repeatsText(value / size)}`;
+        button.type = 'button'; button.className = 'repeat-choice'; button.textContent = `${value} ${t('st')} — ${repeatsText(copies || value / size)}`;
         button.addEventListener('click', () => setStitches(value));
         list.append(button);
       });
   }
-  $('stitchNote').textContent = list.childElementCount ? '' : count === null ? t('Enter the measurements first.') : exact ? t('✓ {n} st — exactly {repeats}', {n: count, repeats: repeatsText(count / size)}) : chosenWidth !== null ? t('Not needed: the copies are set.') : t('Nothing suitable from 8 to 300 st.');
+  $('stitchNote').textContent = list.childElementCount ? '' : count === null ? t('Enter the measurements first.') : exact ? t('✓ {n} st — exactly {repeats}', {n: count, repeats: repeatsText(copies || count / size)}) : chosenWidth !== null && !copies ? t('Not needed: the copies are set.') : t('Nothing suitable from 8 to 300 st.');
 }
 function showSizeError() {
   const wrong = ['patternCols','patternRows'].filter(id => {
@@ -821,7 +891,10 @@ function applyPatternSize(cols, rows) {
   $('patternCols').value = cols; $('patternRows').value = rows; showSizeError();
   if (cols === state.patternCols && rows === state.patternRows) return;
   const regenerate = state.patternPreset;
-  rememberPattern();
+  rememberPattern(['repeatWidth','repeatHeight']);
+  // A size chosen by hand replaces the copies that would dictate it.
+  if (state.fill && cols !== state.patternCols) $('repeatWidth').value = state.repeatWidth = '';
+  if (state.fill && rows !== state.patternRows) $('repeatHeight').value = state.repeatHeight = '';
   if (regenerate) {
     state.cells = generatePattern(state.patternPreset, cols, rows);
     state.patternCols = cols; state.patternRows = rows;
@@ -838,22 +911,30 @@ fields.forEach(id => $(id).addEventListener('input', () => {
     return;
   }
   typingField = document.activeElement === el ? id : '';
+  // What this edit started from, for undo.
+  editStart ||= Object.fromEntries([id, ...(['repeatWidth','repeatHeight','patternOffset'].includes(id) ? [] : ['stitches','hatRows','hatHeight','heightSource'])].map(key => [key, state[key]]));
   if (['patternOffset','repeatHeight','repeatWidth'].includes(id)) {
     const optionalEmpty = id !== 'patternOffset' && el.value === '' && !el.validity.badInput;
     if (!optionalEmpty && !valid(id)) { renderCalculations(); renderPreview(); return; }
     state[id] = optionalEmpty ? '' : Number(el.value);
-    renderCalculations(); renderPreview(); save();
+    fitAfterEdit(); renderCalculations(); renderPreview(); save();
     return;
   }
   // A manual stitch count ignores these two, so editing them means "calculate again".
   if (['headCircumference','stretch'].includes(id) && valid(id)) { $('stitches').value = ''; state.stitches = ''; }
   if (id === 'hatRows') state.heightSource = 'rows';
   if (id === 'hatHeight') state.heightSource = 'cm';
-  if (['composition','hatStyle','brim','crown'].includes(id)) state[id] = el.value;
+  if (['composition','hatStyle','brim'].includes(id)) state[id] = el.value;
   else state[id] = valid(id) ? Number(el.value) : '';
   if (['hatRows','hatHeight','gaugeRows','swatchNeedle','needleSize'].includes(id)) syncHeight();
-  renderCalculations(); renderPreview(); save();
+  fitAfterEdit(); renderCalculations(); renderPreview(); save();
 }));
+fields.forEach(id => ['change','blur'].forEach(type => $(id).addEventListener(type, () => { editStart = fitEntry = null; })));
+$('fillHat').addEventListener('change', () => {
+  editStart = {fill: state.fill}; state.fill = $('fillHat').checked;
+  fitAfterEdit(); editStart = fitEntry = null;
+  renderCalculations(); renderPreview(); showRelations(focusedRelation); save();
+});
 ['patternCols','patternRows'].forEach(id => $(id).addEventListener('change', () => {
   showSizeError();
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
@@ -862,10 +943,11 @@ fields.forEach(id => $(id).addEventListener('input', () => {
 [['repeatWidth','repeats'], ['repeatHeight','rowRepeats']].forEach(([id, fitting]) => $(id).addEventListener('keydown', e => {
   if (['ArrowUp','ArrowDown'].includes(e.key) && $(id).value === '') $(id).value = Number.parseInt($(fitting).textContent, 10) || '';
 }));
-$('countCrown').addEventListener('click', () => {
-  $('crown').value = 'yes'; $('crown').dispatchEvent(new Event('input'));
-  document.querySelector('.advanced-settings').open = true; $('crownHeight').focus();
-});
+document.querySelectorAll('input[name=crown]').forEach(input => input.addEventListener('change', () => {
+  editStart = {crown: state.crown}; state.crown = input.value;
+  fitAfterEdit(); editStart = fitEntry = null;
+  renderCalculations(); renderPreview(); showRelations(focusedRelation); save();
+}));
 let focusedRelation = '', hoveredRelation = '', hoverTimer = 0;
 // sources take part in the calculation, results change when the field does.
 function relations(id) {
@@ -873,7 +955,7 @@ function relations(id) {
   const needles = ['swatchNeedle','needleSize'];
   const measured = ['headCircumference','stretch','gaugeStitches', ...needles];
   const brim = state.brim === 'no' ? [] : ['brimHeight'];
-  const crown = state.crown === 'yes' ? ['crownHeight'] : [], before = crown.length ? ['beforeCrown'] : [];
+  const crown = state.crown === 'yes' ? ['crownHeight'] : [], before = ['beforeCrown'];
   const rowSources = ['hatRows', ...brim, 'patternOffset', 'patternRows', 'repeatHeight', ...crown];
   const width = ['calculatedStitches','circumference','repeats'];
   const needleRelation = [
@@ -893,13 +975,12 @@ function relations(id) {
     gaugeRows: rowsFirst ? [['hatRows', ...needles], ['hatHeight','rowRepeats', ...before]] : [['hatHeight', ...needles], ['hatRows','height','rowRepeats', ...before]],
     brim: [brim.length ? ['brimHeight','hatHeight'] : [], ['rowRepeats', ...before]],
     brimHeight: [['hatHeight'], ['rowRepeats', ...before]],
-    crown: [crown.length ? ['hatRows', ...brim, ...crown] : [], crown.length ? ['rowRepeats','beforeCrown'] : []],
-    crownHeight: [['hatRows','gaugeRows', ...brim], ['rowRepeats','beforeCrown']],
-    beforeCrown: [crown.length ? ['hatRows', ...brim, ...crown] : [], []],
+    crownHeight: [['hatRows','gaugeRows', ...brim], [...(crown.length ? ['rowRepeats'] : []), 'beforeCrown']],
+    beforeCrown: [['hatRows', ...brim, 'crownHeight'], []],
     patternCols: [['calculatedStitches','repeatWidth'], ['repeats']],
-    repeatWidth: [['calculatedStitches','patternCols'], ['repeats']],
+    repeatWidth: state.fill ? [['calculatedStitches'], ['patternCols','repeats']] : [['calculatedStitches','patternCols'], ['repeats']],
     patternRows: [rowSources, ['rowRepeats']],
-    repeatHeight: [rowSources, ['rowRepeats']],
+    repeatHeight: state.fill ? [rowSources.filter(source => source !== 'patternRows'), ['patternRows','rowRepeats']] : [rowSources, ['rowRepeats']],
     patternOffset: [rowSources, ['rowRepeats']],
     calculatedStitches: [manual ? ['stitches'] : measured, []],
     circumference: [manual ? ['stitches','gaugeStitches', ...needles] : measured, []],
@@ -996,11 +1077,11 @@ function moveYarnCursor(index) {
 function chooseYarn(yarn) {
   // Half-millimetre sizes are the ones actually sold.
   const needle = yarn.from === yarn.to ? yarn.from : Math.round(yarn.from + yarn.to) / 2;
-  const keys = ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'];
+  const keys = ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches', ...patternKeys];
   rememberValues(t('The previous yarn is back'), keys);
   // A manual stitch count was meant for the previous gauge.
   Object.assign(state, {maker: yarn.brand, yarn: yarn.name, swatchNeedle: needle, needleSize: needle, gaugeStitches: yarn.stitches, gaugeRows: yarn.rows, stitches: ''});
-  setFields(); closeYarns(); syncHeight(); renderCalculations(); renderPreview(); save();
+  setFields(); closeYarns(); syncHeight(); fitToCopies(); renderCalculations(); renderPreview(); save();
   showToast(t('{yarn}: needles and gauge filled in', {yarn: `${yarn.brand} ${yarn.name}`}));
 }
 // A name that is not in the list is kept as it is; an unfinished search brings the current yarn back.
@@ -1076,7 +1157,7 @@ function renderPresets() {
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === state.patternPreset;
     input.addEventListener('click', () => {
-      const next = generatePattern(kind, state.patternCols, state.patternRows);
+      const next = generatePattern(kind, state.patternCols, state.patternRows, filling());
       if (kind === state.patternPreset && next.every((row, y) => row.every((cell, x) => cell === state.cells[y][x]))) return;
       const replaced = ownDrawing();
       rememberPattern();
@@ -1086,7 +1167,7 @@ function renderPresets() {
       if (replaced) showToast(t('The drawing was replaced with “{name}”', {name: t(name)}));
     });
     const content = document.createElement('span'); content.className = 'preset-content';
-    const preview = patternPicture(generatePattern(kind, state.patternCols, state.patternRows), state.colors);
+    const preview = patternPicture(generatePattern(kind, state.patternCols, state.patternRows, filling()), state.colors);
     const title = document.createElement('span'); title.textContent = t(name);
     content.append(preview, title); label.append(input, content); list.append(label);
   }));
@@ -1141,7 +1222,7 @@ function renderDrafts() {
       if (drawingKeys.every(key => JSON.stringify(state[key]) === JSON.stringify(draft[key]))) return;
       rememberValues(t('The previous drawing is back'), drawingKeys);
       drawingKeys.forEach(key => { state[key] = structuredClone(draft[key]); });
-      renderProject(); showToast(t('Draft opened'));
+      fitToCopies(); renderProject(); showToast(t('Draft opened'));
     });
     const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove'; remove.textContent = '×';
     remove.setAttribute('aria-label', t('Delete draft {n}, {size}', {n: i + 1, size}));
@@ -1241,8 +1322,8 @@ function undoLast() {
     return;
   }
   Object.assign(state, previous);
-  $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
-  showSizeError();
+  fields.filter(id => Object.hasOwn(previous, id)).forEach(id => { $(id).value = state[id]; });
+  showSwitches(); showSizeError();
   updatePatternControls(); renderGrid(); renderPreview(); renderCalculations(); save();
 }
 $('undoPattern').addEventListener('click', undoLast);

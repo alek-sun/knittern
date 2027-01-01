@@ -432,3 +432,24 @@ button.preset-content{cursor:pointer}
 .toolbar{position:relative;display:block}
 .toolbar-label{display:flex;align-items:center;gap:8px;height:32px;margin-bottom:6px}
 .editor-actions{position:absolute;top:12px;right:20px;margin:0}
+/* The switch sits under the word Copies, so the row keeps its height. */
+.copies{position:relative}
+.settings .copies>.fill+.row{align-items:start;line-height:14px}
+.fill{position:absolute;left:0;top:14px;display:flex;align-items:center;gap:6px;height:16px;margin:0;font-size:12px;line-height:14px;white-space:nowrap;color:var(--muted);cursor:pointer}
+.fill::after{content:"";position:absolute;inset:-1px 0 -7px}
+.fill:hover{color:var(--ink)}
+.settings .fill input{appearance:none;flex:none;width:12px;height:12px;margin:0;padding:0;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.settings .fill input:checked{border-color:var(--deep);background:var(--deep);box-shadow:inset 0 0 0 2px var(--panel)}
+.fill:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
+/* The pattern goes to the top of the hat, or stops where the decreases begin. */
+.preview-detail .choice{display:flex;margin:0;padding:0;border:0}
+.preview-detail>div:has(>.choice){align-items:center}
+.preview-detail .choice label{position:relative;margin:0;padding:0 8px;border:1px solid var(--line);background:var(--panel);font-size:12px;line-height:22px;font-weight:700;color:var(--ink);cursor:pointer}
+.choice label+label{margin-left:-1px!important}
+.choice input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.choice label:hover{background:var(--hover)}
+.choice label:has(:checked){border-color:var(--deep);background:var(--deep);color:var(--on-deep)}
+.choice label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px;z-index:1}
+#hatNotch{stroke:var(--ink);stroke-width:2.5}
+/* Seen on light and on dark yarn. */
+#hat path#hatDecreases{stroke:#7a7f87}

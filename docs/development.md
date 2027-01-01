@@ -120,9 +120,11 @@ There is no live search. The Ravelry API needs a key, and a static site cannot k
 
 `renderPreview()` draws the hat as SVG. It spreads the stitches over the visible half of the circumference, starts the pattern above the brim, and narrows it toward the crown. It does not calculate real decreases. In windows narrower than 1150 px, a small copy of the hat appears next to the grid.
 
-`patternOffset`, `repeatHeight`, and `repeatWidth` place the pattern without changing the grid. An empty number of copies fills the hat to the edge.
+`patternOffset`, `repeatHeight`, and `repeatWidth` place the pattern. An empty number of copies fills the hat to the edge.
 
-With `crown` set to `yes`, `crownRows()` keeps `ceil(crownHeight × row gauge / 10)` rows plain at the top. Only whole copies are drawn below them, and `neededHeight()` finds the lowest hat that holds the chosen copies.
+With `fill` on, the chosen copies decide the size of the repeat: `fitToCopies()` divides the stitches and rows by them, and a side left empty keeps the proportions. A ready pattern is drawn again for the new size, and `stretchCells()` resizes your own drawing. Every fit starts from the drawing as it was before the first one, so repeated changes do not wear it out.
+
+The part with decreases takes `ceil(crownHeight × row gauge / 10)` rows. With `crown` set to `no`, the pattern goes to the top and a notch shows where they begin. With `yes`, `crownRows()` keeps these rows plain. Only whole copies are drawn below them, and `neededHeight()` finds the lowest hat that holds the chosen copies.
 
 When stitches or rows are unknown, the preview assumes 96 stitches or 60 rows and says so.
 
@@ -136,6 +138,7 @@ Each test is a page that runs the real app in a frame. Start the local server an
 | Test | What it checks |
 | --- | --- |
 | [`height`](../tests/height.html) | Conversion between centimeters and rows |
+| [`fill-copies`](../tests/fill-copies.html) | Copies that resize the drawing to fill the hat |
 | [`height-repeats`](../tests/height-repeats.html) | Height suggestions, brim, and remainders |
 | [`patterns`](../tests/patterns.html) | Every ready pattern at every width, random patterns, and the pattern cards |
 | [`pattern-editor`](../tests/pattern-editor.html) | Ready patterns, resizing, undo, and old projects |

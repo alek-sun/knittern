@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Copies that fill the hat test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../?lang=ru" style="width:1440px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value, types = ['input', 'change']) => { el(id).value = value; types.forEach(type => el(id).dispatchEvent(new w.Event(type))); };
+    const get = key => JSON.parse(w.eval(`JSON.stringify(state.${key} ?? null)`));
+    const size = () => `${get('patternCols')}x${get('patternRows')}`, cells = () => JSON.stringify(get('cells'));
+    const notice = () => [...el('fitNotice').children].map(line => line.textContent).join('|');
+    const choose = kind => d.querySelector(`input[name=patternPreset][value=${kind}]`).click();
+    w.Storage.prototype.setItem = () => {};
+    el('reset').click();
+    const start = cells();
+    assert(el('fillHat').checked, 'Filling must be on at first');
+
+    // One side set: the other one keeps the proportions
+    input('repeatWidth', '4');
+    assert(size() === '27x21' && el('patternCols').value === '27' && el('repeats').textContent === '4 повтора', `Four copies: ${size()}`);
+    assert(notice().startsWith('Узор укладывается|✓ По кругу: 4 повтора, ещё 3 однотонные петли'), notice());
+    el('undoPattern').click();
+    assert(size() === '16x12' && cells() === start && el('repeatWidth').value === '', 'Undo must return the size and the copies');
+
+    // The suggested stitch count leaves nothing plain
+    input('repeatWidth', '7');
+    const exact = [...el('stitchSuggestions').children].find(button => button.textContent.startsWith('112'));
+    exact.click();
+    assert(get('patternCols') === 16 && notice().includes('✓ По кругу: ровно 7 повторов'), `Exact stitches: ${size()} ${notice()}`);
+    input('stitches', '');
+
+    // Both sides
+    input('repeatHeight', '5');
+    assert(size() === '15x9' && el('rowRepeats').textContent === '5 повторов', `Both sides: ${size()}`);
+    input('repeatWidth', '2');
+    assert(get('patternCols') === 32 && notice().includes('нужно от 4 повторов'), 'Too few copies are not explained');
+    input('repeatWidth', '4');
+    choose('heart');
+    input('repeatHeight', '2');
+    const columns = get('cells')[0].map((_, x) => get('cells').some(row => row[x])), wide = columns.lastIndexOf(true) - columns.indexOf(true) + 1;
+    assert(size() === '27x22' && wide >= 20, `The heart did not grow: ${size()}, ${wide}`);
+
+    // A hand drawing comes back unchanged after other sizes
+    input('repeatWidth', ''); input('repeatHeight', '');
+    input('patternCols', '15'); input('patternRows', '9');
+    choose('deer'); el('grid').children[0].dispatchEvent(new w.PointerEvent('pointerdown', {bubbles: true, button: 0})); el('grid').children[0].click();
+    const own = cells();
+    assert(get('patternPreset') === '', 'The drawing must be made by hand');
+    input('repeatHeight', '5'); input('repeatWidth', '7');
+    assert(size() === '15x9' && cells() === own, `Same size must keep the drawing: ${size()}`);
+    ['12', '4', '20', '7'].forEach(copies => input('repeatWidth', copies));
+    assert(size() === '15x9' && cells() === own, 'The drawing wore out');
+
+    // Typing one number is one step of undo
+    const steps = w.eval('patternHistory.length');
+    input('repeatWidth', '1', ['input']); input('repeatWidth', '12', ['input', 'change']);
+    assert(get('patternCols') === 9 && w.eval('patternHistory.length') === steps + 1, 'Typing must be one step');
+    el('undoPattern').click();
+    assert(el('repeatWidth').value === '7' && cells() === own, 'Undo after typing');
+
+    // A size set by hand frees the copies, decreases leave fewer rows
+    input('patternCols', '16');
+    assert(el('repeatWidth').value === '' && el('repeatHeight').value === '5', 'A size by hand must free its copies');
+    input('repeatHeight', '3');
+    d.querySelector('input[name=crown][value=yes]').click();
+    assert(get('patternRows') === 9 && el('hatDecreases') && !el('hatNotch'), `Rows below the decreases: ${size()}`);
+    d.querySelector('input[name=crown][value=no]').click();
+    assert(get('patternRows') === 15 && el('hatNotch') && !el('hatDecreases'), `Rows to the top: ${size()}`);
+
+    // Without filling only the placement changes
+    el('fillHat').click();
+    const before = cells();
+    input('repeatHeight', '1');
+    assert(cells() === before && notice().includes('дальше однотонно'), 'Filling is off');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

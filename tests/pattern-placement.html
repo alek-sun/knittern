@@ -10,6 +10,7 @@ document.getElementById('app').onload = function() {
     const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const input = (id, value) => {
+    if (id === 'crown') { d.querySelector(`input[name=crown][value=${value}]`).click(); return; }
       el(id).value = value;
       el(id).dispatchEvent(new w.Event('input'));
     };
@@ -24,6 +25,7 @@ document.getElementById('app').onload = function() {
     w.Storage.prototype.setItem = (key, value) => { saved = JSON.parse(value); };
     w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
+    el('fillHat').click();
     d.querySelector('input[name=patternPreset][value=vertical]').click();
     const drawing = [...el('grid').children].map(cell => cell.style.backgroundColor).join(';');
     assert(el('patternOffset').value === '0' && el('repeatHeight').value === '' && el('repeatWidth').value === '', 'Default placement');
@@ -64,7 +66,7 @@ document.getElementById('app').onload = function() {
     input('repeatHeight', '2');
     input('repeatWidth', '1');
     input('patternOffset', '5');
-    assert(saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1 && saved.crown === 'no' && saved.crownHeight === 1.6, 'Placement was not saved');
+    assert(saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1 && saved.crown === 'no' && saved.fill === false && saved.crownHeight === 1.6, 'Placement was not saved');
     assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Placement changed the drawing');
 
     localStorage.setItem('petelka-project-v1', JSON.stringify(saved));

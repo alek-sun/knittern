@@ -9,13 +9,13 @@ document.getElementById('app').onload = async function() {
     const w = this.contentWindow, d = this.contentDocument;
     const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
-    const input = (id, value, type = 'input') => { el(id).value = value; el(id).dispatchEvent(new w.Event(type)); };
+    const input = (id, value, type = 'input') => { if (id === 'crown') { d.querySelector(`input[name=crown][value=${value}]`).click(); return; } el(id).value = value; el(id).dispatchEvent(new w.Event(type)); };
     const shown = id => el(id).getClientRects().length > 0;
     w.Storage.prototype.setItem = () => {};
     w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','repeatWidth','repeatHeight','crown','crownHeight','patternOffset','stitches','hatStyle','composition','length','weight'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','repeatWidth','repeatHeight','crownHeight','patternOffset','stitches','hatStyle','composition','length','weight'];
     settings.forEach(id => assert(panel.contains(el(id)) && el(id).closest('label'), `${id} is outside the panel`));
     assert(scroll.scrollHeight <= scroll.clientHeight + 1, `Panel does not fit: ${scroll.scrollHeight} > ${scroll.clientHeight}`);
     assert(panel.getBoundingClientRect().bottom <= 900, `Panel ends below the window: ${panel.getBoundingClientRect().bottom}`);
@@ -74,6 +74,7 @@ document.getElementById('app').onload = async function() {
     assert(notice() === 'Узор не укладывается: подберите размер слева|✓ По кругу: ровно 7 повторов|! В высоту: 9 лишних рядов — верхний повтор обрежется', 'Partly fitting pattern');
     input('patternRows', '9', 'change');
     assert(notice() === 'Узор укладывается ровно|✓ По кругу: ровно 7 повторов|✓ В высоту: ровно 5 повторов' && el('fitNotice').classList.contains('ok'), 'Fitting pattern');
+    el('fillHat').click();
     input('repeatWidth', '20');
     assert(notice().includes('задано 20 повторов, целиком помещается 7') && el('fitNotice').classList.contains('warn'), 'Too many repeats');
     input('repeatWidth', '2');
@@ -81,6 +82,7 @@ document.getElementById('app').onload = async function() {
     input('repeatWidth', '0');
     assert(notice() === 'Проверьте отступ и число повторов', 'Invalid placement');
     input('repeatWidth', '');
+    el('fillHat').click();
     input('patternRows', '12', 'change');
     el('stitchesAuto').click();
     assert(el('stitches').value === '' && notice().includes('! По кругу: 15 лишних петель — на стыке рисунок собьётся'), 'Return to measurements');
@@ -92,9 +94,10 @@ document.getElementById('app').onload = async function() {
     assert(!shown('brimHeight'), 'Brim height stays visible');
 
     input('brim', 'yes');
-    assert(!shown('beforeCrown') && shown('countCrown') && !el('hatDecreases'), 'Decreases must be off at first');
-    el('countCrown').click();
-    assert(el('crown').value === 'yes' && d.activeElement === el('crownHeight') && !shown('countCrown'), 'The button must switch the decreases on');
+    el('fillHat').click();
+    assert(d.querySelector('input[name=crown]:checked').value === 'no' && el('hatNotch') && !el('hatDecreases'), 'Without decreases only a notch is shown');
+    input('crown', 'yes');
+    assert(!el('hatNotch'), 'The notch must give way to the line');
     assert(el('beforeCrown').textContent === '27 р. ≈ 9 см' && el('beforeCrownNote').textContent === 'над подворотом', `Rows before decreases: ${el('beforeCrown').textContent}`);
     assert(notice().includes('✓ В высоту: 2 повтора до убавок, ещё 3 однотонных ряда') && el('hatDecreases'), 'Whole copies before the decreases');
     input('repeatHeight', '4');
@@ -107,7 +110,7 @@ document.getElementById('app').onload = async function() {
     assert(el('validation').textContent.includes('Высота макушки') && help().includes('Убавки заняли'), 'Too high decreases are not explained');
     input('crownHeight', '6');
     input('crown', 'no');
-    assert(!shown('crownHeight') && !el('hatDecreases'), 'Decreases stay after switching them off');
+    assert(el('hatNotch') && !el('hatDecreases'), 'Decreases stay after switching them off');
     input('repeatHeight', '');
     const key = name => el('repeatWidth').dispatchEvent(new w.KeyboardEvent('keydown', {key: name, cancelable: true}));
     key('ArrowUp');

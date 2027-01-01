@@ -16,7 +16,7 @@ const load = (query = '') => new Promise(resolve => {
     localStorage.clear();
     let w = await load(), d = w.document;
     const el = id => d.getElementById(id);
-    const input = (id, value) => { el(id).value = value; ['input', 'change'].forEach(type => el(id).dispatchEvent(new w.Event(type))); };
+    const input = (id, value) => { if (id === 'crown') { d.querySelector(`input[name=crown][value=${value}]`).click(); return; } el(id).value = value; ['input', 'change'].forEach(type => el(id).dispatchEvent(new w.Event(type))); };
     const choose = code => d.querySelector(`input[name=language][value=${code}]`).click();
     const texts = () => {
       const found = [], walker = d.createTreeWalker(d.body, 4);
@@ -24,7 +24,7 @@ const load = (query = '') => new Promise(resolve => {
       d.querySelectorAll('[aria-label],[placeholder],[data-name]').forEach(node => ['aria-label', 'placeholder', 'data-name'].forEach(name => found.push(node.getAttribute(name) || '')));
       return found.filter(Boolean);
     };
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crown','crownHeight','stitches'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crownHeight','stitches'];
     // Visits the states that write texts; check() looks at each of them.
     const visit = check => {
       const steps = [

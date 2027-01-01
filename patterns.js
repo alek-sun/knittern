@@ -156,15 +156,37 @@ function motifVersion(kind, cols, rows) {
   const art = fitting.length ? fitting.reduce((best, next) => area(next) > area(best) ? next : best) : squeezeArt(motifs[kind].at(-1), Math.max(1, cols - 1), Math.max(1, rows - 1));
   return {art, scale: Math.max(1, scaleOf(art))};
 }
-function drawMotif(kind, cols, rows) {
+// Redraws a grid for another size. Every new cell takes the color that covers most of it; the background gives way, so thin lines survive.
+function stretchCells(cells, cols, rows) {
+  const cover = (size, length) => Array.from({length: size}, (_, i) => {
+    const from = i * length / size, to = (i + 1) * length / size, lines = [];
+    for (let line = Math.floor(from + 1e-9); line < to - 1e-9; line++) lines.push([line, Math.min(line + 1, to) - Math.max(line, from)]);
+    return lines;
+  });
+  const across = cover(cols, cells[0].length), down = cover(rows, cells.length);
+  const weight = cols < cells[0].length || rows < cells.length ? 1.6 : 1.001;
+  return down.map(ys => across.map(xs => {
+    const votes = {};
+    for (const [y, height] of ys) for (const [x, width] of xs) { const color = cells[y][x]; votes[color] = (votes[color] || 0) + height * width * (color ? weight : 1); }
+    return Number(Object.keys(votes).reduce((best, next) => votes[next] > votes[best] + 1e-9 ? next : best));
+  }));
+}
+// The closest version enlarged evenly until it reaches the plain frame.
+function stretchMotif(kind, cols, rows) {
+  const room = art => Math.min((cols - 2) / art[0].length, (rows - 2) / art.length);
+  const art = motifs[kind].find(version => room(version) >= 1);
+  return art && stretchCells(art.map(row => [...row].map(markColor)), Math.round(art[0].length * room(art)), Math.round(art.length * room(art)));
+}
+function drawMotif(kind, cols, rows, stretch) {
   const {art, scale} = motifVersion(kind, cols, rows);
+  const motif = (stretch && stretchMotif(kind, cols, rows)) || Array.from({length: art.length * scale}, (_, y) => Array.from({length: art[0].length * scale}, (_, x) => markColor(art[Math.floor(y / scale)][Math.floor(x / scale)])));
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
-  const width = art[0].length, height = art.length;
-  const across = Math.max(1, Math.floor(cols / (width * scale + 2))), upward = Math.max(1, Math.floor(rows / (height * scale + 2)));
-  const start = (i, size, count, length) => Math.floor((i + 0.5) * size / count - length * scale / 2);
+  const width = motif[0].length, height = motif.length;
+  const across = Math.max(1, Math.floor(cols / (width + 2))), upward = Math.max(1, Math.floor(rows / (height + 2)));
+  const start = (i, size, count, length) => Math.floor((i + 0.5) * size / count - length / 2);
   for (let j = 0; j < upward; j++) for (let i = 0; i < across; i++) {
     const left = start(i, cols, across, width), top = start(j, rows, upward, height);
-    for (let y = 0; y < height * scale; y++) for (let x = 0; x < width * scale; x++) cells[top + y][left + x] = markColor(art[Math.floor(y / scale)][Math.floor(x / scale)]);
+    motif.forEach((row, y) => row.forEach((color, x) => { cells[top + y][left + x] = color; }));
   }
   return cells;
 }
@@ -243,8 +265,9 @@ function drawShape(kind, cols, rows) {
     });
   }));
 }
-function generatePattern(kind, cols, rows) {
-  const cells = (motifs[kind] ? drawMotif : tiles[kind] ? drawTile : drawShape)(kind, cols, rows);
+// With `stretch` a motif grows to fill the repeat instead of keeping its drawn size.
+function generatePattern(kind, cols, rows, stretch = false) {
+  const cells = (motifs[kind] ? drawMotif : tiles[kind] ? drawTile : drawShape)(kind, cols, rows, stretch);
   if (cells.every(row => row.every(cell => cell === cells[0][0]))) {
     return Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => (x + y) % 2));
   }

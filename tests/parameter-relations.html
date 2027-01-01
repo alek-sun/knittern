@@ -10,7 +10,7 @@ document.getElementById('app').onload = async function() {
     const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const box = id => el(id).closest('label') || el(id).parentElement;
-    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats','beforeCrown','crown','crownHeight']
+    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats','beforeCrown','crownHeight']
       .filter(id => box(id).classList.contains(`relation-${role}`)).join(' ');
     const expect = (active, sources, results, text, step) => {
       assert(marked('active') === active, `${step}: active is ${marked('active')}`);
@@ -22,6 +22,7 @@ document.getElementById('app').onload = async function() {
       assert(!formula || (formula.scrollWidth <= formula.clientWidth && el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight), `${step}: formula is cut off`);
     };
     const input = (id, value) => {
+    if (id === 'crown') { d.querySelector(`input[name=crown][value=${value}]`).click(); return; }
       el(id).value = value;
       el(id).dispatchEvent(new w.Event('input'));
       el(id).dispatchEvent(new w.Event('change'));
@@ -54,31 +55,37 @@ document.getElementById('app').onload = async function() {
     expect('gaugeStitches', 'headCircumference stretch', 'calculatedStitches circumference repeats', '56 см × 90% × 2,2 п./см ≈ 111 п.', 'Gauge');
 
     el('hatHeight').focus();
-    expect('hatHeight', 'gaugeRows', 'hatRows height rowRepeats', '20 см × 3 р./см = 60 р.', 'Height');
+    expect('hatHeight', 'gaugeRows', 'hatRows height rowRepeats beforeCrown', '20 см × 3 р./см = 60 р.', 'Height');
     el('hatRows').focus();
-    expect('hatRows', 'gaugeRows', 'hatHeight height rowRepeats', '60 р. ÷ 3 р./см = 20 см', 'Rows');
+    expect('hatRows', 'gaugeRows', 'hatHeight height rowRepeats beforeCrown', '60 р. ÷ 3 р./см = 20 см', 'Rows');
     input('hatRows', '50');
     el('gaugeRows').focus();
-    expect('gaugeRows', 'hatRows', 'hatHeight rowRepeats', '50 р. ÷ 3 р./см ≈ 16,67 см', 'Row gauge when rows are fixed');
+    expect('gaugeRows', 'hatRows', 'hatHeight rowRepeats beforeCrown', '50 р. ÷ 3 р./см ≈ 16,67 см', 'Row gauge when rows are fixed');
     input('hatHeight', '20');
-    expect('gaugeRows', 'hatHeight', 'hatRows height rowRepeats', '20 см × 3 р./см = 60 р.', 'Row gauge when height is fixed');
+    expect('gaugeRows', 'hatHeight', 'hatRows height rowRepeats beforeCrown', '20 см × 3 р./см = 60 р.', 'Row gauge when height is fixed');
     el('brimHeight').focus();
-    expect('brimHeight', 'hatHeight', 'rowRepeats', '5 см ÷ 20 см = 25%', 'Brim');
+    expect('brimHeight', 'hatHeight', 'rowRepeats beforeCrown', '5 см ÷ 20 см = 25%', 'Brim');
 
     el('patternCols').focus();
     expect('patternCols', 'repeatWidth calculatedStitches', 'repeats', '111 п. ÷ 16 п. = 6 повт. + 15 п.', 'Pattern width');
+    el('fillHat').click();
     input('repeatWidth', '2');
     expect('patternCols', 'repeatWidth calculatedStitches', 'repeats', '2 × 16 п. = 32 п. из 111', 'Chosen repeats');
     input('repeatWidth', '');
+    el('fillHat').click();
+    el('repeatWidth').focus(); input('repeatWidth', '7');
+    expect('repeatWidth', 'calculatedStitches', 'patternCols repeats', '111 п. ÷ 7 = 15 п. + 6 п.', 'Copies that fill the hat');
+    input('repeatWidth', '');
+    input('patternCols', '16'); input('patternRows', '12');
     input('patternOffset', '4');
     el('repeatHeight').focus();
-    expect('repeatHeight', 'hatRows brimHeight patternRows patternOffset', 'rowRepeats', '(45 − 4) р. ÷ 12 р. = 3 повт. + 5 р.', 'Vertical placement');
+    expect('repeatHeight', 'hatRows brimHeight patternOffset', 'patternRows rowRepeats', '(45 − 4) р. ÷ 12 р. = 3 повт. + 5 р.', 'Vertical placement');
     input('brim', 'no');
-    expect('repeatHeight', 'hatRows patternRows patternOffset', 'rowRepeats', '(60 − 4) р. ÷ 12 р. = 4 повт. + 8 р.', 'Placement without brim');
+    expect('repeatHeight', 'hatRows patternOffset', 'patternRows rowRepeats', '(60 − 4) р. ÷ 12 р. = 4 повт. + 8 р.', 'Placement without brim');
     input('brim', 'yes');
     input('patternOffset', '0');
     input('crown', 'yes');
-    expect('repeatHeight', 'hatRows brimHeight patternRows patternOffset crownHeight', 'rowRepeats', '(45 − 18) р. ÷ 12 р. = 2 повт. + 3 р.', 'Placement below the decreases');
+    expect('repeatHeight', 'hatRows brimHeight patternOffset crownHeight', 'patternRows rowRepeats', '(45 − 18) р. ÷ 12 р. = 2 повт. + 3 р.', 'Placement below the decreases');
     el('crownHeight').focus();
     expect('crownHeight', 'hatRows brimHeight gaugeRows', 'rowRepeats beforeCrown', '45 р. − 18 р. = 27 р.', 'Decreases');
     input('crown', 'no');
