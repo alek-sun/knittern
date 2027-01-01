@@ -16,9 +16,9 @@ let state = {...defaults, colors: [...defaults.colors], cells: example(defaults.
 let active = 1, drawing = false, strokeRecorded = false;
 const patternHistory = [];
 const presets = [
-  ['diamonds', 'Ромбы'], ['zigzag', 'Зигзаг'], ['checker', 'Шахматный'],
-  ['dots', 'Горошек'], ['stripes', 'Горизонтальные полосы'], ['vertical', 'Вертикальные полосы'],
-  ['diagonal', 'Диагональные полосы'], ['cross', 'Крестики'], ['heart', 'Сердечки'],
+  ['diamonds', 'Ромбы'], ['zigzag', 'Зигзаг'], ['checker', 'Шашки'],
+  ['dots', 'Горошек'], ['stripes', 'Полосы'], ['vertical', 'Столбики'],
+  ['diagonal', 'Диагональ'], ['cross', 'Крестики'], ['heart', 'Сердечки'],
   ['snowflake', 'Снежинка'], ['star', 'Звезда'], ['leaf', 'Лист'], ['fir', 'Ёлочка'],
   ['flower', 'Цветок'], ['braid', 'Плетёнка'], ['waves', 'Волны'], ['rosette', 'Розетка']
 ];
@@ -71,7 +71,7 @@ function valid(id) {
 }
 const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','swatchNeedle','needleSize','stitches','length','weight'];
 let typingField = '', helpField = '';
-const resultIds = ['calculatedStitches','circumference','height','repeats','rowRepeats','summaryBrim'];
+const resultIds = ['calculatedStitches','circumference','height','repeats','rowRepeats'];
 function fieldError(id) {
   const el = $(id);
   if (valid(id)) return '';
@@ -162,7 +162,7 @@ function formula(id) {
     if (id === 'hatRows' || (id !== 'hatHeight' && state.heightSource === 'rows')) return [[`${rows} р.`, ['hatRows']], ' ÷ ', density, equals(rows * 10 / gauge('gaugeRows'), cm), [`${number(cm)} см`, []]];
     return [[`${number(cm)} см`, ['hatHeight']], ' × ', density, equals(cm * gauge('gaugeRows') / 10, rows), [`${rows} р.`, []]];
   }
-  if (['brim','brimHeight','summaryBrim'].includes(id)) {
+  if (['brim','brimHeight'].includes(id)) {
     if (!ratio) return null;
     const percent = Number((ratio * 100).toFixed(1));
     return [[`${number(value('brimHeight'))} см`, ['brim','brimHeight']], ' ÷ ', [`${number(value('hatHeight'))} см`, ['hatHeight']], equals(ratio * 100, percent), [`${number(percent)}%`, []]];
@@ -334,7 +334,7 @@ function renderPalette() {
   });
 }
 function updatePatternControls() {
-  $('patternLock').textContent = state.patternLocked ? 'Рисунок защищён' : 'Защитить рисунок';
+  $('patternLock').textContent = state.patternLocked ? 'Защищён' : 'Защитить';
   $('patternLock').setAttribute('aria-pressed', String(state.patternLocked));
   $('patternStatus').textContent = state.patternLocked
     ? 'Защита включена: заготовки и очистка недоступны. Рисовать вручную можно.'
@@ -411,7 +411,6 @@ function renderGrid(updatePresets = true) {
   }
   const current = setGridCursor(gridCursor.x, gridCursor.y);
   if (hadFocus) current.focus({preventScroll: true});
-  $('gridSize').textContent = `Раппорт: ${state.patternCols} п. × ${state.patternRows} р.`;
   if (updatePresets) renderPresets();
 }
 window.addEventListener('pointerup', () => { drawing = false; strokeRecorded = false; });
@@ -439,8 +438,6 @@ function renderPreview() {
   $('brimError').textContent = error;
   $('brimHeight').setAttribute('aria-invalid', String(Boolean(error) && (valid('hatHeight') || !valid('brimHeight'))));
   const ratio = brimRatio() ?? 0;
-  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см` : hasBrim ? '—' : 'нет';
-  $('brimNote').textContent = ratio ? `${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}% высоты шапки` : '';
   const top = 34, hatBottom = 275, brimTop = hatBottom - (hatBottom - top) * ratio;
   const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
   const defs = node('defs', {}); const clip = node('clipPath', {id:'hatClip'}, defs);
@@ -500,7 +497,6 @@ function renderPreview() {
 $('previewRotation').addEventListener('input', () => {
   const angle = $('previewRotation').value;
   $('rotationValue').textContent = `${angle}°`;
-  $('previewAngleLabel').textContent = `Поворот ${angle}°`;
   renderPreview();
 });
 function renderCalculations() {
@@ -561,34 +557,34 @@ function repeatsText(number) {
 // Says in words whether the repeat fits: in the notice above the grid and next to the hat.
 function renderFit(invalidPlacement, count, rows, placement) {
   const around = {
-    name: 'По кругу', total: count, size: state.patternCols, chosen: placement.width, unit: 'п.', missing: 'укажите обхват и плотность',
+    name: 'По кругу', total: count, size: state.patternCols, chosen: placement.width, missing: 'укажите обхват и плотность',
     extra: rest => `${rest} ${plural(rest, 'лишняя петля', 'лишние петли', 'лишних петель')}`,
-    effect: 'на стыке рисунок собьётся', place: 'на стыке', value: $('repeats'), note: $('repeatNote')
+    effect: 'на стыке рисунок собьётся', value: $('repeats')
   };
   const upward = {
-    name: 'В высоту', total: rows, size: state.patternRows, chosen: placement.height, unit: 'р.', missing: 'укажите высоту, плотность и подворот',
+    name: 'В высоту', total: rows, size: state.patternRows, chosen: placement.height, missing: 'укажите высоту, плотность и подворот',
     extra: rest => `${rest} ${plural(rest, 'лишний ряд', 'лишних ряда', 'лишних рядов')}`,
-    effect: 'верхний повтор обрежется', place: 'сверху', value: $('rowRepeats'), note: $('rowRepeatNote')
+    effect: 'верхний повтор обрежется', value: $('rowRepeats')
   };
   const lines = [around, upward].map(side => {
     const {total, size, chosen} = side;
-    let value = '—', note = '', line = `${side.name}: ${side.missing}`, tone = '';
+    let value = '—', line = `${side.name}: ${side.missing}`, tone = '';
     if (!invalidPlacement && total !== null) {
       const fits = Math.floor(total / size), rest = total % size;
       value = repeatsText(chosen === null ? fits : Math.min(chosen, fits));
       if (total === 0) {
-        tone = 'warn'; note = 'Нет места для узора'; line = `${side.name}: для узора не осталось места`;
+        tone = 'warn'; line = `${side.name}: для узора не осталось места`;
       } else if (chosen !== null && chosen > fits) {
-        tone = 'warn'; note = `Задано ${chosen}: не помещаются`; line = `${side.name}: задано ${repeatsText(chosen)}, целиком помещается ${fits}`;
+        tone = 'warn'; line = `${side.name}: задано ${repeatsText(chosen)}, целиком помещается ${fits}`;
       } else if (chosen !== null) {
-        tone = 'ok'; note = `${chosen * size} из ${total} ${side.unit}, дальше однотонно`; line = `${side.name}: ${repeatsText(chosen)}, дальше однотонно`;
+        tone = 'ok'; line = `${side.name}: ${repeatsText(chosen)}, дальше однотонно`;
       } else if (rest) {
-        tone = 'warn'; note = `+ ${side.extra(rest)} ${side.place}`; line = `${side.name}: ${side.extra(rest)} — ${side.effect}`;
+        tone = 'warn'; line = `${side.name}: ${side.extra(rest)} — ${side.effect}`;
       } else {
-        tone = 'ok'; note = 'Без остатка'; line = `${side.name}: ровно ${repeatsText(fits)}`;
+        tone = 'ok'; line = `${side.name}: ровно ${repeatsText(fits)}`;
       }
     }
-    side.value.textContent = value; side.note.textContent = note; side.note.className = tone;
+    side.value.textContent = value;
     return {line, tone};
   });
   const tones = lines.map(({tone}) => tone);
@@ -704,12 +700,12 @@ function relations(id) {
   const manual = $('stitches').value !== '', rowsFirst = state.heightSource === 'rows';
   const needles = ['swatchNeedle','needleSize'];
   const measured = ['headCircumference','stretch','gaugeStitches', ...needles];
-  const brim = state.brim === 'no' ? [] : ['brimHeight'], brimResult = brim.length ? ['summaryBrim'] : [];
+  const brim = state.brim === 'no' ? [] : ['brimHeight'];
   const rowSources = ['hatRows', ...brim, 'patternOffset', 'patternRows', 'repeatHeight'];
   const width = ['calculatedStitches','circumference','repeats'];
   const needleRelation = [
     ['gaugeStitches','gaugeRows', ...needles],
-    [...(manual ? ['circumference'] : width), ...(rowsFirst ? ['hatHeight'] : ['hatRows','height']), 'rowRepeats', ...(rowsFirst ? brimResult : [])]
+    [...(manual ? ['circumference'] : width), ...(rowsFirst ? ['hatHeight'] : ['hatRows','height']), 'rowRepeats']
   ];
   return {
     yarnSearch: [[], ['swatchNeedle','needleSize','gaugeStitches','gaugeRows']],
@@ -719,11 +715,11 @@ function relations(id) {
     stretch: [measured, width],
     gaugeStitches: manual ? [['stitches', ...needles], ['circumference']] : [measured, width],
     stitches: [['gaugeStitches', ...needles], width],
-    hatHeight: [['gaugeRows', ...needles], ['hatRows','height','rowRepeats', ...brimResult]],
-    hatRows: [['gaugeRows', ...needles], ['hatHeight','height','rowRepeats', ...brimResult]],
-    gaugeRows: rowsFirst ? [['hatRows', ...needles], ['hatHeight','rowRepeats', ...brimResult]] : [['hatHeight', ...needles], ['hatRows','height','rowRepeats']],
-    brim: [brim.length ? ['brimHeight','hatHeight'] : [], ['summaryBrim','rowRepeats']],
-    brimHeight: [['hatHeight'], ['summaryBrim','rowRepeats']],
+    hatHeight: [['gaugeRows', ...needles], ['hatRows','height','rowRepeats']],
+    hatRows: [['gaugeRows', ...needles], ['hatHeight','height','rowRepeats']],
+    gaugeRows: rowsFirst ? [['hatRows', ...needles], ['hatHeight','rowRepeats']] : [['hatHeight', ...needles], ['hatRows','height','rowRepeats']],
+    brim: [brim.length ? ['brimHeight','hatHeight'] : [], ['rowRepeats']],
+    brimHeight: [['hatHeight'], ['rowRepeats']],
     patternCols: [['calculatedStitches','repeatWidth'], ['repeats']],
     repeatWidth: [['calculatedStitches','patternCols'], ['repeats']],
     patternRows: [rowSources, ['rowRepeats']],
@@ -733,8 +729,7 @@ function relations(id) {
     circumference: [manual ? ['stitches','gaugeStitches', ...needles] : measured, []],
     height: [rowsFirst ? ['hatRows'] : ['hatHeight','gaugeRows', ...needles], []],
     repeats: [['calculatedStitches','patternCols','repeatWidth'], []],
-    rowRepeats: [rowSources, []],
-    summaryBrim: [[...brim, 'hatHeight'], []]
+    rowRepeats: [rowSources, []]
   }[id] || [[], []];
 }
 function relationBox(id) { return fields.includes(id) ? $(id).closest('label') : $(id).parentElement; }

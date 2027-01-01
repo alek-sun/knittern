@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon.svg?v=pixel5" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel5" sizes="180x180">
   <script src="theme.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=26">
+  <link rel="stylesheet" href="style.css?v=29">
 </head>
 <body>
 <header class="topbar">
@@ -95,7 +95,7 @@
       <p id="fieldHelp" class="settings-help" aria-hidden="true"></p>
     </aside>
     <section class="editor">
-      <div class="editor-heading"><div><h2>Нарисуйте узор</h2><p>Раппорт — это часть узора, которая повторяется. Одна клетка — одна петля.</p></div></div>
+      <div class="editor-heading"><div><h2>Нарисуйте узор</h2></div></div>
       <div class="generator">
         <fieldset class="preset-fieldset">
           <legend>Готовые узоры</legend>
@@ -103,30 +103,29 @@
         </fieldset>
       </div>
       <div class="toolbar">
-        <div><span class="toolbar-label">Цвет нити <small>клавиши 1–4</small></span><div class="palette" id="palette"></div><span class="palette-hint">Значок под цветом меняет оттенок</span></div>
+        <div><span class="toolbar-label">Цвет нити <small>клавиши 1–4</small></span><div class="palette" id="palette"></div></div>
         <div class="editor-actions">
           <button id="undoPattern" class="button outline" type="button" title="Отмена доступна до обновления страницы" aria-keyshortcuts="Control+Z Meta+Z" disabled>Отменить<kbd id="undoKey" aria-hidden="true">Ctrl+Z</kbd></button>
-          <button id="patternLock" class="button outline" type="button" aria-pressed="false">Защитить рисунок</button>
-          <button id="clear" class="button outline" type="button">Очистить узор</button>
+          <button id="patternLock" class="button outline" type="button" aria-pressed="false">Защитить</button>
+          <button id="clear" class="button outline" type="button">Очистить</button>
           <p id="patternStatus" class="message" role="status"></p>
         </div>
       </div>
-      <div class="grid-stage"><div id="fitNotice" class="fit-notice" role="status"></div><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам. С клавиатуры: стрелки и пробел</span></div></div>
+      <div class="grid-stage"><div id="fitNotice" class="fit-notice" role="status"></div><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Рисуйте мышью или стрелками и пробелом</span></div></div>
     </section>
     <aside class="preview">
-      <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div></div>
-      <div class="preview-art"><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span id="previewAngleLabel">Поворот 0°</span><span>Схема</span></div></div>
+      <div class="preview-head"><div><h2>Ваша шапка</h2></div></div>
+      <div class="preview-art"><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg></div>
       <div class="rotation-control">
         <div><label for="previewRotation">Повернуть шапку</label><output id="rotationValue" for="previewRotation">0°</output></div>
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
-        <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
       </div>
-      <div class="preview-detail"><h3>Как ложится узор</h3><div><span>По кругу</span><strong id="repeats">—</strong><p id="repeatNote"></p></div><div><span>В высоту</span><strong id="rowRepeats">—</strong><p id="rowRepeatNote"></p></div><div><span>Подворот</span><strong id="summaryBrim">—</strong><p id="brimNote"></p></div></div>
-      <div class="preview-disclaimer"><span aria-hidden="true">i</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
+      <div class="preview-detail"><div><span>По кругу</span><strong id="repeats">—</strong></div><div><span>В высоту</span><strong id="rowRepeats">—</strong></div></div>
+      <div class="preview-disclaimer"><span aria-hidden="true">i</span><p>Схема условная: посадка и убавки на макушке не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
 </main>
 <script src="yarns.js?v=1"></script>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=29"></script>
 </body>
 </html>

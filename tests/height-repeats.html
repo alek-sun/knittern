@@ -21,12 +21,12 @@ document.getElementById('app').onload = function() {
     el('reset').click();
 
     assert(sizes().join(',') === '3,5,9,15', 'Expected divisors for 45 rows above brim');
-    assert(el('rowRepeats').textContent === '3 повтора' && el('rowRepeatNote').textContent === '+ 9 лишних рядов сверху', 'Incorrect vertical remainder');
+    assert(el('rowRepeats').textContent === '3 повтора' && el('fitNotice').textContent.includes('В высоту: 9 лишних рядов'), 'Incorrect vertical remainder');
     assert(previewRows().length === 45, 'Preview does not use rows above brim');
     choose(9);
     assert(el('rowRepeatSuggestions').querySelector('[aria-pressed=true]').textContent === '9', 'Current size is not marked');
     assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5 повторов', 'Choosing a repeat height');
-    assert(el('rowRepeatNote').textContent.includes('Без остатка'), 'Missing full-repeat status');
+    assert(el('fitNotice').textContent.includes('✓ В высоту'), 'Missing full-repeat status');
 
     const stitchChoices = () => [...el('stitchSuggestions').querySelectorAll('button')];
     assert(stitchChoices().map(button => button.textContent).join('|') === '112 п. — 7 повторов|96 п. — 6 повторов', 'Nearest stitch counts');
@@ -51,7 +51,7 @@ document.getElementById('app').onload = function() {
     assert(sizes().join(',') === '2,3,4,5,6,10,12,15,20', 'Expected divisors for 60 rows without brim');
     input('hatRows', '47');
     assert(sizes().length === 0 && el('rowSuggestionNote').textContent.includes('Нет подходящих'), 'Prime row count');
-    assert(el('rowRepeats').textContent === '5 повторов' && el('rowRepeatNote').textContent === '+ 2 лишних ряда сверху', 'Prime row count remainder');
+    assert(el('rowRepeats').textContent === '5 повторов' && el('fitNotice').textContent.includes('В высоту: 2 лишних ряда'), 'Prime row count remainder');
     input('hatRows', '');
     assert(sizes().length === 0 && el('rowRepeats').textContent === '—', 'Missing height must not use a preview fallback');
 

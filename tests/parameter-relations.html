@@ -10,7 +10,7 @@ document.getElementById('app').onload = async function() {
     const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const box = id => el(id).closest('label') || el(id).parentElement;
-    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats','summaryBrim']
+    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats']
       .filter(id => box(id).classList.contains(`relation-${role}`)).join(' ');
     const expect = (active, sources, results, text, step) => {
       assert(marked('active') === active, `${step}: active is ${marked('active')}`);
@@ -55,16 +55,16 @@ document.getElementById('app').onload = async function() {
     expect('gaugeStitches', 'headCircumference stretch', 'calculatedStitches circumference repeats', '56 см × 90% × 2,2 п./см ≈ 111 п.', 'Gauge');
 
     el('hatHeight').focus();
-    expect('hatHeight', 'gaugeRows', 'hatRows height rowRepeats summaryBrim', '20 см × 3 р./см = 60 р.', 'Height');
+    expect('hatHeight', 'gaugeRows', 'hatRows height rowRepeats', '20 см × 3 р./см = 60 р.', 'Height');
     el('hatRows').focus();
-    expect('hatRows', 'gaugeRows', 'hatHeight height rowRepeats summaryBrim', '60 р. ÷ 3 р./см = 20 см', 'Rows');
+    expect('hatRows', 'gaugeRows', 'hatHeight height rowRepeats', '60 р. ÷ 3 р./см = 20 см', 'Rows');
     input('hatRows', '50');
     el('gaugeRows').focus();
-    expect('gaugeRows', 'hatRows', 'hatHeight rowRepeats summaryBrim', '50 р. ÷ 3 р./см ≈ 16,67 см', 'Row gauge when rows are fixed');
+    expect('gaugeRows', 'hatRows', 'hatHeight rowRepeats', '50 р. ÷ 3 р./см ≈ 16,67 см', 'Row gauge when rows are fixed');
     input('hatHeight', '20');
     expect('gaugeRows', 'hatHeight', 'hatRows height rowRepeats', '20 см × 3 р./см = 60 р.', 'Row gauge when height is fixed');
     el('brimHeight').focus();
-    expect('brimHeight', 'hatHeight', 'rowRepeats summaryBrim', '5 см ÷ 20 см = 25%', 'Brim');
+    expect('brimHeight', 'hatHeight', 'rowRepeats', '5 см ÷ 20 см = 25%', 'Brim');
 
     el('patternCols').focus();
     expect('patternCols', 'repeatWidth calculatedStitches', 'repeats', '111 п. ÷ 16 п. = 6 повт. + 15 п.', 'Pattern width');

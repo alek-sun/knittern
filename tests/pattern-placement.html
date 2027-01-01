@@ -43,7 +43,7 @@ document.getElementById('app').onload = function() {
 
     input('repeatHeight', '10');
     input('repeatWidth', '8');
-    assert(rows().length === 41 && el('rowRepeats').textContent === '3 повтора' && el('rowRepeatNote').textContent.includes('не помещаются'), 'Clipped height count');
+    assert(rows().length === 41 && el('rowRepeats').textContent === '3 повтора' && el('fitNotice').textContent.includes('целиком помещается'), 'Clipped height count');
     assert(el('repeats').textContent === '6 повторов' && el('fitNotice').classList.contains('warn'), 'Clipped width count');
     assert(el('placementError').textContent.includes('по высоте') && el('placementError').textContent.includes('по кругу'), 'Missing overflow warning');
     input('patternOffset', '50');

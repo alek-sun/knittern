@@ -15,8 +15,8 @@ document.getElementById('app').onload = function() {
   w.Storage.prototype.setItem = () => {};
   w.confirm = () => true;
   el('reset').click();
-  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','patternLock','clear','hat','previewRotation','repeats','rowRepeats','summaryBrim','repeatNote','rowRepeatNote','brimNote','fitNotice','gridSize'];
-  const places = () => watched.map(id => { const box = el(id).getBoundingClientRect(); return [box.top, id === 'repeats' || id === 'rowRepeats' || id === 'summaryBrim' ? 0 : box.left]; });
+  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','patternLock','clear','hat','previewRotation','repeats','rowRepeats','fitNotice'];
+  const places = () => watched.map(id => { const box = el(id).getBoundingClientRect(); return [box.top, id === 'repeats' || id === 'rowRepeats' ? 0 : box.left]; });
   const steps = [
     ['headCircumference', '55'], ['headCircumference', '60'], ['headCircumference', '500'], ['headCircumference', ''], ['headCircumference', '56'],
     ['stitches', '120'], ['stitches', '113'], ['stitches', '240'], ['stitches', '299'], ['stitches', '5'], ['stitches', ''],
@@ -39,7 +39,7 @@ document.getElementById('app').onload = function() {
     });
     const scroll = d.querySelector('.settings-scroll');
     if (scroll.scrollHeight > scroll.clientHeight + 1) jumps.push(`${id}=${value || 'empty'} makes the panel scroll`);
-    [...el('fitNotice').children, el('calculationNote'), el('repeatNote'), el('rowRepeatNote'), el('brimNote')].forEach(line => {
+    [...el('fitNotice').children, el('calculationNote')].forEach(line => {
       if (line.scrollWidth > line.clientWidth + 1) jumps.push(`${id}=${value || 'empty'} cuts off "${line.textContent}"`);
     });
     if (el('fitNotice').scrollHeight > el('fitNotice').clientHeight) jumps.push(`${id}=${value || 'empty'} overflows the fit notice`);
