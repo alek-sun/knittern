@@ -41,7 +41,7 @@ Set the height in centimeters or in rows. The other value follows from the gauge
 
 Point at a field or select it:
 
-- a **bright outline** marks the field itself
+- an **underline** marks the field itself
 - a **light fill** marks values used in the calculation
 - a **dark fill** marks values that are recalculated
 

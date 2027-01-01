@@ -263,7 +263,7 @@ function formulaLine(id) {
   }));
   return line;
 }
-// Briefly outlines the values that a change has recalculated.
+// Briefly tints the values that a change has recalculated.
 const shownResults = new Map();
 function markChangedResults() {
   const first = shownResults.size === 0, calm = calmMotion();
@@ -271,7 +271,7 @@ function markChangedResults() {
     const el = $(id), text = el.value ?? el.parentElement.textContent, changed = shownResults.get(id) !== text;
     shownResults.set(id, text);
     if (first || !changed || calm || el === document.activeElement) return;
-    (el.matches('input') ? el : el.parentElement).animate([{outline: '3px solid #e48b71', outlineOffset: '3px'}, {outline: '3px solid #e48b7100', outlineOffset: '3px'}], {duration: 1100, easing: 'cubic-bezier(.4, 0, .2, 1)'});
+    (el.matches('input') ? el : el.parentElement).animate([{backgroundColor: 'var(--result)'}], {duration: 1100, easing: 'cubic-bezier(.4, 0, .2, 1)'});
   });
 }
 checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); updateMessages(); }));
