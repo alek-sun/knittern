@@ -100,8 +100,21 @@ One cell is one stitch. A repeat can be 2–32 stitches wide and 2–24 rows hig
 ![The pattern editor](assets/editor.png)
 
 1. Pick a yarn color with the mouse or with keys `1`–`9`.
-2. Click or drag across the cells, or choose a ready pattern. They are sorted into **Nordic**, **Geometric**, **Simple**, and **Pictures**.
+2. Choose a tool next to the grid and draw, or start from a ready pattern. They are sorted into **Nordic**, **Geometric**, **Simple**, and **Pictures**.
 3. Change the repeat size if you need to. A ready pattern is redrawn for the new size. Once you edit it, it counts as your own drawing: a smaller grid then crops it.
+
+### Drawing tools
+
+| Tool | Key | What it does |
+| --- | --- | --- |
+| Pencil | `B` | Paints the cells you click or drag across |
+| Eraser | `E` | Returns the cells to the background, color 1 |
+| Fill | `G` | Paints all the touching cells of one color |
+| Line | `L` | Draws a straight line from press to release |
+| Rectangle | `R` | Draws an outline from corner to corner; **Fill** paints the inside |
+| Pick a color | `I` | Takes the color of a cell and goes back to the previous tool |
+
+Every stroke, fill, and shape is one step for **Undo**. From the keyboard, a line or a rectangle takes two presses of `Space`: one at the start and one at the end. `Esc` drops a shape that is not finished.
 
 ### Random pattern
 
@@ -109,7 +122,7 @@ Open the tab with the style you like and press **Random**, the first card. Every
 
 ### Yarn colors
 
-A new project starts with twelve yarn colors: cream, black, gray, and camel next to red, terracotta, mustard, green, teal, light blue, navy, and purple. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
+A new project starts with twelve yarn colors: cream, black, gray, and camel next to red, terracotta, mustard, green, teal, light blue, navy, and purple. The pencil next to the colors opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
 
 ### Drafts
 
@@ -126,7 +139,8 @@ Knittern never asks “Are you sure?”. When an action replaces something, a me
 | `1`–`9` | Pick a yarn color |
 | `Tab` | Move to the grid |
 | Arrow keys, `Home`, `End` | Move between cells |
-| `Space` | Paint the cell |
+| `Space` | Use the tool on the cell |
+| `B`, `E`, `G`, `L`, `R`, `I` | Pick a drawing tool |
 | `Ctrl+Z` / `⌘Z` | Undo |
 
 While the cursor is in a number or text field, these keys work on the field instead.

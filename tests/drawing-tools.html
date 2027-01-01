@@ -1,0 +1,77 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Drawing tools test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../?lang=en" style="width:1400px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument, el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    el('reset').click();
+    const cols = 16, cell = (x, y) => el('grid').children[y * cols + x];
+    const shown = () => [...el('grid').children].map(item => item.style.backgroundColor);
+    const color = i => { const sample = d.createElement('i'); sample.style.backgroundColor = d.querySelectorAll('.swatch')[i].style.backgroundColor || w.getComputedStyle(d.querySelectorAll('.swatch')[i]).backgroundColor; return sample.style.backgroundColor; };
+    const key = (code, target = d.body, name = '') => target.dispatchEvent(new w.KeyboardEvent('keydown', {code, key: name, bubbles: true, cancelable: true}));
+    const press = (x, y) => cell(x, y).dispatchEvent(new w.PointerEvent('pointerdown', {button: 0, bubbles: true, cancelable: true}));
+    const enter = (x, y) => cell(x, y).dispatchEvent(new w.PointerEvent('pointerenter'));
+    const release = () => w.dispatchEvent(new w.PointerEvent('pointerup', {bubbles: true}));
+    const drag = (...points) => { press(...points[0]); points.slice(1).forEach(point => enter(...point)); release(); };
+    const marked = () => shown().flatMap((value, i) => value === color(0) ? [] : [`${i % cols},${Math.floor(i / cols)}`]).join(' ');
+    const chosen = () => [...d.querySelectorAll('.tool[aria-pressed=true]')].map(button => button.dataset.tool).join();
+
+    assert(d.querySelectorAll('.tool').length === 6 && chosen() === 'pencil', 'Six tools, the pencil first');
+    assert([...d.querySelectorAll('.tool')].every(button => button.textContent.trim()), 'Every tool has a name');
+    el('clear').click();
+    assert(marked() === '', `Clear leaves ${marked()}`);
+    key('Digit2');
+
+    drag([1, 1], [4, 1]);
+    assert(marked() === '1,1 2,1 3,1 4,1', `A quick stroke has no gaps: ${marked()}`);
+    key('KeyE');
+    assert(chosen() === 'eraser', 'The eraser has a key');
+    drag([2, 1], [3, 1]);
+    assert(marked() === '1,1 4,1', `Eraser: ${marked()}`);
+    key('Digit2');
+    assert(chosen() === 'pencil', 'A color puts the eraser away');
+    el('undoPattern').click(); el('undoPattern').click();
+    assert(marked() === '', 'Each stroke is one undo step');
+
+    key('KeyR');
+    press(2, 2); enter(9, 9); enter(5, 4);
+    const outline = '2,2 3,2 4,2 5,2 2,3 5,3 2,4 3,4 4,4 5,4';
+    assert(marked() === outline, `Only the last shape is shown: ${marked()}`);
+    release();
+    assert(marked() === outline, `Rectangle: ${marked()}`);
+    key('KeyG'); key('Digit3'); drag([3, 3]);
+    assert(cell(3, 3).style.backgroundColor === color(2) && cell(4, 3).style.backgroundColor === color(2), 'Fill paints the inside');
+    assert(cell(6, 3).style.backgroundColor === color(0) && cell(2, 2).style.backgroundColor === color(1), 'Fill stops at the edge');
+    key('KeyI'); drag([2, 2]);
+    assert(chosen() === 'fill' && d.querySelectorAll('.swatch')[1].classList.contains('selected'), 'The picker takes the color and returns the tool');
+    el('undoPattern').click();
+    assert(marked() === outline, 'Undo the fill');
+    el('undoPattern').click();
+    assert(marked() === '', 'Undo the rectangle');
+
+    key('KeyL'); drag([0, 0], [3, 3]);
+    assert(marked() === '0,0 1,1 2,2 3,3', `Line: ${marked()}`);
+    el('undoPattern').click();
+    press(0, 0); enter(3, 0); key('Escape', cell(0, 0), 'Escape'); release();
+    assert(marked() === '', 'Escape leaves no shape');
+    cell(5, 5).focus(); cell(5, 5).click();
+    key('ArrowRight', cell(5, 5), 'ArrowRight'); key('ArrowRight', cell(6, 5), 'ArrowRight');
+    assert(marked() === '5,5 6,5 7,5', `The line follows the arrow keys: ${marked()}`);
+    cell(7, 5).click();
+    assert(marked() === '5,5 6,5 7,5', `Line from the keyboard: ${marked()}`);
+    el('undoPattern').click();
+    assert(marked() === '', 'Undo the line from the keyboard');
+
+    const field = el('patternCols'); field.focus(); key('KeyB', field);
+    assert(chosen() === 'line', 'Letters in a field do not change the tool');
+    result.textContent = 'PASS: drawing tools';
+  } catch (error) {
+    result.textContent = `FAIL: ${error.message}`;
+  }
+};
+const result = document.getElementById('result');
+</script>

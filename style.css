@@ -69,7 +69,7 @@ input[type=range]{height:auto;margin:10px 0 7px;padding:0;accent-color:var(--dee
 @media(max-width:430px){.preset-list{grid-template-columns:1fr 1fr}.generator-actions{align-items:flex-start;flex-direction:column}}
 .brand-mark{background:none;}
 .grid-scroll{container-type:inline-size}
-.grid{--cell:clamp(18px,calc((100cqi - 1px) / var(--cols)),26px);grid-template-columns:repeat(var(--cols),var(--cell))}
+.grid{--cell:clamp(14px,calc((100cqi - 1px) / var(--cols)),26px);grid-template-columns:repeat(var(--cols),var(--cell))}
 .grid .cell{width:auto;height:var(--cell)}
 input[aria-invalid=true]{border-color:var(--error);box-shadow:0 0 0 1px var(--error)}
 .saved.problem{color:var(--error);font-weight:700}
@@ -325,7 +325,7 @@ input[type=range]{margin:8px 0 0}
 .editor-actions{gap:8px;flex-wrap:nowrap}
 .editor-actions .button{padding:0 9px}
 .grid-stage{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
-.grid-stage>:is(.grid-scroll,.grid-bottom){grid-column:1/-1}
+.grid-stage>:is(.grid-area,.grid-bottom){grid-column:1/-1}
 .mini-hat svg{width:72px;height:84px}
 }
 .fit-notice.ok{border-color:var(--ok-line)}
@@ -453,3 +453,14 @@ button.preset-content{cursor:pointer}
 #hatNotch{stroke:var(--ink);stroke-width:2.5}
 /* Seen on light and on dark yarn. */
 #hat path#hatDecreases{stroke:#7a7f87}
+/* Drawing tools stand in a column next to the grid. */
+.grid-area{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px}
+.tools{display:grid;align-content:start;gap:4px;padding-top:10px}
+.tool{position:relative;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:background-color .25s var(--ease),color .25s var(--ease),transform .55s var(--spring)}
+.tool svg{width:18px;height:18px}
+.tool:hover{background:var(--hover)}
+.tool:active{transform:translateY(2px) scale(.97)}
+.tool[aria-pressed=true]{border-color:var(--deep);background:var(--deep);color:var(--on-deep)}
+.tool>span{position:absolute;left:calc(100% + 6px);z-index:3;padding:0 8px;background:var(--header);color:#fff;font-size:12px;line-height:28px;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ease)}
+.tool:is(:hover,:focus-visible)>span{opacity:1;visibility:visible;transition-delay:.25s}
+.tool kbd{margin-left:8px;font:inherit;opacity:.75}

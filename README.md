@@ -60,10 +60,10 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 <img src="docs/assets/editor.png" width="400" align="right" alt="The pattern editor with the Nordic patterns, twelve yarn colors and the color window">
 
-- A grid of up to 32 × 24 stitches, drawn with the mouse or the keyboard
-- 37 ready patterns, from Nordic stars to cats, drawn for every repeat size
+- A grid of up to 32 × 24 stitches, with a pencil, eraser, fill, line, rectangle, and color picker
+- 52 ready patterns, from Nordic stars to cats, drawn for every repeat size
 - Random patterns in the style you choose
-- Nine yarn colors to start with, on keys `1`–`9`, and room for up to 16
+- Twelve yarn colors to start with, the first nine on keys `1`–`9`, and room for up to 16
 - Drafts for drawings you want to keep aside
 - Undo instead of “Are you sure?”
 

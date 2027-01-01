@@ -1,14 +1,34 @@
 // Ready patterns by style. The name of a group is also a style of randomPattern().
 const patternGroups = {
   nordic: [['selbu', 'Nordic star'], ['rose', 'Nordic rose'], ['snowflake', 'Snowflake'], ['deer', 'Reindeer'], ['stag', 'Stag'], ['forest', 'Spruces'],
-    ['dancers', 'Dancers'], ['oxo', 'OXO'], ['border', 'Chain'], ['snowfall', 'Snowfall'], ['mountains', 'Mountains']],
-  geometric: [['diamonds', 'Diamonds'], ['argyle', 'Argyle'], ['triangles', 'Triangles'], ['zigzag', 'Zigzag'], ['key', 'Greek key'], ['houndstooth', 'Houndstooth'], ['braid', 'Braid'], ['rosette', 'Rosette']],
-  simple: [['checker', 'Checks'], ['dots', 'Dots'], ['seeds', 'Seeds'], ['stripes', 'Stripes'], ['vertical', 'Columns'], ['diagonal', 'Diagonal'], ['cross', 'Crosses'], ['waves', 'Waves']],
-  pictures: [['heart', 'Hearts'], ['star', 'Star'], ['leaf', 'Leaf'], ['fir', 'Fir'], ['flower', 'Flower'], ['tulip', 'Tulip'], ['mushroom', 'Mushroom'], ['cat', 'Cat'], ['paw', 'Paw'], ['anchor', 'Anchor']]
+    ['dancers', 'Dancers'], ['oxo', 'OXO'], ['border', 'Chain'], ['snowfall', 'Snowfall'], ['mountains', 'Mountains'], ['bird', 'Bird'], ['crown', 'Crowns']],
+  geometric: [['diamonds', 'Diamonds'], ['argyle', 'Argyle'], ['triangles', 'Triangles'], ['zigzag', 'Zigzag'], ['key', 'Greek key'], ['houndstooth', 'Houndstooth'], ['braid', 'Braid'], ['rosette', 'Rosette'],
+    ['honeycomb', 'Honeycomb'], ['squares', 'Squares'], ['steps', 'Steps'], ['hourglass', 'Hourglass'], ['weave', 'Basket weave']],
+  simple: [['checker', 'Checks'], ['dots', 'Dots'], ['seeds', 'Seeds'], ['stripes', 'Stripes'], ['vertical', 'Columns'], ['diagonal', 'Diagonal'], ['cross', 'Crosses'], ['waves', 'Waves'],
+    ['lattice', 'Lattice'], ['dashes', 'Dashes'], ['gingham', 'Gingham'], ['bricks', 'Bricks'], ['rain', 'Rain']],
+  pictures: [['heart', 'Hearts'], ['star', 'Star'], ['leaf', 'Leaf'], ['fir', 'Fir'], ['flower', 'Flower'], ['tulip', 'Tulip'], ['mushroom', 'Mushroom'], ['cat', 'Cat'], ['paw', 'Paw'], ['anchor', 'Anchor'],
+    ['sheep', 'Sheep'], ['fish', 'Fish'], ['butterfly', 'Butterfly']]
 };
 const presets = Object.values(patternGroups).flat();
 // Motifs drawn cell by cell, from the largest to the smallest: # is color 2, o is color 3.
 const motifs = {
+  bird: [
+    ['..###.........', '.#####......#.', '##.###.....##.', '.######...###.', '..###########.', '..##ooo#####..', '..###ooo###...', '...#######....', '.....#.#......', '....##.##.....'],
+    ['.##....#', '#.##..##', '.#######', '.##oo##.', '..####..', '...#.#..']
+  ],
+  sheep: [
+    ['....##.##.##..', '...##########.', '.oo###########', 'o.oo##########', 'oooo##########', '.oo###########', '...##########.', '....########..', '....oo...oo...', '....oo...oo...'],
+    ['..##.##.', '.#######', 'oo######', 'oo######', '..#####.', '..o..o..']
+  ],
+  fish: [
+    ['.....####.....', '...#######...#', '..#.##oo##..##', '.#####oo######', '.#####oo######', '..####oo##..##', '...#######...#', '.....####.....'],
+    ['..###..#', '.#.##.##', '#######.', '.####.##', '..###..#']
+  ],
+  butterfly: [
+    ['....#...#....', '###..#.#..###', '#oo##.#.##oo#', '#ooo#####ooo#', '.###########.', '...#######...', '..#########..', '.##oo###oo##.', '.##o#.#.#o##.', '..##.....##..'],
+    ['##.#.#.##', '#o#.#.#o#', '#oo###oo#', '.#######.', '#o#.#.#o#', '##..#..##'],
+    ['##.#.##', '#o###o#', '.#####.', '##.#.##']
+  ],
   selbu: [
     ['..#....#..', '..##..##..', '##.####.##', '.##.##.##.', '..##..##..', '..##..##..', '.##.##.##.', '##.####.##', '..##..##..', '..#....#..'],
     ['..#..#..', '..####..', '##.##.##', '.##..##.', '.##..##.', '##.##.##', '..####..', '..#..#..'],
@@ -102,6 +122,39 @@ const motifs = {
 };
 // Bands and tiles. Extra stitches widen only the listed columns, extra rows the listed rows; -2 and -1 are plain lines before and after.
 const tiles = {
+  crown: [
+    {art: ['........', '#..#..#.', '#..#..#.', '##.#.##.', '#######.', '#.#.#.#.', '#######.', '........', 'oooooooo', '........'], cols: [7], rows: [0, 7, 9]},
+    {art: ['......', '#.#.#.', '#####.', '#.#.#.', '#####.', '......'], cols: [5], rows: [0, 5]},
+    {art: ['....', '#.#.', '###.', '....'], cols: [3], rows: [0, 3]}
+  ],
+  honeycomb: [
+    {art: ['#.......', '#...o...', '#.......', '.#.....#', '..#...#.', '...#.#..', '....#...', 'o...#...', '....#...', '...#.#..', '..#...#.', '.#.....#'], cols: [2, 6], rows: [0, 6]},
+    {art: ['#.....', '#.....', '#.....', '.#...#', '..#.#.', '...#..', '...#..', '...#..', '..#.#.', '.#...#'], cols: [2, 4], rows: [1, 6]},
+    {art: ['#.....', '#.....', '.#...#', '..#.#.', '...#..', '...#..', '..#.#.', '.#...#'], cols: [2, 4], rows: [0, 4]},
+    {art: ['#...', '.#.#', '..#.', '.#.#'], cols: [-1], rows: [0, 2]}
+  ],
+  steps: [
+    {art: ['####...#', '...#....', '...#....', '...#....', '...#####', '.......#', '.......#', '.......#'], cols: [1, 5], rows: [1, 5]},
+    {art: ['##.#', '.#..', '.###', '...#'], cols: [0, 2], rows: [1, 3]}
+  ],
+  weave: [
+    {art: ['#####.#.', '....#.#.', '#####.#.', '....#.#.', '#.#.####', '#.#.....', '#.#.####', '#.#.....'], cols: [1, 5], rows: [1, 5]},
+    {art: ['##.#', '...#', '.###', '.#..'], cols: [0, 2], rows: [0, 2]}
+  ],
+  lattice: [
+    {art: ['####', '#...', '#...', '#...'], cols: [2], rows: [2]}
+  ],
+  dashes: [
+    {art: ['####..', '......', '#..###', '......'], cols: [1, 4], rows: [1, 3]},
+    {art: ['##..', '....', '..##', '....'], cols: [1, 3], rows: [1, 3]}
+  ],
+  bricks: [
+    {art: ['#######.', '#######.', '........', '###.####', '###.####', '........'], cols: [1, 5], rows: [0, 3]},
+    {art: ['###.', '....', '#.##', '....'], cols: [0, 2], rows: [1, 3]}
+  ],
+  rain: [
+    {art: ['#...', '#...', '#...', '..#.', '..#.', '..#.'], cols: [1, 3], rows: [0, 3]}
+  ],
   mountains: [
     {art: ['................', '....oo..........', '...oooo.........', '..oo#ooo........', '..#######..oo...', '.########.oooo..', '.#########o##oo.', '################', '################', '################', '................'], cols: [0, 15], rows: [0]},
     {art: ['........', '..o.....', '.ooo..o.', '.###.ooo', '########', '########', '........'], cols: [0, 4], rows: [0, 6]},
@@ -231,6 +284,9 @@ function splitRepeat(cols, rows) {
 }
 // Patterns made of shapes, drawn in one part of the repeat. a and b count cells from the middle, R and Q are their largest values.
 const shapes = {
+  squares: ({a, b, R, Q}) => { const ring = Math.min(R - a, Q - b); return ring % 2 ? ring % 4 === 1 ? 1 : 2 : 0; },
+  hourglass: ({x, y, cols, rows}) => x > 0 && y > 0 && Math.abs(x - cols / 2) * Math.max(1, rows / 2 - 1) <= Math.abs(y - rows / 2) * Math.max(1, cols / 2 - 1) + 0.5 ? 1 : 0,
+  gingham: ({x, y, u, v}) => u < 0 && v < 0 ? 1 : u < 0 || v < 0 ? (x + y) % 2 : 0,
   diamonds: ({a, b, R, Q}) => a * Math.max(1, Q - 1) + b * Math.max(1, R - 1) <= Math.max(1, Q - 1) * Math.max(1, R - 1) ? 1 : 0,
   zigzag: ({u, y, cols, rows}) => Math.abs(y - (1 - Math.abs(u)) * (rows - 1)) < Math.max(1, (rows - 1) * 2 / cols) / 2 + 0.4 ? 1 : 0,
   checker: ({u, v}) => u < 0 === v < 0 ? 0 : 1,

@@ -23,7 +23,7 @@ document.getElementById('app').onload = function() {
       el(id).dispatchEvent(new w.Event('change'));
     };
     const presets = [...d.querySelectorAll('input[name=patternPreset]')].map(input => input.value);
-    assert(presets.length === 37, `Presets: ${presets.length}`);
+    assert(presets.length === 52, `Presets: ${presets.length}`);
     const original = snapshot();
     choose('snowflake');
     assert(snapshot() !== original && saved.patternPreset === 'snowflake', 'Preset not applied');

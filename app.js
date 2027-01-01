@@ -399,12 +399,14 @@ function selectColor(index) {
   });
   showSwatch(active);
 }
+// A color chosen for drawing puts the eraser away.
+function pickColor(index) { cancelShape(); if (tool === 'eraser') selectTool('pencil'); selectColor(index); }
 function renderPalette() {
   $('palette').replaceChildren(...state.colors.map((color, i) => {
     const swatch = document.createElement('button');
     swatch.type = 'button'; swatch.className = 'swatch';
     swatch.textContent = i + 1; if (i < 9) swatch.setAttribute('aria-keyshortcuts', i + 1);
-    swatch.addEventListener('click', () => selectColor(i));
+    swatch.addEventListener('click', () => pickColor(i));
     return swatch;
   }), $('editColor'), $('addColor'));
   state.colors.forEach((color, i) => showSwatch(i));
@@ -512,17 +514,83 @@ function rememberPattern(more = []) {
     patternPreset: state.patternPreset
   });
 }
-function paint(cell) {
-  const y = Number(cell.dataset.y), x = Number(cell.dataset.x);
-  if (state.cells[y][x] === active) return;
+// Puts one color into the given cells; cells outside the grid are ignored.
+function paintCells(points, color = active) {
+  const changed = points.filter(([x, y]) => state.cells[y]?.[x] !== undefined && state.cells[y][x] !== color);
+  if (!changed.length) return;
   if (!strokeRecorded) { rememberPattern(); strokeRecorded = true; }
   // A hand-edited preset becomes a custom drawing, so resizing must not regenerate it.
   if (state.patternPreset) {
     state.patternPreset = '';
     document.querySelectorAll('input[name=patternPreset]').forEach(input => { input.checked = false; });
   }
-  state.cells[y][x] = active; cell.style.backgroundColor = state.colors[active]; labelCell(cell); renderPreview(); save();
+  changed.forEach(([x, y]) => { state.cells[y][x] = color; const cell = cellAt(x, y); cell.style.backgroundColor = state.colors[color]; labelCell(cell); });
+  renderPreview(); save();
 }
+function cellAt(x, y) { return $('grid').children[y * state.patternCols + x]; }
+// Drawing tools: name, key, and a pixel picture.
+const tools = {
+  pencil: ['Pencil', 'B', ['.......##', '......###', '.....###.', '....###..', '...###...', '..###....', '.###.....', '.##......', '#........']],
+  eraser: ['Eraser', 'E', ['.........', '.....##..', '....####.', '...#.####', '..#...##.', '.#...#...', '.##.#....', '..##.....', '########.']],
+  fill: ['Fill', 'G', ['...#.....', '..#.#....', '.#...#...', '#######..', '.#####.#.', '..###..#.', '...#...#.', '.......#.', '.........']],
+  line: ['Line', 'L', ['.......##', '.......##', '......#..', '.....#...', '....#....', '...#.....', '..#......', '##.......', '##.......']],
+  rectangle: ['Rectangle', 'R', ['.........', '#########', '#.......#', '#.......#', '#.......#', '#.......#', '#.......#', '#########', '.........']],
+  picker: ['Pick a color', 'I', ['......##.', '.....####', '...#.####', '....####.', '...#.##..', '..#.#..#.', '.#.#.....', '#.#......', '##.......']]
+};
+let tool = 'pencil', previousTool = 'pencil', shapeStart = null, shapeEnd = null, lastPoint = null;
+function selectTool(name) {
+  cancelShape();
+  if (name === 'picker' && tool !== 'picker') previousTool = tool;
+  tool = name;
+  document.querySelectorAll('.tool').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.tool === tool)));
+}
+function linePoints([x, y], [toX, toY]) {
+  const steps = Math.max(Math.abs(toX - x), Math.abs(toY - y));
+  return Array.from({length: steps + 1}, (_, i) => [Math.round(x + (toX - x) * i / (steps || 1)), Math.round(y + (toY - y) * i / (steps || 1))]);
+}
+function shapePoints() {
+  if (tool === 'line') return linePoints(shapeStart, shapeEnd);
+  const [left, right] = [shapeStart[0], shapeEnd[0]].sort((a, b) => a - b), [top, bottom] = [shapeStart[1], shapeEnd[1]].sort((a, b) => a - b);
+  return [[left, top, right, top], [right, top, right, bottom], [left, bottom, right, bottom], [left, top, left, bottom]].flatMap(([x, y, toX, toY]) => linePoints([x, y], [toX, toY]));
+}
+// The shape is only shown in the cells until the pointer is released.
+function showShape(end) {
+  if (shapeEnd) shapePoints().forEach(([x, y]) => { cellAt(x, y).style.backgroundColor = state.colors[state.cells[y][x]]; });
+  shapeEnd = end;
+  if (shapeEnd) shapePoints().forEach(([x, y]) => { cellAt(x, y).style.backgroundColor = state.colors[active]; });
+}
+function cancelShape() { if (shapeStart) showShape(null); shapeStart = null; }
+function finishShape() {
+  if (!shapeStart) return;
+  const points = shapePoints();
+  cancelShape(); strokeRecorded = false; paintCells(points); strokeRecorded = false;
+}
+// Cells of one color that touch by a side.
+function areaPoints(x, y) {
+  const color = state.cells[y][x], seen = new Set(), queue = [[x, y]], area = [];
+  while (queue.length) {
+    const [cx, cy] = queue.pop(), key = `${cx},${cy}`;
+    if (seen.has(key) || state.cells[cy]?.[cx] !== color) continue;
+    seen.add(key); area.push([cx, cy]);
+    queue.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return area;
+}
+function useTool(x, y) {
+  if (tool === 'fill') paintCells(areaPoints(x, y));
+  else if (tool === 'picker') { const color = state.cells[y][x]; selectTool(previousTool); selectColor(color); }
+  else if (['line','rectangle'].includes(tool)) { shapeStart = [x, y]; showShape([x, y]); }
+  else paintCells(lastPoint ? linePoints(lastPoint, [x, y]) : [[x, y]], tool === 'eraser' ? 0 : active);
+  lastPoint = [x, y];
+}
+$('tools').append(...Object.entries(tools).map(([name, [title, key, picture]]) => {
+  const button = document.createElement('button'), label = document.createElement('span'), hint = document.createElement('kbd');
+  button.type = 'button'; button.className = 'tool'; button.dataset.tool = name; button.setAttribute('aria-pressed', String(name === tool)); button.setAttribute('aria-keyshortcuts', key);
+  label.textContent = t(title); hint.textContent = key; hint.setAttribute('aria-hidden', 'true'); label.append(hint);
+  button.append(patternPicture(picture.map(row => [...row].map(mark => Number(mark === '#'))), ['transparent', 'currentColor']), label);
+  button.addEventListener('click', () => selectTool(name));
+  return button;
+}));
 // Only one cell is a tab stop; arrow keys move it.
 const gridCursor = {x: 0, y: 0};
 function labelCell(cell) {
@@ -542,9 +610,11 @@ function setGridCursor(x, y) {
 $('grid').addEventListener('focusin', e => setGridCursor(Number(e.target.dataset.x), Number(e.target.dataset.y)));
 $('grid').addEventListener('keydown', e => {
   const {x, y} = gridCursor;
+  if (e.key === 'Escape') cancelShape();
   const target = {ArrowLeft: [x - 1, y], ArrowRight: [x + 1, y], ArrowUp: [x, y - 1], ArrowDown: [x, y + 1], Home: [0, y], End: [state.patternCols - 1, y]}[e.key];
   if (!target || e.ctrlKey || e.metaKey || e.altKey) return;
-  e.preventDefault(); setGridCursor(...target).focus();
+  e.preventDefault(); const cell = setGridCursor(...target); cell.focus();
+  if (shapeStart && !drawing) showShape([gridCursor.x, gridCursor.y]);
 });
 function startStroke(cell, e) {
   if (e.button !== 0) return;
@@ -552,25 +622,34 @@ function startStroke(cell, e) {
   // Commit a pending field edit first: it may rebuild the grid.
   document.activeElement?.blur();
   if (!cell.isConnected) return;
-  drawing = true; strokeRecorded = false; paint(cell);
+  cancelShape();
+  drawing = true; strokeRecorded = false; lastPoint = null; useTool(Number(cell.dataset.x), Number(cell.dataset.y));
 }
 function renderGrid(updatePresets = true) {
-  const grid = $('grid'), hadFocus = grid.contains(document.activeElement); grid.replaceChildren();
+  const grid = $('grid'), hadFocus = grid.contains(document.activeElement); cancelShape(); grid.replaceChildren();
   grid.style.setProperty('--cols', state.patternCols);
   for (let y = 0; y < state.patternRows; y++) for (let x = 0; x < state.patternCols; x++) {
     const cell = document.createElement('button'); cell.type = 'button'; cell.className = 'cell'; cell.dataset.x = x; cell.dataset.y = y;
     cell.style.backgroundColor = state.colors[state.cells[y][x]]; cell.tabIndex = -1; labelCell(cell);
     cell.addEventListener('pointerdown', e => startStroke(cell, e));
-    cell.addEventListener('pointerenter', () => { if (drawing) paint(cell); });
-    cell.addEventListener('click', e => { if (e.detail === 0) { strokeRecorded = false; paint(cell); strokeRecorded = false; } });
+    cell.addEventListener('pointerenter', () => {
+      if (!drawing) return;
+      if (shapeStart) showShape([x, y]); else if (['pencil','eraser'].includes(tool)) useTool(x, y);
+    });
+    cell.addEventListener('click', e => {
+      if (e.detail !== 0) return;
+      // From the keyboard a shape takes two presses: the start and the end.
+      if (shapeStart) { showShape([x, y]); finishShape(); return; }
+      strokeRecorded = false; lastPoint = null; useTool(x, y); strokeRecorded = false;
+    });
     grid.append(cell);
   }
   const current = setGridCursor(gridCursor.x, gridCursor.y);
   if (hadFocus) current.focus({preventScroll: true});
   if (updatePresets) renderPresets();
 }
-window.addEventListener('pointerup', () => { drawing = false; strokeRecorded = false; });
-window.addEventListener('pointercancel', () => { drawing = false; strokeRecorded = false; });
+window.addEventListener('pointerup', () => { if (drawing) finishShape(); drawing = false; strokeRecorded = false; });
+window.addEventListener('pointercancel', () => { if (drawing) cancelShape(); drawing = false; strokeRecorded = false; });
 function crownScale(y) {
   if (y >= 164) return 1;
   let low = 0, high = 1;
@@ -1333,7 +1412,9 @@ document.addEventListener('keydown', e => {
   if (e.shiftKey || e.altKey || e.target.matches('select, input:not([type=range]):not([type=radio]):not([type=color])')) return;
   const command = e.ctrlKey || e.metaKey, color = e.code.match(/^(?:Digit|Numpad)([1-9])$/)?.[1];
   if (command && e.code === 'KeyZ') { e.preventDefault(); (toastUndo || undoLast)(); }
-  if (!command && color <= state.colors.length) { e.preventDefault(); selectColor(color - 1); }
+  if (!command && color <= state.colors.length) { e.preventDefault(); pickColor(color - 1); }
+  const chosen = !command && Object.keys(tools).find(name => e.code === `Key${tools[name][1]}`);
+  if (chosen && !document.querySelector(':popover-open')) { e.preventDefault(); selectTool(chosen); }
 });
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('undoKey').textContent = '⌘Z';
 function renderProject() {

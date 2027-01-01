@@ -62,6 +62,8 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Undo.** There are no confirmations: an action runs at once, and `showToast()` offers to take it back. A history entry is either a drawing from `rememberPattern()` or a set of `state` fields from `rememberValues()`. The history holds 50 entries and lives until the page is reloaded.
 
+**Tools.** `tools` in `app.js` lists the drawing tools. `useTool()` runs the chosen one, and `paintCells()` is the only place that changes cells. A line or a rectangle is only shown on the grid until the pointer is released.
+
 **Patterns.** `patternGroups` in `patterns.js` lists the ready patterns by tab, and `generatePattern()` draws them for any size. It never stretches a drawing:
 
 - `motifs` are single pictures in two or three sizes. The largest one that fits with a plain line on every side is centered, so the copies never touch. It is repeated or doubled when there is room.
@@ -142,6 +144,7 @@ Each test is a page that runs the real app in a frame. Start the local server an
 | [`height-repeats`](../tests/height-repeats.html) | Height suggestions, brim, and remainders |
 | [`patterns`](../tests/patterns.html) | Every ready pattern at every width, random patterns, and the pattern cards |
 | [`pattern-editor`](../tests/pattern-editor.html) | Ready patterns, resizing, undo, and old projects |
+| [`drawing-tools`](../tests/drawing-tools.html) | Pencil, eraser, fill, line, rectangle, and color picker |
 | [`editor-input`](../tests/editor-input.html) | Keyboard control, color names, field errors, and save status |
 | [`pattern-placement`](../tests/pattern-placement.html) | Offset, copies, rotation, and saving |
 | [`parameter-relations`](../tests/parameter-relations.html) | Highlights and formulas |
