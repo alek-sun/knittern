@@ -4,15 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Knittern — конструктор шапки</title>
-  <link rel="icon" href="favicon.png?v=pixel3" type="image/png" sizes="32x32">
-  <link rel="icon" href="favicon.svg?v=pixel3" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel3" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=23">
+  <link rel="icon" href="favicon.png?v=pixel5" type="image/png" sizes="32x32">
+  <link rel="icon" href="favicon.svg?v=pixel5" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel5" sizes="180x180">
+  <script src="theme.js?v=1"></script>
+  <link rel="stylesheet" href="style.css?v=26">
 </head>
 <body>
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="favicon.svg?v=pixel3" alt=""><h1><span class="sr">Knittern, </span><svg class="wordmark" viewBox="0 0 38 7" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h2v1h-2zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM14 2h3v1h-3zM15 3h1v1h-1zM15 4h1v1h-1zM15 5h1v1h-1zM15 6h2v1h-2zM19 0h1v1h-1zM19 1h1v1h-1zM18 2h3v1h-3zM19 3h1v1h-1zM19 4h1v1h-1zM19 5h1v1h-1zM19 6h2v1h-2zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h3v1h-3zM28 2h1v1h-1zM30 2h2v1h-2zM28 3h2v1h-2zM28 4h1v1h-1zM28 5h1v1h-1zM28 6h1v1h-1zM33 2h1v1h-1zM35 2h2v1h-2zM33 3h2v1h-2zM37 3h1v1h-1zM33 4h1v1h-1zM37 4h1v1h-1zM33 5h1v1h-1zM37 5h1v1h-1zM33 6h1v1h-1zM37 6h1v1h-1z"/></svg><small>конструктор шапки с вашим узором</small></h1></div>
-  <div class="header-right"><span class="saved" id="saved" role="status">■ Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
+  <div class="brand"><svg class="brand-mark" viewBox="1 1 10 10" aria-hidden="true"><path style="fill:var(--accent)" d="M5 2h2v1h-2zM4 3h1v1h-1zM7 3h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM2 6h1v1h-1zM9 6h1v1h-1zM3 7h1v1h-1zM8 7h1v1h-1zM4 8h1v1h-1zM7 8h1v1h-1zM5 9h2v1h-2z"/><path style="fill:var(--ground)" d="M5 3h2v1h-2zM4 4h1v1h-1zM7 4h1v1h-1zM3 5h1v1h-1zM8 5h1v1h-1zM3 6h1v1h-1zM8 6h1v1h-1zM4 7h1v1h-1zM7 7h1v1h-1zM5 8h2v1h-2z"/><path fill="#fff" d="M5 4h2v1h-2zM4 5h1v1h-1zM7 5h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM5 7h2v1h-2z"/><path style="fill:var(--header)" d="M5 5h2v1h-2zM5 6h2v1h-2z"/></svg><h1><span class="sr">Knittern, </span><svg class="wordmark" viewBox="0 0 38 7" aria-hidden="true"><path d="M0 0h1v1h-1zM4 0h1v1h-1zM0 1h1v1h-1zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM0 3h2v1h-2zM0 4h1v1h-1zM2 4h1v1h-1zM0 5h1v1h-1zM3 5h1v1h-1zM0 6h1v1h-1zM4 6h1v1h-1zM6 2h1v1h-1zM8 2h2v1h-2zM6 3h2v1h-2zM10 3h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM6 6h1v1h-1zM10 6h1v1h-1zM12 0h1v1h-1zM12 2h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 5h1v1h-1zM12 6h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM14 2h3v1h-3zM15 3h1v1h-1zM15 4h1v1h-1zM15 5h1v1h-1zM15 6h2v1h-2zM19 0h1v1h-1zM19 1h1v1h-1zM18 2h3v1h-3zM19 3h1v1h-1zM19 4h1v1h-1zM19 5h1v1h-1zM19 6h2v1h-2zM23 2h3v1h-3zM22 3h1v1h-1zM26 3h1v1h-1zM22 4h5v1h-5zM22 5h1v1h-1zM23 6h3v1h-3zM28 2h1v1h-1zM30 2h2v1h-2zM28 3h2v1h-2zM28 4h1v1h-1zM28 5h1v1h-1zM28 6h1v1h-1zM33 2h1v1h-1zM35 2h2v1h-2zM33 3h2v1h-2zM37 3h1v1h-1zM33 4h1v1h-1zM37 4h1v1h-1zM33 5h1v1h-1zM37 5h1v1h-1zM33 6h1v1h-1zM37 6h1v1h-1z"/></svg><small>конструктор шапки с вашим узором</small></h1></div>
+  <div class="header-right"><span class="saved" id="saved" role="status">■ Сохраняется на этом устройстве</span><button class="button subtle" id="themeButton" type="button" popovertarget="themeMenu">Оформление</button><button class="button subtle" id="reset">Новый проект</button></div>
+  <div id="themeMenu" popover><fieldset><legend>Цветовая схема сайта</legend>
+    <label class="theme" data-theme="sky"><input type="radio" name="theme" value="sky"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Небо</label>
+    <label class="theme" data-theme="mint"><input type="radio" name="theme" value="mint"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Мята</label>
+    <label class="theme" data-theme="lilac"><input type="radio" name="theme" value="lilac"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Сирень</label>
+    <label class="theme" data-theme="orange"><input type="radio" name="theme" value="orange"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Апельсин</label>
+    <label class="theme" data-theme="indigo"><input type="radio" name="theme" value="indigo"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Индиго</label>
+    <label class="theme" data-theme="night"><input type="radio" name="theme" value="night"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ночь</label>
+  </fieldset></div>
 </header>
 <main>
   <div class="workspace">
@@ -118,6 +127,6 @@
   </div>
 </main>
 <script src="yarns.js?v=1"></script>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

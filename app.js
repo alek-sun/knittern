@@ -494,7 +494,7 @@ function renderPreview() {
     const ribs = node('g', {stroke:'#0f3b32','stroke-width':'1',opacity:'.45'}, brimGroup);
     for(let x=51;x<255;x+=7) node('line',{x1:x,y1:brimTop + inset,x2:x,y2:hatBottom - inset},ribs);
   }
-  node('path',{d:'M70 287h160v4h9v4h-9v4H70v-4h-9v-4h9z',fill:'#0f3b32',opacity:'.2'});
+  node('path',{d:'M70 289h160v6H70z',fill:'#000',opacity:'.2'});
   updateMessages();
 }
 $('previewRotation').addEventListener('input', () => {

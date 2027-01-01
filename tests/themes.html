@@ -1,0 +1,52 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Colour schemes test</title>
+<pre id="result">RUNNING</pre>
+<script>
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const load = () => new Promise(resolve => {
+  document.querySelector('iframe')?.remove();
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:1440px;height:900px';
+  frame.onload = () => resolve(frame.contentWindow);
+  frame.src = '../'; document.body.append(frame);
+});
+const channels = color => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
+const light = color => { const [r, g, b] = channels(color); return .2126 * r + .7152 * g + .0722 * b; };
+const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) => y - x); return (hi + .05) / (lo + .05); };
+(async () => {
+  try {
+    localStorage.clear();
+    let w = await load(), d = w.document;
+    const root = () => d.documentElement;
+    const options = [...d.querySelectorAll('input[name=theme]')].map(option => option.value);
+    assert(options.length === 6 && root().dataset.theme === options[0], 'Default scheme');
+    const seen = new Set();
+    options.forEach(name => {
+      d.querySelector(`input[name=theme][value=${name}]`).click();
+      assert(root().dataset.theme === name, `${name} was not applied`);
+      const style = w.getComputedStyle(root()), role = key => style.getPropertyValue(`--${key}`).trim();
+      seen.add(role('ground') + role('deep'));
+      const check = (text, back, limit) => assert(contrast(role(text), role(back)) >= limit, `${name}: ${text} on ${back} is ${contrast(role(text), role(back)).toFixed(2)}`);
+      ['panel', 'soft', 'hover', 'art', 'ok-soft'].forEach(back => { check('ink', back, 4.5); check('muted', back, 4.5); });
+      check('ink', 'source', 4.5); check('on-deep', 'deep', 4.5); check('on-accent', 'accent', 4.5); check('warn-ink', 'warn-soft', 4.5); check('error', 'panel', 4.5); check('error', 'soft', 4.5);
+      check('focus', 'panel', 3); check('deep', 'panel', 3);
+    });
+    assert(seen.size === options.length, 'Two schemes look the same');
+    const colors = w.eval('JSON.stringify(state.colors)');
+    w.confirm = () => true;
+    d.getElementById('reset').click();
+    assert(root().dataset.theme === 'night', 'New project reset the scheme');
+    w = await load(); d = w.document;
+    assert(root().dataset.theme === 'night' && d.querySelector('input[name=theme]:checked').value === 'night', 'The scheme was not remembered');
+    assert(w.eval('JSON.stringify(state.colors)') === colors, 'The scheme changed the yarn colours');
+    localStorage.setItem('knittern-theme', 'unknown');
+    w = await load(); d = w.document;
+    assert(root().dataset.theme === options[0], 'Unknown scheme');
+    localStorage.clear();
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+})();
+</script>
