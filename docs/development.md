@@ -68,7 +68,7 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Color schemes.** They are at the top of `style.css`, and each defines the same variables. To add one, define its variables and add an option to `#themeMenu`; the themes test checks the contrast. `theme.js` loads before the styles, so the page does not flash in another scheme.
 
-**Corners.** The interface has no rounded corners. The stepped corners are four shifted `box-shadow` values, so always override such a shadow as a whole.
+**Frames.** Corners are square. `--edge` outlines panels and `--line` outlines controls; both are mixed from the ink and panel colors, so a new scheme gets them for free. The header shows the save status only when something went wrong.
 
 **Motion.** Colors fade, while anything that moves uses the `--spring` curve. The hat follows the slider on a simulated spring. All of it is off when the system asks for reduced motion.
 
