@@ -64,7 +64,7 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Patterns.** `patternGroups` in `patterns.js` lists the ready patterns by tab, and `generatePattern()` draws them for any size. It never stretches a drawing:
 
-- `motifs` are single pictures in two or three sizes. The largest one that fits is centered, and repeated or doubled when there is room.
+- `motifs` are single pictures in two or three sizes. The largest one that fits with a plain line on every side is centered, so the copies never touch. It is repeated or doubled when there is room.
 - `tiles` are bands and allover patterns. Extra stitches go only into the columns and rows listed for the tile.
 - `shapes` are formulas. A long repeat is split into equal parts first, so the shapes keep their proportions.
 

@@ -29,9 +29,13 @@ document.getElementById('app').onload = function() {
     for (let cols = 2; cols <= 32; cols++) for (const rows of [2, 3, 5, 8, 9, 12, 13, 17, 24]) kinds.forEach(kind => {
       const cells = w.generatePattern(kind, cols, rows);
       check(cells, cols, rows, 3, `${kind} ${cols} × ${rows}`);
-      // A motif must never lose a line of its drawing: below twice its size it appears as it was drawn.
-      const art = motifs[kind]?.find(version => version[0].length <= cols && version.length <= rows);
-      if (art && Math.min(cols / art[0].length, rows / art.length) < 2) assert(contains(cells, art), `${kind} is distorted at ${cols} × ${rows}`);
+      if (!motifs[kind]) return;
+      const {art, scale} = w.motifVersion(kind, cols, rows), plain = lines => lines.every(cell => cell === 0);
+      if (motifs[kind].includes(art) && scale === 1) assert(contains(cells, art), `${kind} is distorted at ${cols} × ${rows}`);
+      // Copies must not touch: a plain frame where a version fits with one, at least one plain line otherwise.
+      if (cols < 3 || rows < 3) return;
+      const columns = cells[0].map((_, x) => cells.map(row => row[x])), framed = motifs[kind].includes(art) ? 'every' : 'some';
+      assert([cells[0], cells.at(-1)][framed](plain) && [columns[0], columns.at(-1)][framed](plain), `Copies of ${kind} touch at ${cols} × ${rows}`);
     });
 
     const colors = w.eval('state.colors');
