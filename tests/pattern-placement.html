@@ -53,11 +53,18 @@ document.getElementById('app').onload = function() {
     input('repeatHeight', '0');
     assert(rows().length === 0 && el('placementError').textContent.includes('целый'), 'Invalid repeat must not fall back to auto');
 
+    input('patternOffset', '4'); input('repeatHeight', ''); input('crown', 'yes'); input('crownHeight', '3');
+    assert(rows().length === 24 && el('rowRepeats').textContent === '2 повтора', 'A copy reaches into the decreases');
+    const heights = [...el('rowRepeatSuggestions').children].map(button => button.textContent).join(' ');
+    assert(heights === '2 4 8 16', `Height suggestions ignore the decreases: ${heights}`);
+    input('crownHeight', '1.6');
+    assert(rows().length === 36, 'Copies that touch the decreases must stay');
+    input('crown', 'no');
     input('patternOffset', '4');
     input('repeatHeight', '2');
     input('repeatWidth', '1');
     input('patternOffset', '5');
-    assert(saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1, 'Placement was not saved');
+    assert(saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1 && saved.crown === 'no' && saved.crownHeight === 1.6, 'Placement was not saved');
     assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Placement changed the drawing');
 
     localStorage.setItem('petelka-project-v1', JSON.stringify(saved));

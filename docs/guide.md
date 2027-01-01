@@ -57,7 +57,7 @@ If a value is wrong, its field turns red. The top of the panel names the field, 
 
 | Field | What it does |
 | --- | --- |
-| Copies | Limits how many times the pattern repeats around and upward |
+| Decreases | Counts the rows to knit before the decreases and keeps whole copies below them |
 | Offset from below | Adds plain rows above the brim or the lower edge |
 | Stitches by hand | Replaces the calculated stitch count |
 | Style, yarn, fibers, skein | Notes saved with the project; they do not affect the calculation |
@@ -72,9 +72,21 @@ A **repeat** is the part of the pattern that repeats. Below its size you see val
 - **Heights that fit upward** divide the rows available for the pattern.
 - **Or change the hat stitch count** offers the nearest counts that hold whole repeats, such as `112 st — 7 repeats`.
 
+**Copies** sets how many times the pattern repeats around and upward. Leave a field empty to use as many as fit. The rest of the hat stays plain.
+
 Click a value to use it. A chosen stitch count is set by hand; **Use head size** at the top of the panel brings the calculation back, and so does changing the head size or stretch.
 
 The notice above the grid sums it up. Green means the pattern fits exactly. Orange tells you how many stitches or rows are left over and what will happen there.
+
+## Keep the pattern below the decreases
+
+This calculation is optional. Press **Count** next to **Before decreases** under the preview, or turn on **Decreases** in **More options**, and set the height of the part with decreases. It is 6 cm at first.
+
+- **Before decreases** shows how many rows and centimeters to knit above the brim before you start them.
+- Only whole copies are placed below that line; the part above it stays plain.
+- If you ask for more **Copies** than fit, the notice tells you the hat height they need.
+
+Knittern does not tell you how to decrease: take the decrease rounds from your hat pattern.
 
 ## Draw the pattern
 
@@ -116,7 +128,7 @@ Move **Turn the hat** to see the other side. With a brim, the pattern starts abo
 
 Repeats start at the seam. If you limit them with **Copies**, the rest of the hat stays plain. If they do not fit, a message appears and the preview shows only the part that does.
 
-The preview is a **rough scheme**. The shape, the fit, and the exact place of the pattern may differ on a real hat, and crown decreases are not calculated.
+The preview is a **rough scheme**. The shape, the fit, and the exact place of the pattern may differ on a real hat, and the decreases themselves are not calculated.
 
 ## Save your work
 

@@ -24,12 +24,13 @@ const load = (query = '') => new Promise(resolve => {
       d.querySelectorAll('[aria-label],[placeholder],[data-name]').forEach(node => ['aria-label', 'placeholder', 'data-name'].forEach(name => found.push(node.getAttribute(name) || '')));
       return found.filter(Boolean);
     };
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','crown','crownHeight','stitches'];
     // Visits the states that write texts; check() looks at each of them.
     const visit = check => {
       const steps = [
         () => el('reset').click(), () => input('needleSize', '3.5'), () => input('needleSize', ''), () => input('needleSize', '4'),
         () => input('stitches', '112'), () => input('patternRows', '9'), () => input('repeatWidth', '2'), () => input('repeatWidth', '30'), () => input('repeatWidth', '0'), () => input('repeatWidth', ''),
+        () => input('crown', 'yes'), () => input('repeatHeight', '4'), () => input('repeatHeight', '1'), () => input('crownHeight', '40'), () => input('crownHeight', ''), () => input('brim', 'no'), () => input('brim', 'yes'), () => input('crownHeight', '6'), () => input('repeatHeight', ''), () => input('crown', 'no'),
         () => input('patternOffset', '4'), () => input('patternOffset', '90'), () => input('patternOffset', '0'), () => input('hatHeight', ''), () => input('hatHeight', '20'),
         () => input('headCircumference', '500'), () => input('headCircumference', ''), () => input('headCircumference', '56'), () => input('stretch', ''), () => input('stretch', '10'),
         () => input('brimHeight', '30'), () => input('brimHeight', ''), () => input('brimHeight', '5'), () => input('patternCols', '99'), () => input('patternCols', '7'), () => input('gaugeRows', ''), () => input('gaugeRows', '30'),

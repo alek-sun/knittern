@@ -10,7 +10,7 @@ document.getElementById('app').onload = async function() {
     const el = id => d.getElementById(id);
     const assert = (condition, message) => { if (!condition) throw new Error(message); };
     const box = id => el(id).closest('label') || el(id).parentElement;
-    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats']
+    const marked = role => ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','calculatedStitches','circumference','height','repeats','rowRepeats','beforeCrown','crown','crownHeight']
       .filter(id => box(id).classList.contains(`relation-${role}`)).join(' ');
     const expect = (active, sources, results, text, step) => {
       assert(marked('active') === active, `${step}: active is ${marked('active')}`);
@@ -77,6 +77,12 @@ document.getElementById('app').onload = async function() {
     expect('repeatHeight', 'hatRows patternRows patternOffset', 'rowRepeats', '(60 − 4) р. ÷ 12 р. = 4 повт. + 8 р.', 'Placement without brim');
     input('brim', 'yes');
     input('patternOffset', '0');
+    input('crown', 'yes');
+    expect('repeatHeight', 'hatRows brimHeight patternRows patternOffset crownHeight', 'rowRepeats', '(45 − 18) р. ÷ 12 р. = 2 повт. + 3 р.', 'Placement below the decreases');
+    el('crownHeight').focus();
+    expect('crownHeight', 'hatRows brimHeight gaugeRows', 'rowRepeats beforeCrown', '45 р. − 18 р. = 27 р.', 'Decreases');
+    input('crown', 'no');
+    el('repeatHeight').focus();
 
     await hover('hatHeight', 'pointerenter');
     assert(marked('active') === 'hatHeight', 'Mouse hover does not show the hovered relation');

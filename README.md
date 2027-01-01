@@ -41,6 +41,8 @@ It is a static web page: no build, no account, no server. Everything you make st
 - Gauge adjusted when the hat needles differ from the swatch needles
 - The formula with your own numbers, and a highlight on every value it uses or changes
 - Repeat sizes and stitch counts that fit without a remainder
+- A chosen number of repeats around and upward
+- An optional count of the rows before the decreases, so that no repeat is cut
 - A folded brim drawn to scale
 
 <br clear="both">
@@ -106,7 +108,7 @@ Then open <http://127.0.0.1:8000/>. This copy keeps its own projects, separate f
 ## Good to know
 
 > [!IMPORTANT]
-> The preview is a rough scheme, not a knitting pattern. Crown decreases, the extra length for a folded brim, and yarn usage are not calculated.
+> The preview is a rough scheme, not a knitting pattern. The decreases themselves, the extra length for a folded brim, and yarn usage are not calculated.
 
 - The needle adjustment is an estimate based on two published swatch series. A new swatch is always more exact.
 - Projects live in the browser’s `localStorage`. They do not move between browsers or devices, and clearing site data deletes them.

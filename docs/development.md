@@ -115,6 +115,8 @@ There is no live search. The Ravelry API needs a key, and a static site cannot k
 
 `patternOffset`, `repeatHeight`, and `repeatWidth` place the pattern without changing the grid. An empty number of copies fills the hat to the edge.
 
+With `crown` set to `yes`, `crownRows()` keeps `ceil(crownHeight × row gauge / 10)` rows plain at the top. Only whole copies are drawn below them, and `neededHeight()` finds the lowest hat that holds the chosen copies.
+
 When stitches or rows are unknown, the preview assumes 96 stitches or 60 rows and says so.
 
 ## Tests

@@ -15,11 +15,11 @@ document.getElementById('app').onload = async function() {
     w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
-    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','patternOffset','repeatHeight','repeatWidth','stitches','hatStyle','maker','yarn','composition','length','weight'];
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','repeatWidth','repeatHeight','crown','crownHeight','patternOffset','stitches','hatStyle','maker','yarn','composition','length','weight'];
     settings.forEach(id => assert(panel.contains(el(id)) && el(id).closest('label'), `${id} is outside the panel`));
     assert(scroll.scrollHeight <= scroll.clientHeight + 1, `Panel does not fit: ${scroll.scrollHeight} > ${scroll.clientHeight}`);
     assert(panel.getBoundingClientRect().bottom <= 900, `Panel ends below the window: ${panel.getBoundingClientRect().bottom}`);
-    settings.slice(0, 13).forEach(id => {
+    settings.slice(0, 15).forEach(id => {
       const field = el(id);
       assert(field.scrollWidth <= field.clientWidth + 1, `${id} text is cut off`);
       const label = field.closest('label');
@@ -29,8 +29,8 @@ document.getElementById('app').onload = async function() {
       assert(name.right <= box.left, `${id} label overlaps the field`);
     });
 
-    [['hatHeight', 'hatRows'], ['brim', 'brimHeight'], ['gaugeStitches', 'gaugeRows'], ['swatchNeedle', 'needleSize'], ['patternCols', 'patternRows']].forEach(([left, right]) => {
-      const a = el(left).getBoundingClientRect(), b = el(right).getBoundingClientRect(), top = el('headCircumference').getBoundingClientRect();
+    [['headCircumference', 'stretch'], ['hatHeight', 'hatRows'], ['brim', 'brimHeight'], ['gaugeStitches', 'gaugeRows'], ['swatchNeedle', 'needleSize'], ['patternCols', 'patternRows'], ['repeatWidth', 'repeatHeight']].forEach(([left, right]) => {
+      const a = el(left).getBoundingClientRect(), b = el(right).getBoundingClientRect(), top = el('yarnSearch').getBoundingClientRect();
       assert(Math.abs(a.top - b.top) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(b.right - top.right) < 1, `${left} and ${right} are not aligned`);
     });
     input('gaugeRows', '24'); input('hatRows', '50'); input('gaugeStitches', '22.75');
@@ -39,7 +39,7 @@ document.getElementById('app').onload = async function() {
     const height = panel.offsetHeight;
     el('stretch').focus();
     assert(el('fieldHelp').textContent.includes('процентов') && panel.offsetHeight === height, 'Field hint is missing or moves the fields');
-    settings.slice(0, 13).forEach(id => {
+    settings.slice(0, 15).forEach(id => {
       el(id).focus();
       assert(el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, `${id} hint is cut off`);
     });
@@ -90,6 +90,30 @@ document.getElementById('app').onload = async function() {
     input('hatHeight', '20');
     input('brim', 'no');
     assert(!shown('brimHeight'), 'Brim height stays visible');
+
+    input('brim', 'yes');
+    assert(!shown('beforeCrown') && shown('countCrown') && !el('hatDecreases'), 'Decreases must be off at first');
+    el('countCrown').click();
+    assert(el('crown').value === 'yes' && d.activeElement === el('crownHeight') && !shown('countCrown'), 'The button must switch the decreases on');
+    assert(el('beforeCrown').textContent === '27 р. ≈ 9 см' && el('beforeCrownNote').textContent === 'над подворотом', `Rows before decreases: ${el('beforeCrown').textContent}`);
+    assert(notice().includes('✓ В высоту: 2 повтора до убавок, ещё 3 однотонных ряда') && el('hatDecreases'), 'Whole copies before the decreases');
+    input('repeatHeight', '4');
+    assert(notice().includes('4 повтора до убавок — нужна шапка 27 см'), `Needed height: ${notice()}`);
+    input('hatHeight', '26.7');
+    assert(notice().includes('нужна шапка 27 см'), 'The height is not the lowest one');
+    input('hatHeight', '27');
+    assert(notice().includes('✓ В высоту') && el('rowRepeats').textContent === '4 повтора', `The suggested height does not hold the copies: ${notice()}`);
+    input('crownHeight', '40');
+    assert(el('validation').textContent.includes('Высота макушки') && help().includes('Убавки заняли'), 'Too high decreases are not explained');
+    input('crownHeight', '6');
+    input('crown', 'no');
+    assert(!shown('crownHeight') && !el('hatDecreases'), 'Decreases stay after switching them off');
+    input('repeatHeight', '');
+    const key = name => el('repeatWidth').dispatchEvent(new w.KeyboardEvent('keydown', {key: name, cancelable: true}));
+    key('ArrowUp');
+    assert(el('repeatWidth').value === '6', 'Arrows must start from the copies that fit');
+    input('repeatWidth', '');
+    d.activeElement.blur();
 
     d.querySelector('.advanced-settings').open = true;
     await new Promise(resolve => setTimeout(resolve, 600));

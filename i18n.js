@@ -68,12 +68,28 @@ const RU = {
   "Or change the hat stitch count": "Или изменить число петель шапки",
   "More options": "Дополнительно",
   "Copies": "Повторы",
-  "around, upward": "по кругу, в высоту",
+  "and stretch": "и растяжение",
+  "Decreases": "Убавки",
+  "Shows how far to knit before the decreases and keeps whole copies below them.": "Покажет, сколько вязать до убавок, и оставит до них только целые повторы.",
+  "Crown height": "Высота макушки",
+  "Height of the top part with decreases. It stays plain.": "Высота верхней части с убавками. Она однотонная.",
+  "Empty: as many as fit. Otherwise the rest is plain.": "Пустое поле — сколько поместится. Иначе остальное однотонное.",
+  "Before decreases": "До убавок",
+  "Count": "Рассчитать",
+  "Optional: where to start them": "По желанию: где их начинать",
+  "from the lower edge": "от нижнего края",
+  "above the brim": "над подворотом",
+  "A rough scheme: the fit and the decreases themselves are not calculated.": "Схема условная: посадка и сами убавки не рассчитываются.",
+  "Enter the height of the part with decreases, above zero.": "Укажите высоту части с убавками больше нуля.",
+  "The decreases take the whole hat above the brim. Make them lower or the hat taller.": "Убавки заняли всю шапку. Уменьшите их или сделайте шапку выше.",
+  "No rows are left before the decreases.": "До убавок не осталось рядов.",
+  "{side}: {set} before decreases need a {height} cm hat": "{side}: {set} до убавок — нужна шапка {height} см",
+  "{side}: {fits} before the decreases, then {rest}": "{side}: {fits} до убавок, ещё {rest}",
+  "{side}: exactly {fits} before the decreases": "{side}: ровно {fits} до убавок",
   "Copies around": "Повторы по кругу",
   "Auto": "Авто",
   "Empty: the pattern goes all the way around. Otherwise the rest is plain.": "Пустое поле — узор по всему кругу. Иначе остальное однотонное.",
   "Copies upward": "Повторы в высоту",
-  "Empty: the pattern fills the hat up to the crown.": "Пустое поле — узор заполнит шапку до макушки.",
   "Offset from below": "Отступ снизу",
   "Plain rows above the brim or the lower edge.": "Однотонные ряды над подворотом или нижним краем.",
   "Stitches by hand": "Петли вручную",
@@ -113,7 +129,6 @@ const RU = {
   "Turn the hat": "Повернуть шапку",
   "Around": "По кругу",
   "Upward": "В высоту",
-  "A rough scheme: fit and crown decreases are not calculated.": "Схема условная: посадка и убавки на макушке не рассчитываются.",
   "Color": "Цвет",
   "Delete": "Удалить",
   "Ready colors": "Готовые цвета",
@@ -287,7 +302,8 @@ const RU = {
 const COUNTED = {
   repeat: {en: ['repeat', 'repeats'], ru: ['повтор', 'повтора', 'повторов']},
   stitch: {en: ['extra stitch', 'extra stitches'], ru: ['лишняя петля', 'лишние петли', 'лишних петель']},
-  row: {en: ['extra row', 'extra rows'], ru: ['лишний ряд', 'лишних ряда', 'лишних рядов']}
+  row: {en: ['extra row', 'extra rows'], ru: ['лишний ряд', 'лишних ряда', 'лишних рядов']},
+  plainRow: {en: ['plain row', 'plain rows'], ru: ['однотонный ряд', 'однотонных ряда', 'однотонных рядов']}
 };
 const LANGUAGE = 'knittern-language', LANGUAGES = ['en', 'ru'];
 const missingTexts = new Set(), languageListeners = [];
