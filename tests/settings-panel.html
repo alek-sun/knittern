@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Settings panel test</title>
+<pre id="result">RUNNING</pre>
+<iframe id="app" src="../" style="width:1440px;height:900px"></iframe>
+<script>
+document.getElementById('app').onload = function() {
+  try {
+    const w = this.contentWindow, d = this.contentDocument;
+    const el = id => d.getElementById(id);
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    const input = (id, value, type = 'input') => { el(id).value = value; el(id).dispatchEvent(new w.Event(type)); };
+    const shown = id => el(id).getClientRects().length > 0;
+    w.Storage.prototype.setItem = () => {};
+    w.confirm = () => true;
+    el('reset').click();
+    const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
+    const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','stitches','needleSize','hatStyle','maker','yarn','composition','length','weight'];
+    settings.forEach(id => assert(panel.contains(el(id)) && el(id).closest('label'), `${id} is outside the panel`));
+    assert(scroll.scrollHeight <= scroll.clientHeight + 1, `Panel does not fit: ${scroll.scrollHeight} > ${scroll.clientHeight}`);
+    assert(panel.getBoundingClientRect().bottom <= 900, `Panel ends below the window: ${panel.getBoundingClientRect().bottom}`);
+    settings.slice(0, 13).forEach(id => {
+      const field = el(id);
+      assert(field.scrollWidth <= field.clientWidth + 1, `${id} text is cut off`);
+      const label = field.closest('label');
+      const text = d.createRange(); text.selectNode(label.firstChild);
+      const name = text.getBoundingClientRect(), box = field.getBoundingClientRect();
+      assert(name.right <= box.left, `${id} label overlaps the field`);
+    });
+
+    input('gaugeRows', '24'); input('hatRows', '50'); input('gaugeStitches', '22.75');
+    ['hatHeight', 'gaugeStitches'].forEach(id => assert(el(id).value.length === 5 && el(id).scrollWidth <= el(id).clientWidth + 1, `${id}: long value is cut off`));
+    el('reset').click();
+    const height = panel.offsetHeight;
+    el('stretch').focus();
+    assert(el('fieldHelp').textContent.includes('процентов') && panel.offsetHeight === height, 'Field hint is missing or moves the fields');
+    settings.slice(0, 13).forEach(id => {
+      el(id).focus();
+      assert(el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, `${id} hint is cut off`);
+    });
+    d.activeElement.blur();
+    assert(el('fieldHelp').textContent.startsWith('Выберите поле'), 'Hint stays after leaving the field');
+
+    assert(!shown('heightHelp') && !shown('suggestionNote') && !shown('rowSuggestionNote'), 'Routine notes take space');
+    input('gaugeRows', '');
+    assert(shown('heightHelp') && shown('rowSuggestionNote'), 'Missing gauge is not explained');
+    input('gaugeRows', '30');
+    input('hatRows', '60');
+    assert(!shown('heightHelp'), 'Note stays after recovery');
+    input('headCircumference', '500', 'change');
+    assert(shown('validation') && !el('headCircumference').closest('label').querySelector('.field-error').hidden, 'Error is hidden');
+    input('headCircumference', '56');
+    input('stitches', '112');
+    assert(el('calculationNote').textContent.includes('вручную') && shown('stitchRow'), 'Manual stitches are not explained');
+    input('stitches', '');
+    input('brim', 'no');
+    assert(!shown('brimHeight'), 'Brim height stays visible');
+
+    d.querySelector('.advanced-settings').open = true;
+    assert(scroll.scrollHeight > scroll.clientHeight && panel.getBoundingClientRect().bottom <= 900, 'Open panel must scroll inside');
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+};
+</script>

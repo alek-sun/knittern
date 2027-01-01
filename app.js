@@ -95,6 +95,8 @@ function renderFieldErrors() {
 checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); }));
 function syncHeight() {
   const help = $('heightHelp');
+  // Routine notes stay hidden: the field hints already explain them.
+  help.classList.remove('quiet');
   if (state.heightSource === 'cm') {
     let rows = null;
     if (valid('hatHeight') && valid('gaugeRows')) {
@@ -110,6 +112,7 @@ function syncHeight() {
       help.textContent = 'Расчёт должен давать от 1 до 300 рядов. Измените высоту или плотность.';
     } else {
       help.textContent = 'Ряды рассчитываются по плотности и округляются. Дополнительная длина на подворот не учитывается.';
+      help.classList.add('quiet');
     }
   } else {
     state.hatHeight = valid('hatRows') && valid('gaugeRows')
@@ -119,6 +122,7 @@ function syncHeight() {
     help.textContent = valid('hatRows') && !valid('gaugeRows')
       ? 'Укажите плотность по рядам, чтобы рассчитать высоту в сантиметрах.'
       : 'Высота рассчитывается по плотности образца. Дополнительная длина на подворот и убавки не учитываются.';
+    help.classList.toggle('quiet', !valid('hatRows') || valid('gaugeRows'));
   }
 }
 function stitchCount() {
@@ -382,11 +386,11 @@ function renderCalculations() {
   renderFieldErrors();
   $('calculatedStitches').textContent = count === null ? '—' : `${count} п.`;
   $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / Number($('gaugeStitches').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
-  $('height').textContent = valid('hatRows') && valid('gaugeRows') ? `≈ ${(Number($('hatRows').value) / Number($('gaugeRows').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
+  $('height').textContent = valid('hatRows') ? `${$('hatRows').value} р.` : '—';
   if ($('stitches').value !== '' && valid('stitches')) {
-    $('calculationNote').textContent = 'Используется ручное число петель; поправка на растяжение к нему не применяется.';
+    $('calculationNote').textContent = 'Петли заданы вручную, растяжение не учитывается.';
   } else if (count !== null) {
-    $('calculationNote').textContent = 'Расчёт: обхват головы × (1 − поправка) × петли в 10 см / 10, округлено до целой петли. Резинка и убавки не учитываются.';
+    $('calculationNote').textContent = '';
   } else if (['headCircumference','gaugeStitches','stretch'].every(valid) && $('stitches').value === '') {
     $('calculationNote').textContent = 'Расчёт вне диапазона 8–300 петель. Проверьте параметры или укажите число петель вручную.';
   } else {
@@ -414,7 +418,8 @@ function renderCalculations() {
       suggestions.append(button);
     }
   }
-  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : count % state.patternCols === 0 ? `${count} п.: раппорт ${state.patternCols} п. укладывается без остатка.` : `Раппорт ${state.patternCols} п. не делит ${count} п. Выберите другую ширину${suggestions.childElementCount ? '' : ' вручную'} или ближайшее число петель:`;
+  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : count % state.patternCols === 0 ? `${count} п.: раппорт ${state.patternCols} п. укладывается без остатка.` : `Раппорт ${state.patternCols} п. не делит ${count} п. Выберите другую ширину${suggestions.childElementCount ? '' : ' вручную'} или число петель.`;
+  $('suggestionNote').classList.toggle('quiet', count !== null && suggestions.childElementCount > 0);
   renderStitchSuggestions(count, placement.width);
   const rowSuggestions = $('rowRepeatSuggestions'); rowSuggestions.replaceChildren();
   if (rows !== null && rows > 0 && !invalidPlacement) {
@@ -444,6 +449,7 @@ function renderCalculations() {
     $('rowRepeatNote').textContent = '';
     $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте параметры размещения узора.' : rows === 0 && placement.offset ? 'После отступа для узора не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
   }
+  $('rowSuggestionNote').classList.toggle('quiet', rowSuggestions.childElementCount > 0);
 }
 function repeatsText(number) {
   const tens = number % 100, ones = number % 10;
@@ -469,6 +475,7 @@ function renderStitchSuggestions(count, chosenWidth) {
       .forEach(value => add(`${value} п. — ${repeatsText(value / size)}`, value));
   }
   if ($('stitches').value !== '') add('Вернуть расчёт по меркам', '');
+  $('stitchRow').hidden = !list.childElementCount;
 }
 function showSizeError() {
   const wrong = ['patternCols','patternRows'].filter(id => {
@@ -529,7 +536,12 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
 let focusedRelation = '', hoveredRelation = '';
+function showHelp(id) {
+  const hint = id && $(id).closest('label').querySelector('.hint');
+  $('fieldHelp').textContent = hint ? hint.textContent : 'Выберите поле, чтобы увидеть пояснение. Связанные поля подсветятся.';
+}
 function showRelations(id) {
+  showHelp(id);
   document.querySelectorAll('.relation-linked, .relation-result').forEach(el => el.classList.remove('relation-linked', 'relation-result'));
   if (!id) return;
   const manual = $('stitches').value !== '';
@@ -576,6 +588,7 @@ fields.forEach(id => {
   field.addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
   field.addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
 });
+showHelp('');
 ['stitches','brim'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {

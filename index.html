@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -16,73 +16,75 @@ STORY: Set the gauge, paint a repeat, and see an honest schematic alongside tran
 FIRST VIEWPORT: A compact top bar, a left control column, a large central repeat editor, and a right preview.
 FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. -->
 <header class="topbar">
-  <div class="brand"><img class="brand-mark" src="favicon.svg?v=pine" alt=""><span>Knittern<small>конструктор шапки</small></span></div>
+  <div class="brand"><img class="brand-mark" src="favicon.svg?v=pine" alt=""><h1>Knittern<small>конструктор шапки с вашим узором</small></h1></div>
   <div class="header-right"><span class="saved" id="saved" role="status">● Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
 </header>
 <main>
-  <div class="page-heading"><div><h1>Шапка с вашим узором</h1><p>Настройте размер, нарисуйте узор и посмотрите, как он будет повторяться.</p></div></div>
   <div class="workspace">
-    <aside class="settings">
-      <section class="design-section">
-        <div class="section-title"><div><h2>Параметры шапки</h2><p>Мерки и плотность образца</p></div></div>
-        <p class="settings-intro">Указаны примерные значения — замените их своими. Наведите на поле, чтобы подсветить связанные.</p>
-        <p class="small-heading">Размер в готовом виде</p>
-        <div class="input-grid">
-          <label>Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><span>см</span></label>
-          <label>Подворот<select id="brim"><option value="yes">Есть</option><option value="no">Нет</option></select></label>
-        </div>
-        <div class="input-grid height-inputs">
-          <label>Высота полотна<input id="hatHeight" type="number" min="0.1" max="3000" step="any" placeholder="—"><span>см в готовом виде</span></label>
-          <label>Рядов в высоту<input id="hatRows" type="number" min="1" max="300" step="1" placeholder="—"><span>рядов</span></label>
-        </div>
-        <p id="heightHelp" class="yarn-note" role="status"></p>
-        <div id="brimSettings" class="brim-settings">
-          <label>Высота подворота<input id="brimHeight" type="number" min="0.1" max="3000" step="any" aria-describedby="brimHint brimError"><span id="brimHint">см в готовом виде</span></label>
+    <aside class="settings" aria-labelledby="settingsTitle">
+      <div class="settings-summary">
+        <h2 id="settingsTitle">Параметры</h2>
+        <div class="calculation"><div><span>Петель</span><strong id="calculatedStitches">—</strong></div><div><span>Окружность</span><strong id="circumference">—</strong></div><div><span>Рядов</span><strong id="height">—</strong></div></div>
+        <p id="calculationNote" class="yarn-note"></p>
+        <p id="validation" class="validation" role="status"></p>
+      </div>
+      <div class="settings-scroll">
+        <fieldset>
+          <legend>Шапка</legend>
+          <label class="row">Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">см</i><span class="hint">Петли = обхват × (1 − растяжение) × плотность, с округлением до целой петли.</span></label>
+          <label class="row">Растяжение<input id="stretch" type="number" min="0" max="50" step="1"><i class="unit" aria-hidden="true">%</i><span class="hint">На сколько процентов шапка меньше обхвата головы. Зависит от пряжи и узора.</span></label>
+          <div class="pair">
+            <label class="row">Высота<input id="hatHeight" type="number" min="0.1" max="3000" step="any" placeholder="—"><i class="unit" aria-hidden="true">см</i><span class="hint">Высота готовой шапки. Длина на подворот и убавки не учитываются.</span></label>
+            <label class="row">Ряды<input id="hatRows" type="number" min="1" max="300" step="1" placeholder="—"><i class="unit" aria-hidden="true">р.</i><span class="hint">Высота шапки в рядах. Можно задать вместо сантиметров: второе значение рассчитается само.</span></label>
+          </div>
+          <p id="heightHelp" class="yarn-note" role="status"></p>
+          <div class="pair">
+            <label class="row">Подворот<select id="brim"><option value="yes">Есть</option><option value="no">Нет</option></select><span class="hint">Отворот по нижнему краю. Узор начинается над ним.</span></label>
+            <div id="brimSettings"><label class="row">Высота<input id="brimHeight" type="number" min="0.1" max="3000" step="any" aria-describedby="brimError"><i class="unit" aria-hidden="true">см</i><span class="hint">Видимая высота подворота в готовом виде.</span></label></div>
+          </div>
           <p id="brimError" class="validation" role="status"></p>
-        </div>
-        <div class="divider"></div>
-        <p class="small-heading">Плотность <span>на 10 × 10 см</span></p>
-        <div class="input-grid">
-          <label>Петли<input id="gaugeStitches" type="number" min="1" max="100" step="any" placeholder="—"><span>петель на 10 см</span></label>
-          <label>Ряды<input id="gaugeRows" type="number" min="1" max="100" step="any" placeholder="—"><span>рядов на 10 см</span></label>
-        </div>
-        <p class="settings-hint yarn-note">Измерьте образец после стирки и посчитайте петли и ряды на 10 см.</p>
-        <label>Поправка на растяжение<input id="stretch" type="number" min="0" max="50" step="1"><span>% меньше обхвата головы; зависит от пряжи и узора</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Плотность <span>на 10 × 10 см</span></legend>
+          <div class="pair">
+            <label class="row">Петли<input id="gaugeStitches" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">п.</i><span class="hint">Сколько петель в 10 см образца. Измеряйте после стирки.</span></label>
+            <label class="row">Ряды<input id="gaugeRows" type="number" min="1" max="100" step="any" placeholder="—"><i class="unit" aria-hidden="true">р.</i><span class="hint">Сколько рядов в 10 см образца. Измеряйте после стирки.</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Узор <span>размер раппорта и размещение</span></legend>
+          <div class="pair">
+            <label class="row">Ширина<input id="patternCols" type="number" min="2" max="32" step="1"><i class="unit" aria-hidden="true">п.</i><span class="hint">Сколько петель в раппорте — части узора, которая повторяется. От 2 до 32.</span></label>
+            <label class="row">Высота<input id="patternRows" type="number" min="2" max="24" step="1"><i class="unit" aria-hidden="true">р.</i><span class="hint">Сколько рядов в раппорте — части узора, которая повторяется. От 2 до 24.</span></label>
+          </div>
+          <p class="validation" id="gridError" role="status"></p>
+          <div class="chips"><span>Без остатка по ширине:</span><div id="repeatSuggestions" class="suggestion-list"></div></div>
+          <p id="suggestionNote" class="yarn-note"></p>
+          <div class="chips" id="stitchRow"><span>Или петель по кругу:</span><div id="stitchSuggestions" class="suggestion-list"></div></div>
+          <div class="chips"><span>Без остатка по высоте:</span><div id="rowRepeatSuggestions" class="suggestion-list"></div></div>
+          <p id="rowSuggestionNote" class="yarn-note"></p>
+          <label class="row">Отступ снизу<input id="patternOffset" type="number" min="0" max="300" step="1" required><i class="unit" aria-hidden="true">р.</i><span class="hint">Сколько однотонных рядов оставить над подворотом или нижним краем.</span></label>
+          <label class="row">Повторов в высоту<input id="repeatHeight" type="number" min="1" max="150" step="1" placeholder="Авто"><span class="hint">Пустое поле — узор заполнит шапку до макушки.</span></label>
+          <label class="row">Повторов по кругу<input id="repeatWidth" type="number" min="1" max="150" step="1" placeholder="Авто"><span class="hint">Пустое поле — узор по всему кругу. Иначе повторы идут от стыка, остальное однотонное.</span></label>
+          <p id="placementError" class="validation" role="status"></p>
+        </fieldset>
         <details class="advanced-settings">
-          <summary>Дополнительные параметры</summary>
+          <summary>Дополнительно</summary>
           <div class="advanced-content">
-            <div class="input-grid">
-              <label>Спицы<input id="needleSize" type="number" min="0.5" max="20" step="any" placeholder="—"><span>мм</span></label>
-              <label>Фасон по высоте<select id="hatStyle"><option value="">Не выбран</option><option value="low">Низкая</option><option value="high">Высокая</option></select></label>
+            <label class="row">Петли вручную<input id="stitches" type="number" min="8" max="300" step="1" placeholder="Расчёт"><i class="unit" aria-hidden="true">п.</i><span class="hint">Если указать, это число заменит расчёт по обхвату и растяжению.</span></label>
+            <label class="row">Спицы<input id="needleSize" type="number" min="0.5" max="20" step="any" placeholder="—"><i class="unit" aria-hidden="true">мм</i><span class="hint">Для заметки: на расчёт не влияет.</span></label>
+            <label class="row">Фасон<select id="hatStyle"><option value="">Не выбран</option><option value="low">Низкая</option><option value="high">Высокая</option></select><span class="hint">Для заметки: число рядов и убавки не меняет.</span></label>
+            <label class="row wide">Бренд пряжи<input id="maker" type="text" maxlength="100" placeholder="Название бренда"></label>
+            <label class="row wide">Пряжа<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
+            <label class="row wide">Состав<input id="composition" type="text" maxlength="100" placeholder="100% шерсть"></label>
+            <div class="pair">
+              <label class="row">Метраж<input id="length" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">м</i><span class="hint">Метров в мотке. Расход пряжи не рассчитывается.</span></label>
+              <label class="row">Вес<input id="weight" type="number" min="1" max="10000" placeholder="—"><i class="unit" aria-hidden="true">г</i><span class="hint">Граммов в мотке. Расход пряжи не рассчитывается.</span></label>
             </div>
-            <p class="yarn-note">Фасон и размер спиц не определяют число рядов или убавки.</p>
-            <label>Петли вручную<input id="stitches" type="number" min="8" max="300" step="1" placeholder="Необязательно"><span>Если указаны, используются вместо расчёта</span></label>
-            <details class="yarn-details">
-              <summary>Данные о пряже <span>необязательно</span></summary>
-              <div class="yarn-details-content">
-                <label>Производитель<input id="maker" type="text" maxlength="100" placeholder="Например, название бренда"></label>
-                <label>Название пряжи<input id="yarn" type="text" maxlength="100" placeholder="Точное название"></label>
-                <label>Состав<input id="composition" type="text" maxlength="100" placeholder="Например, 100% шерсть"></label>
-                <div class="input-grid">
-                  <label>Метраж<input id="length" type="number" min="1" max="10000" placeholder="—"><span>метров в мотке</span></label>
-                  <label>Вес<input id="weight" type="number" min="1" max="10000" placeholder="—"><span>граммов в мотке</span></label>
-                </div>
-                <p class="yarn-note">Данные сохраняются вместе с проектом. Расход пряжи не рассчитывается.</p>
-              </div>
-            </details>
           </div>
         </details>
-        <div id="validation" class="validation" role="status"></div>
-        <div class="calculation"><div><span>Петель по кругу</span><strong id="calculatedStitches">—</strong></div><div><span>Окружность полотна</span><strong id="circumference">—</strong></div><div><span>Высота полотна</span><strong id="height">—</strong></div><p id="calculationNote"></p></div>
-        <div class="suggestions">
-          <p class="small-heading">Раппорты без остатка</p>
-          <p class="suggestion-label">По ширине</p>
-          <div id="repeatSuggestions" class="suggestion-list"></div><p id="suggestionNote" class="yarn-note"></p>
-          <div id="stitchSuggestions" class="suggestion-list"></div>
-          <p class="suggestion-label">По высоте</p>
-          <div id="rowRepeatSuggestions" class="suggestion-list"></div><p id="rowSuggestionNote" class="yarn-note"></p>
-        </div>
-      </section>
+      </div>
+      <p id="fieldHelp" class="settings-help" aria-hidden="true"></p>
     </aside>
     <section class="editor">
       <div class="editor-heading"><div><h2>Нарисуйте узор</h2><p>Раппорт — это часть узора, которая повторяется. Одна клетка — одна петля.</p></div></div>
@@ -94,10 +96,8 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       </div>
       <div class="toolbar">
         <div><span class="toolbar-label">Выберите цвет нити</span><div class="palette" id="palette"></div><span class="palette-hint">Значок под цветом меняет оттенок</span></div>
-        <div class="grid-settings"><label>Петель в узоре <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Рядов в узоре <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
         <button id="undoPattern" class="button outline" type="button" title="Ctrl+Z или ⌘Z. Отмена доступна до обновления страницы" disabled>Отменить</button>
       </div>
-      <p class="grid-error validation" id="gridError" role="status"></p>
       <div class="grid-stage"><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам. С клавиатуры: стрелки и пробел</span></div></div>
       <div class="editor-footer">
         <p id="patternStatus" class="yarn-note" role="status"></p>
@@ -115,21 +115,11 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
         <p>Передвигайте ползунок, чтобы увидеть узор со всех сторон.</p>
       </div>
-      <fieldset class="placement-control" aria-describedby="placementHint placementError">
-        <legend>Размещение узора</legend>
-        <label>Отступ от нижнего края<input id="patternOffset" type="number" min="0" max="300" step="1" required><span>рядов над подворотом или краем шапки</span></label>
-        <div class="input-grid">
-          <label>Повторов в высоту<input id="repeatHeight" type="number" min="1" max="150" step="1" placeholder="Авто"></label>
-          <label>Повторов по кругу<input id="repeatWidth" type="number" min="1" max="150" step="1" placeholder="Авто"></label>
-        </div>
-        <p id="placementHint">Пустое поле — заполнение до края. По кругу повторы отсчитываются от стыка; остальная часть шапки остаётся однотонной.</p>
-        <p id="placementError" class="validation" role="status"></p>
-      </fieldset>
       <div class="preview-detail"><h3>Как ложится узор</h3><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div><span>Повторов в высоту</span><strong id="rowRepeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p><p id="rowRepeatNote"></p></div>
       <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
 </main>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
