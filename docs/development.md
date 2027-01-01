@@ -26,6 +26,7 @@ knittern/
 ├── favicon.svg              Logo and site icon
 ├── favicon.png              Icon for browsers
 ├── apple-touch-icon.png     Icon for Apple devices
+├── AGENTS.md                Rules for coding agents
 ├── docs/                    Documentation and screenshots
 └── tests/                   Browser tests
 ```
@@ -60,7 +61,7 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Undo.** There are no confirmations: an action runs at once, and `showToast()` offers to take it back. A history entry is either a drawing from `rememberPattern()` or a set of `state` fields from `rememberValues()`. The history holds 50 entries and lives until the page is reloaded.
 
-**Patterns.** `presets` lists the ready patterns, and `generatePattern()` draws them for any size. Editing a cell by hand clears `patternPreset`, and from then on the grid is only extended or cropped.
+**Patterns.** `presets` lists the ready patterns, and `generatePattern()` draws them for any size: by formula, or from the small text pictures in `motifs` and `tiles`. Editing a cell by hand clears `patternPreset`, and from then on the grid is only extended or cropped.
 
 ## Interface
 
