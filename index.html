@@ -8,7 +8,7 @@
   <link rel="icon" href="favicon.svg?v=pixel5" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pixel5" sizes="180x180">
   <script src="theme.js?v=1"></script>
-  <link rel="stylesheet" href="style.css?v=29">
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
 <header class="topbar">
@@ -92,23 +92,25 @@
           </div>
         </details>
       </div>
+      <p id="helpLegend" class="help-legend" aria-hidden="true"><span>участвует в расчёте</span><span>пересчитывается</span></p>
       <p id="fieldHelp" class="settings-help" aria-hidden="true"></p>
     </aside>
     <section class="editor">
       <div class="editor-heading"><div><h2>Нарисуйте узор</h2></div></div>
       <div class="generator">
-        <fieldset class="preset-fieldset">
-          <legend>Готовые узоры</legend>
-          <div class="preset-list" id="patternPresets"></div>
-        </fieldset>
+        <div class="pattern-tabs" role="group" aria-label="Список узоров">
+          <button id="showPresets" type="button" aria-pressed="true">Готовые узоры</button>
+          <button id="showDrafts" type="button" aria-pressed="false">Черновики <span id="draftCount"></span></button>
+        </div>
+        <div class="preset-list" id="patternPresets" role="group" aria-label="Готовые узоры"></div>
+        <div class="preset-list" id="draftList" role="group" aria-label="Черновики" hidden></div>
       </div>
       <div class="toolbar">
-        <div><span class="toolbar-label">Цвет нити <small>клавиши 1–4</small></span><div class="palette" id="palette"></div></div>
+        <div><span class="toolbar-label">Цвет нити <small id="colorKeys"></small></span><div class="palette" id="palette"><button id="editColor" class="palette-tool" type="button" aria-haspopup="dialog"></button><button id="addColor" class="palette-tool" type="button" aria-label="Добавить цвет">+</button></div></div>
         <div class="editor-actions">
-          <button id="undoPattern" class="button outline" type="button" title="Отмена доступна до обновления страницы" aria-keyshortcuts="Control+Z Meta+Z" disabled>Отменить<kbd id="undoKey" aria-hidden="true">Ctrl+Z</kbd></button>
-          <button id="patternLock" class="button outline" type="button" aria-pressed="false">Защитить</button>
+          <button id="undoPattern" class="button outline" type="button" aria-keyshortcuts="Control+Z Meta+Z" disabled>Отменить<kbd id="undoKey" aria-hidden="true">Ctrl+Z</kbd></button>
+          <button id="saveDraft" class="button outline" type="button">В черновики</button>
           <button id="clear" class="button outline" type="button">Очистить</button>
-          <p id="patternStatus" class="message" role="status"></p>
         </div>
       </div>
       <div class="grid-stage"><div id="fitNotice" class="fit-notice" role="status"></div><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Рисуйте мышью или стрелками и пробелом</span></div></div>
@@ -125,7 +127,16 @@
     </aside>
   </div>
 </main>
+<div id="colorEditor" popover role="dialog" aria-labelledby="colorTitle">
+  <div class="window-head"><h3 id="colorTitle">Цвет</h3><button id="removeColor" class="text-button" type="button">Удалить</button></div>
+  <div id="threadColors" class="threads" role="group" aria-label="Готовые цвета"></div>
+  <label>Тон<input id="colorHue" type="range" min="0" max="359" step="1"></label>
+  <label>Насыщенность<input id="colorSaturation" type="range" min="0" max="100" step="1"></label>
+  <label>Яркость<input id="colorLight" type="range" min="0" max="100" step="1"></label>
+  <label>Код<input id="colorHex" type="text" maxlength="7" spellcheck="false" autocomplete="off"></label>
+</div>
+<div id="toast" class="toast" role="status" inert><span id="toastText"></span><button id="toastUndo" class="button" type="button">Отменить</button></div>
 <script src="yarns.js?v=1"></script>
-<script src="app.js?v=29"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

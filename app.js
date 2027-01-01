@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#ffffff', '#0b2545', '#ff9078', '#7ad0ff'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -23,6 +23,13 @@ const presets = [
   ['flower', 'Цветок'], ['braid', 'Плетёнка'], ['waves', 'Волны'], ['rosette', 'Розетка']
 ];
 const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
+const MIN_COLORS = 4, MAX_COLORS = 9;
+function drawingValid(saved) {
+  const size = (value, max) => Number.isInteger(value) && value >= 2 && value <= max;
+  return !!saved && Array.isArray(saved.colors) && saved.colors.length >= MIN_COLORS && saved.colors.length <= MAX_COLORS && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c))
+    && size(saved.patternCols, 32) && size(saved.patternRows, 24) && Array.isArray(saved.cells) && saved.cells.length === saved.patternRows
+    && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < saved.colors.length));
+}
 // Field limits come from the inputs; setFields() later replaces the values probed here.
 function savedFieldValid(id, value) {
   const el = $(id);
@@ -35,7 +42,7 @@ function savedFieldValid(id, value) {
 }
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE));
-  if (saved && Array.isArray(saved.cells) && Array.isArray(saved.colors) && saved.colors.length === 4 && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && Number.isInteger(saved.patternCols) && saved.patternCols >= 2 && saved.patternCols <= 32 && Number.isInteger(saved.patternRows) && saved.patternRows >= 2 && saved.patternRows <= 24 && saved.cells.length === saved.patternRows && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < 4))) {
+  if (drawingValid(saved)) {
     Object.assign(state, {hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', swatchNeedle: '', needleSize: '', colors: saved.colors, cells: saved.cells});
     const present = fields.filter(id => Object.hasOwn(saved, id));
     const accepted = present.filter(id => savedFieldValid(id, saved[id]));
@@ -49,7 +56,6 @@ try {
     if (state.brim === '') state.brim = 'yes';
     if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
     if (presets.some(([kind]) => kind === saved.patternPreset)) state.patternPreset = saved.patternPreset;
-    state.patternLocked = saved.patternLocked === true;
     if (accepted.length < present.length) setSaved('Часть сохранённых настроек повреждена и сброшена. Проверьте мерки', true);
   } else if (saved !== null) {
     setSaved('Не удалось прочитать сохранённый проект', true);
@@ -61,9 +67,27 @@ function setSaved(text, problem = false) {
   saved.classList.toggle('problem', problem);
 }
 function save() {
+  hideToast();
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); setSaved('■ Сохраняется на этом устройстве'); }
   catch (error) { setSaved('Не удалось сохранить проект на устройстве', true); }
 }
+// Nothing asks for a confirmation: the action happens, and this line offers to take it back.
+let toastTimer = 0, toastUndo = null;
+function showToast(text, undo = undoLast) {
+  toastUndo = undo;
+  $('toastText').textContent = text; $('toastUndo').hidden = !undo;
+  $('toast').classList.add('shown'); $('toast').inert = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function wait() {
+    if ($('toast').matches(':hover, :focus-within')) toastTimer = setTimeout(wait, 2000);
+    else hideToast();
+  }, 8000);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  $('toast').classList.remove('shown'); $('toast').inert = true; toastUndo = null;
+}
+function calmMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 function setFields() { fields.forEach(id => { $(id).value = state[id]; }); showYarn(); }
 function valid(id) {
   const el = $(id);
@@ -105,7 +129,6 @@ function updateMessages() {
     .map(el => el.dataset.name || el.closest('label').firstChild.textContent.trim());
   const status = names.length ? `Проверьте: ${names[0]}${names.length > 1 ? ` и ещё ${names.length - 1}` : ''}` : '';
   if ($('validation').textContent !== status) $('validation').textContent = status;
-  $('validation').title = names.join(', ');
   const problems = checkedFields.map(id => [[id], $(id).closest('label').querySelector('.field-error')?.textContent]);
   problems.push(
     [['patternCols','patternRows'], $('gridError').textContent],
@@ -202,12 +225,12 @@ function formulaLine(id) {
 // Briefly outlines the values that a change has recalculated.
 const shownResults = new Map();
 function markChangedResults() {
-  const first = shownResults.size === 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const first = shownResults.size === 0, calm = calmMotion();
   [...resultIds, 'hatHeight', 'hatRows'].forEach(id => {
     const el = $(id), text = el.value ?? el.parentElement.textContent, changed = shownResults.get(id) !== text;
     shownResults.set(id, text);
     if (first || !changed || calm || el === document.activeElement) return;
-    (el.matches('input') ? el : el.parentElement).animate([{outline: '3px solid #e48b71', outlineOffset: '3px'}, {outline: '3px solid #e48b7100', outlineOffset: '3px'}], {duration: 900, easing: 'ease-in'});
+    (el.matches('input') ? el : el.parentElement).animate([{outline: '3px solid #e48b71', outlineOffset: '3px'}, {outline: '3px solid #e48b7100', outlineOffset: '3px'}], {duration: 1100, easing: 'cubic-bezier(.4, 0, .2, 1)'});
   });
 }
 checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); updateMessages(); }));
@@ -303,58 +326,123 @@ function colorName(hex) {
   return `${shade || (saturation < 0.2 ? 'серо-' : '')}${name}`;
 }
 function colorLabel(index) { return `цвет ${index + 1}, ${colorName(state.colors[index])}`; }
-function labelSwatch(swatch, picker, index) {
-  swatch.setAttribute('aria-label', `Рисовать: ${colorLabel(index)}`); swatch.title = colorName(state.colors[index]);
-  const [r, g, b] = [1, 3, 5].map(at => parseInt(state.colors[index].slice(at, at + 2), 16));
-  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#0f3b32' : '#fff';
-  picker.setAttribute('aria-label', `Изменить оттенок: ${colorLabel(index)}`);
+function showSwatch(index) {
+  const swatch = $('palette').children[index], color = state.colors[index];
+  const [r, g, b] = [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16));
+  swatch.style.background = color;
+  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#0b2545' : '#fff';
+  swatch.setAttribute('aria-label', `Рисовать: ${colorLabel(index)}`);
+  if (index === active) $('editColor').setAttribute('aria-label', `Изменить ${colorLabel(index)}`);
 }
 function selectColor(index) {
-  active = index;
+  active = Math.min(index, state.colors.length - 1);
   document.querySelectorAll('.swatch').forEach((swatch, i) => {
     swatch.classList.toggle('selected', i === active);
     swatch.setAttribute('aria-pressed', String(i === active));
   });
+  showSwatch(active);
 }
 function renderPalette() {
-  const palette = $('palette'); palette.replaceChildren();
-  state.colors.forEach((color, i) => {
+  $('palette').replaceChildren(...state.colors.map((color, i) => {
     const swatch = document.createElement('button');
-    swatch.type = 'button'; swatch.className = 'swatch' + (i === active ? ' selected' : '');
-    swatch.style.background = color; swatch.setAttribute('aria-pressed', String(i === active));
+    swatch.type = 'button'; swatch.className = 'swatch';
     swatch.textContent = i + 1; swatch.setAttribute('aria-keyshortcuts', i + 1);
     swatch.addEventListener('click', () => selectColor(i));
-    const picker = document.createElement('input'); picker.type = 'color'; picker.value = color; labelSwatch(swatch, picker, i);
-    picker.addEventListener('click', e => e.stopPropagation());
-    picker.addEventListener('input', () => {
-      state.colors[i] = picker.value; selectColor(i);
-      renderGrid(); renderPreview(); save(); swatch.style.background = picker.value; labelSwatch(swatch, picker, i);
-    });
-    const group = document.createElement('div'); group.className = 'color-group'; group.append(swatch, picker); palette.append(group);
-  });
+    return swatch;
+  }), $('editColor'), $('addColor'));
+  state.colors.forEach((color, i) => showSwatch(i));
+  selectColor(active);
+  $('colorKeys').textContent = `клавиши 1–${state.colors.length}`;
+  $('addColor').hidden = state.colors.length >= MAX_COLORS;
 }
+$('editColor').addEventListener('click', openColorEditor);
+$('addColor').addEventListener('click', () => {
+  rememberValues('Добавленный цвет убран', ['colors']);
+  const unused = ['#e5383b','#ffb627','#2f80ed','#3fa34d','#7b4dd6','#ff7a45','#1c1c1c','#ffffff','#2ec4b6'].find(color => !state.colors.includes(color));
+  state.colors.push(unused); active = state.colors.length - 1;
+  renderPalette(); save(); openColorEditor();
+});
+$('removeColor').addEventListener('click', () => {
+  const removed = active;
+  rememberValues('Цвет возвращён', ['colors','cells','patternPreset']);
+  // The removed colour becomes the background, later colours move one place back.
+  const cells = state.cells.map(row => row.map(cell => cell === removed ? 0 : cell > removed ? cell - 1 : cell));
+  if (JSON.stringify(cells) !== JSON.stringify(state.cells)) state.patternPreset = '';
+  state.cells = cells; state.colors.splice(removed, 1);
+  $('colorEditor').hidePopover();
+  active = Math.max(0, removed - 1); renderPalette(); renderGrid(); renderPreview(); save();
+  $('editColor').focus();
+  showToast(`Цвет ${removed + 1} удалён`);
+});
+// Own colour editor instead of the system dialog.
+const threadColors = ['#ffffff','#f5f0e2','#d9c7a8','#a67c52','#5c3a21','#1c1c1c','#8a8f98','#c9ced6','#e5383b','#ff7a45','#ffb627','#ffe066','#a8d94a','#3fa34d','#0f766e','#2ec4b6','#7ad0ff','#2f80ed','#1d3a8a','#0b2545','#7b4dd6','#c77dff','#ff9078','#b8f24a'];
+const toneIds = ['colorHue','colorSaturation','colorLight'];
+function toTones(hex) {
+  const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), range = max - min, light = (max + min) / 2;
+  const hue = !range ? 0 : max === r ? (g - b) / range : max === g ? (b - r) / range + 2 : (r - g) / range + 4;
+  return [(hue * 60 + 360) % 360, range ? range / (1 - Math.abs(2 * light - 1)) * 100 : 0, light * 100];
+}
+function fromTones(hue, saturation, light) {
+  const l = light / 100, span = saturation / 100 * Math.min(l, 1 - l);
+  return '#' + [0, 8, 4].map(shift => {
+    const k = (shift + hue / 30) % 12;
+    return Math.round((l - span * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255).toString(16).padStart(2, '0');
+  }).join('');
+}
+function openColorEditor() {
+  const editor = $('colorEditor'), box = $('editColor').getBoundingClientRect();
+  $('colorTitle').textContent = `Цвет ${active + 1}`;
+  $('removeColor').hidden = state.colors.length <= MIN_COLORS;
+  showEditedColor(true);
+  editor.showPopover();
+  editor.style.left = `${Math.max(8, Math.min(box.right - 38, innerWidth - editor.offsetWidth - 8))}px`;
+  editor.style.top = `${Math.max(8, Math.min(box.bottom + 8, innerHeight - editor.offsetHeight - 8))}px`;
+}
+function showEditedColor(moveSliders) {
+  const color = state.colors[active];
+  if (moveSliders) toTones(color).forEach((value, i) => { $(toneIds[i]).value = value; });
+  if (document.activeElement !== $('colorHex')) $('colorHex').value = color;
+  $('colorHex').setAttribute('aria-invalid', 'false');
+  document.querySelectorAll('.thread').forEach(thread => thread.setAttribute('aria-pressed', String(thread.dataset.color === color)));
+}
+function setEditedColor(color, moveSliders) {
+  state.colors[active] = color; showSwatch(active);
+  renderGrid(); renderPreview(); save(); showEditedColor(moveSliders);
+}
+$('threadColors').append(...threadColors.map(color => {
+  const thread = document.createElement('button');
+  thread.type = 'button'; thread.className = 'thread'; thread.dataset.color = color; thread.style.background = color;
+  thread.setAttribute('aria-label', colorName(color));
+  thread.addEventListener('click', () => setEditedColor(color, true));
+  return thread;
+}));
+toneIds.forEach(id => $(id).addEventListener('input', () => setEditedColor(fromTones(...toneIds.map(tone => Number($(tone).value))), false)));
+$('colorHex').addEventListener('input', () => {
+  const match = $('colorHex').value.trim().match(/^#?([0-9a-f]{6})$/i);
+  $('colorHex').setAttribute('aria-invalid', String(!match));
+  if (match) setEditedColor(`#${match[1].toLowerCase()}`, true);
+});
+$('colorHex').addEventListener('blur', () => showEditedColor(false));
 function updatePatternControls() {
-  $('patternLock').textContent = state.patternLocked ? 'Защищён' : 'Защитить';
-  $('patternLock').setAttribute('aria-pressed', String(state.patternLocked));
-  $('patternStatus').textContent = state.patternLocked
-    ? 'Защита включена: заготовки и очистка недоступны. Рисовать вручную можно.'
-    : 'Защитите рисунок, чтобы готовый узор или очистка его не заменили.';
-  $('patternLock').title = $('patternStatus').textContent;
-  $('clear').disabled = state.patternLocked;
-  $('clear').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
-  $('reset').disabled = state.patternLocked;
-  $('reset').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
   $('undoPattern').disabled = patternHistory.length === 0;
 }
+function remember(entry) {
+  patternHistory.push(entry);
+  if (patternHistory.length > 50) patternHistory.shift();
+  updatePatternControls();
+}
+// Keeps the given settings, or the whole project, for undo.
+function rememberValues(undone, keys = Object.keys(state)) {
+  remember({undone, values: structuredClone(Object.fromEntries(keys.map(key => [key, state[key]])))});
+}
 function rememberPattern() {
-  patternHistory.push({
+  remember({
     cells: state.cells.map(row => [...row]),
     patternCols: state.patternCols,
     patternRows: state.patternRows,
     patternPreset: state.patternPreset
   });
-  if (patternHistory.length > 50) patternHistory.shift();
-  updatePatternControls();
 }
 function paint(cell) {
   const y = Number(cell.dataset.y), x = Number(cell.dataset.x);
@@ -450,7 +538,7 @@ function renderPreview() {
     stitchCount() === null || !valid('hatRows') ? 'Для отсутствующих данных на схеме условно используются 96 петель и/или 60 рядов.' : '',
     error ? 'Подворот не показан: ' + error : ''
   ].filter(Boolean).join(' ');
-  const rotation = Number($('previewRotation').value) % 360;
+  const rotation = (shownAngle % 360 + 360) % 360;
   const start = rotation * count / 360, half = count / 2, end = start + half;
   const visibleRows = visiblePatternRows(totalRows, ratio);
   const cellH = visibleRows ? (brimTop - top) / visibleRows : 0;
@@ -494,10 +582,22 @@ function renderPreview() {
   node('path',{d:'M70 289h160v6H70z',fill:'#000',opacity:'.2'});
   updateMessages();
 }
+// The hat has weight: it follows the slider on a spring, overshoots a little and settles.
+let shownAngle = 0, turnSpeed = 0, turnFrame = 0, turnedAt = 0;
+function turnHat(now = performance.now()) {
+  cancelAnimationFrame(turnFrame);
+  const target = Number($('previewRotation').value), step = Math.min(Math.max(now - turnedAt, 8), 32) / 1000;
+  turnedAt = now;
+  turnSpeed += ((target - shownAngle) * 90 - turnSpeed * 12) * step;
+  shownAngle += turnSpeed * step;
+  if (calmMotion() || (Math.abs(target - shownAngle) < 0.3 && Math.abs(turnSpeed) < 4)) { shownAngle = target; turnSpeed = 0; }
+  else turnFrame = requestAnimationFrame(turnHat);
+  renderPreview();
+}
 $('previewRotation').addEventListener('input', () => {
   const angle = $('previewRotation').value;
   $('rotationValue').textContent = `${angle}°`;
-  renderPreview();
+  turnHat();
 });
 function renderCalculations() {
   const count = stitchCount();
@@ -533,7 +633,6 @@ function renderCalculations() {
     $('calculationNote').textContent = 'Укажите обхват, растяжение и плотность';
   }
   $('stitchesAuto').hidden = $('stitches').value === '';
-  $('stitchesAuto').title = `Убрать заданные ${$('stitches').value} п. и рассчитать петли по обхвату, растяжению и плотности`;
   renderFit(invalidPlacement, count, rows, placement);
   renderSizes('repeatSuggestions', count, 32, state.patternCols, size => `Раппорт шириной ${size} п.`, size => applyPatternSize(size, state.patternRows));
   $('suggestionNote').textContent = $('repeatSuggestions').childElementCount ? '' : count === null ? 'Сначала укажите мерки.' : `Нет подходящих для ${count} п. (от 2 до 32).`;
@@ -650,22 +749,19 @@ function resizeGrid(cols, rows) {
 }
 function applyPatternSize(cols, rows) {
   const removesDrawing = state.cells.some((row, y) => row.some((cell, x) => cell !== 0 && (x >= cols || y < state.patternRows - rows)));
-  if (state.patternLocked && removesDrawing) {
-    $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
-    $('gridError').textContent = 'Размер удалит часть защищённого рисунка. Сначала снимите защиту.'; updateMessages();
-    return;
-  }
   $('gridError').textContent = '';
   $('patternCols').value = cols; $('patternRows').value = rows; showSizeError();
   if (cols === state.patternCols && rows === state.patternRows) return;
+  const regenerate = state.patternPreset;
   rememberPattern();
-  if (state.patternPreset && !state.patternLocked) {
+  if (regenerate) {
     state.cells = generatePattern(state.patternPreset, cols, rows);
     state.patternCols = cols; state.patternRows = rows;
   } else {
     resizeGrid(cols, rows);
   }
   renderGrid(); renderPreview(); renderCalculations(); save();
+  if (removesDrawing && !regenerate) showToast('Рисунок обрезан по новому размеру');
 }
 fields.forEach(id => $(id).addEventListener('input', () => {
   const el = $(id);
@@ -820,10 +916,13 @@ function moveYarnCursor(index) {
 function chooseYarn(yarn) {
   // Half-millimetre sizes are the ones actually sold.
   const needle = yarn.from === yarn.to ? yarn.from : Math.round(yarn.from + yarn.to) / 2;
+  const keys = ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'];
+  rememberValues('Прежняя пряжа возвращена', keys);
   // A manual stitch count was meant for the previous gauge.
   Object.assign(state, {maker: yarn.brand, yarn: yarn.name, swatchNeedle: needle, needleSize: needle, gaugeStitches: yarn.stitches, gaugeRows: yarn.rows, stitches: ''});
-  ['maker','yarn','swatchNeedle','needleSize','gaugeStitches','gaugeRows','stitches'].forEach(id => { $(id).value = state[id]; });
+  keys.forEach(id => { $(id).value = state[id]; });
   showYarn(); closeYarns(); syncHeight(); renderCalculations(); renderPreview(); save();
+  showToast(`${yarn.brand} ${yarn.name}: спицы и плотность подставлены`);
 }
 $('yarnSearch').addEventListener('input', () => openYarns($('yarnSearch').value));
 $('yarnSearch').addEventListener('click', () => { if (!$('yarnList').matches(':popover-open')) openYarns(''); });
@@ -902,8 +1001,21 @@ function generatePattern(kind, cols, rows) {
   }
   return cells;
 }
+function patternPicture(cells, colors) {
+  const ns = 'http://www.w3.org/2000/svg', picture = document.createElementNS(ns, 'svg');
+  picture.setAttribute('viewBox', `0 0 ${cells[0].length} ${cells.length}`);
+  picture.setAttribute('aria-hidden', 'true');
+  picture.style.backgroundColor = colors[0];
+  cells.forEach((row, y) => row.forEach((color, x) => {
+    const rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('x', x); rect.setAttribute('y', y);
+    rect.setAttribute('width', 1); rect.setAttribute('height', 1);
+    rect.setAttribute('fill', colors[color]); picture.append(rect);
+  }));
+  return picture;
+}
 function renderPresets() {
-  const list = $('patternPresets'), ns = 'http://www.w3.org/2000/svg';
+  const list = $('patternPresets');
   const scrolled = list.scrollLeft;
   list.replaceChildren();
   presets.forEach(([kind, name]) => {
@@ -911,60 +1023,129 @@ function renderPresets() {
     label.className = 'preset';
     const input = document.createElement('input');
     input.type = 'radio'; input.name = 'patternPreset'; input.value = kind; input.checked = kind === state.patternPreset;
-    input.disabled = state.patternLocked;
     input.addEventListener('click', () => {
-      if (state.patternLocked) return;
       const next = generatePattern(kind, state.patternCols, state.patternRows);
       if (kind === state.patternPreset && next.every((row, y) => row.every((cell, x) => cell === state.cells[y][x]))) return;
+      const ownDrawing = !state.patternPreset && state.cells.some(row => row.some(Boolean)) && JSON.stringify(state.cells) !== JSON.stringify(example(state.patternCols, state.patternRows));
       rememberPattern();
       state.patternPreset = kind;
       state.cells = next;
       renderGrid(false); renderPreview(); save();
+      if (ownDrawing) showToast(`Рисунок заменён узором «${name}»`);
     });
     const content = document.createElement('span'); content.className = 'preset-content';
-    const preview = document.createElementNS(ns, 'svg');
-    preview.setAttribute('viewBox', `0 0 ${state.patternCols} ${state.patternRows}`);
-    preview.setAttribute('aria-hidden', 'true');
-    preview.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    preview.style.backgroundColor = state.colors[0];
-    generatePattern(kind, state.patternCols, state.patternRows).forEach((row, y) => row.forEach((color, x) => {
-      const rect = document.createElementNS(ns, 'rect');
-      rect.setAttribute('x', x); rect.setAttribute('y', y);
-      rect.setAttribute('width', 1); rect.setAttribute('height', 1);
-      rect.setAttribute('fill', state.colors[color]); preview.append(rect);
-    }));
+    const preview = patternPicture(generatePattern(kind, state.patternCols, state.patternRows), state.colors);
     const title = document.createElement('span'); title.textContent = name;
     content.append(preview, title); label.append(input, content); list.append(label);
   });
   list.scrollLeft = scrolled;
 }
 $('clear').addEventListener('click', () => {
-  if (state.patternLocked || (!state.patternPreset && state.cells.every(row => row.every(cell => cell === 0)))) return;
+  if (!state.patternPreset && state.cells.every(row => row.every(cell => cell === 0))) return;
   rememberPattern();
   state.patternPreset = '';
   state.cells = Array.from({length:state.patternRows}, () => Array(state.patternCols).fill(0)); renderGrid(); renderPreview(); save();
+  showToast('Узор очищен');
 });
-$('patternLock').addEventListener('click', () => {
-  state.patternLocked = !state.patternLocked;
-  showSizeError();
-  updatePatternControls(); renderPresets(); save();
+// Lists kept apart from the open project, so a new project leaves them alone.
+function readList(key, valid) {
+  try {
+    const list = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(list) ? list.filter(valid) : [];
+  } catch (error) { return []; }
+}
+function writeList(key, list) {
+  try { localStorage.setItem(key, JSON.stringify(list)); return true; }
+  catch (error) { showToast('Не удалось сохранить: в браузере нет места', null); return false; }
+}
+const DRAFTS = 'knittern-drafts', drawingKeys = ['cells','colors','patternCols','patternRows','patternPreset'];
+let drafts = readList(DRAFTS, drawingValid);
+function setDrafts(next) {
+  if (!writeList(DRAFTS, next)) return false;
+  drafts = next; renderDrafts(); return true;
+}
+function showPatternList(name) {
+  const own = name === 'drafts';
+  $('showPresets').setAttribute('aria-pressed', String(!own)); $('showDrafts').setAttribute('aria-pressed', String(own));
+  $('patternPresets').hidden = own; $('draftList').hidden = !own;
+}
+function renderDrafts() {
+  $('draftCount').textContent = drafts.length || '';
+  if (!drafts.length) {
+    const empty = document.createElement('p');
+    empty.textContent = 'Здесь будут сохранённые рисунки. Нажмите «В черновики», чтобы отложить текущий.';
+    $('draftList').replaceChildren(empty);
+    return;
+  }
+  $('draftList').replaceChildren(...drafts.map((draft, i) => {
+    const size = `${draft.patternCols} × ${draft.patternRows}`;
+    const card = document.createElement('div'); card.className = 'preset draft';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'preset-content';
+    open.setAttribute('aria-label', `Открыть черновик ${i + 1}, ${size}`);
+    const title = document.createElement('span'); title.textContent = size;
+    open.append(patternPicture(draft.cells, draft.colors), title);
+    open.addEventListener('click', () => {
+      if (drawingKeys.every(key => JSON.stringify(state[key]) === JSON.stringify(draft[key]))) return;
+      rememberValues('Прежний рисунок возвращён', drawingKeys);
+      drawingKeys.forEach(key => { state[key] = structuredClone(draft[key]); });
+      renderProject(); showToast('Черновик открыт');
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove'; remove.textContent = '×';
+    remove.setAttribute('aria-label', `Удалить черновик ${i + 1}, ${size}`);
+    remove.addEventListener('click', () => {
+      const before = drafts;
+      if (!setDrafts(drafts.filter(item => item !== draft))) return;
+      ($('draftList').querySelectorAll('.remove')[Math.min(i, drafts.length - 1)] || $('showDrafts')).focus();
+      showToast('Черновик удалён', () => { if (setDrafts(before)) showToast('Черновик возвращён', null); });
+    });
+    card.append(open, remove); return card;
+  }));
+}
+$('showPresets').addEventListener('click', () => showPatternList('presets'));
+$('showDrafts').addEventListener('click', () => showPatternList('drafts'));
+$('saveDraft').addEventListener('click', () => {
+  const draft = structuredClone(Object.fromEntries(drawingKeys.map(key => [key, state[key]])));
+  if (draft.cells.every(row => row.every(cell => cell === 0))) { showToast('Рисунок пустой, сохранять нечего', null); return; }
+  showPatternList('drafts');
+  const same = drafts.findIndex(item => ['cells','colors'].every(key => JSON.stringify(item[key]) === JSON.stringify(draft[key])));
+  if (same >= 0) { showToast(`Этот рисунок уже есть: черновик ${same + 1}`, null); return; }
+  const before = drafts;
+  if (!setDrafts([draft, ...drafts])) return;
+  $('draftList').scrollLeft = 0;
+  showToast('Рисунок сохранён в черновики', () => { if (setDrafts(before)) showToast('Черновик убран', null); });
 });
-$('undoPattern').addEventListener('click', () => {
+renderDrafts();
+function undoLast() {
   const previous = patternHistory.pop();
   if (!previous) return;
+  if (previous.values) {
+    Object.assign(state, previous.values); renderProject();
+    showToast(previous.undone, null);
+    return;
+  }
   Object.assign(state, previous);
   $('patternCols').value = state.patternCols; $('patternRows').value = state.patternRows;
   showSizeError();
   updatePatternControls(); renderGrid(); renderPreview(); renderCalculations(); save();
-});
+}
+$('undoPattern').addEventListener('click', undoLast);
 // Key codes, not characters: shortcuts work in any keyboard layout.
 document.addEventListener('keydown', e => {
   // Text fields keep their digits and the browser's own undo.
   if (e.shiftKey || e.altKey || e.target.matches('select, input:not([type=range]):not([type=radio]):not([type=color])')) return;
-  const command = e.ctrlKey || e.metaKey, color = e.code.match(/^(?:Digit|Numpad)([1-4])$/);
-  if (command && e.code === 'KeyZ') { e.preventDefault(); $('undoPattern').click(); }
-  if (!command && color) { e.preventDefault(); selectColor(color[1] - 1); }
+  const command = e.ctrlKey || e.metaKey, color = e.code.match(/^(?:Digit|Numpad)([1-9])$/)?.[1];
+  if (command && e.code === 'KeyZ') { e.preventDefault(); (toastUndo || undoLast)(); }
+  if (!command && color <= state.colors.length) { e.preventDefault(); selectColor(color - 1); }
 });
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('undoKey').textContent = '⌘Z';
-$('reset').addEventListener('click', () => { if (state.patternLocked || !confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; patternHistory.length = 0; setFields(); syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
+function renderProject() {
+  setFields(); syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save();
+}
+$('reset').addEventListener('click', () => {
+  rememberValues('Прежний проект возвращён');
+  state = {...defaults, colors: [...defaults.colors], cells: example(defaults.patternCols, defaults.patternRows)};
+  active = 1; renderProject();
+  showToast('Создан новый проект');
+});
+$('toastUndo').addEventListener('click', () => toastUndo?.());
 setFields(); syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();

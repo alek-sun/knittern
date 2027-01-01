@@ -15,12 +15,14 @@ document.getElementById('app').onload = function() {
     };
     const rows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
     const foreground = () => {
-      const path = d.querySelector('#hatPatternRow0 path[fill="#344f57"]');
+      const path = d.querySelector('#hatPatternRow0 path[fill="#0b2545"]');
       return path ? (path.getAttribute('d').match(/M/g) || []).length : 0;
     };
+    // Without motion the hat turns at once.
+    w.matchMedia = () => ({matches: true});
     let saved;
     w.Storage.prototype.setItem = (key, value) => { saved = JSON.parse(value); };
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     d.querySelector('input[name=patternPreset][value=vertical]').click();
     const drawing = [...el('grid').children].map(cell => cell.style.backgroundColor).join(';');
@@ -54,10 +56,9 @@ document.getElementById('app').onload = function() {
     input('patternOffset', '4');
     input('repeatHeight', '2');
     input('repeatWidth', '1');
-    el('patternLock').click();
     input('patternOffset', '5');
-    assert(saved.patternLocked && saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1, 'Placement was not saved');
-    assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Locked drawing changed');
+    assert(saved.patternOffset === 5 && saved.repeatHeight === 2 && saved.repeatWidth === 1, 'Placement was not saved');
+    assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Placement changed the drawing');
 
     localStorage.setItem('petelka-project-v1', JSON.stringify(saved));
     const restored = document.createElement('iframe');
@@ -69,8 +70,7 @@ document.getElementById('app').onload = function() {
         assert(doc.getElementById('repeatHeight').value === '2' && doc.getElementById('repeatWidth').value === '1', 'Repeats not restored');
         assert(doc.querySelectorAll('#hat g[clip-path] use').length === 24, 'Restored placement not rendered');
         assert(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, 'Mobile layout overflows horizontally');
-        restored.contentWindow.confirm = () => true;
-        doc.getElementById('patternLock').click();
+        restored.contentWindow.confirm = () => { throw new Error('Unexpected confirmation'); };
         doc.getElementById('reset').click();
         assert(doc.getElementById('patternOffset').value === '0' && doc.getElementById('repeatHeight').value === '' && doc.getElementById('repeatWidth').value === '', 'New project retains old placement');
         document.getElementById('result').textContent = 'PASS';

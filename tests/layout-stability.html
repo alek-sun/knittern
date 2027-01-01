@@ -13,9 +13,9 @@ document.getElementById('app').onload = function() {
     el(id).dispatchEvent(new w.Event('change'));
   };
   w.Storage.prototype.setItem = () => {};
-  w.confirm = () => true;
+  w.confirm = () => { throw new Error('Unexpected confirmation'); };
   el('reset').click();
-  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','patternLock','clear','hat','previewRotation','repeats','rowRepeats','fitNotice'];
+  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','saveDraft','clear','hat','previewRotation','repeats','rowRepeats','fitNotice'];
   const places = () => watched.map(id => { const box = el(id).getBoundingClientRect(); return [box.top, id === 'repeats' || id === 'rowRepeats' ? 0 : box.left]; });
   const steps = [
     ['headCircumference', '55'], ['headCircumference', '60'], ['headCircumference', '500'], ['headCircumference', ''], ['headCircumference', '56'],
@@ -29,9 +29,9 @@ document.getElementById('app').onload = function() {
   const results = () => ['calculatedStitches', 'repeatSuggestions', 'stitchSuggestions', 'rowRepeats', 'fitNotice', 'hat'].map(id => el(id).innerHTML);
   const seen = results().map(text => new Set([text]));
   if (!el('hat').innerHTML || !el('repeatSuggestions').childElementCount) jumps.push('the page did not render');
-  steps.push(['patternLock'], ['patternLock']);
+  steps.push(['saveDraft'], ['showPresets']);
   steps.forEach(([id, value]) => {
-    if (id === 'patternLock') el(id).click(); else input(id, value);
+    if (value === undefined) el(id).click(); else input(id, value);
     results().forEach((text, i) => seen[i].add(text));
     places().forEach((place, i) => {
       const shift = Math.max(Math.abs(place[0] - start[i][0]), Math.abs(place[1] - start[i][1]));

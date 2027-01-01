@@ -1,0 +1,93 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Drafts, yarn colours and undo test</title>
+<pre id="result">RUNNING</pre>
+<script>
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const load = () => new Promise(resolve => {
+  document.querySelector('iframe')?.remove();
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:1440px;height:900px';
+  frame.onload = () => resolve(frame.contentWindow);
+  frame.src = '../'; document.body.append(frame);
+});
+(async () => {
+  try {
+    localStorage.clear();
+    let w = await load(), d = w.document;
+    const el = id => d.getElementById(id);
+    const get = name => JSON.parse(w.eval(`JSON.stringify(state.${name})`));
+    const cells = () => JSON.stringify(get('cells'));
+    const shown = () => el('toast').classList.contains('shown') && !el('toast').inert;
+    const undoable = () => shown() && !el('toastUndo').hidden;
+    const input = (id, value) => { el(id).value = value; ['input', 'change'].forEach(type => el(id).dispatchEvent(new w.Event(type))); };
+    const key = (code, options = {}) => d.body.dispatchEvent(new w.KeyboardEvent('keydown', {code, bubbles: true, cancelable: true, ...options}));
+    const draftCards = () => [...d.querySelectorAll('#draftList .draft')];
+
+    // A new project starts without a question and comes back whole.
+    input('headCircumference', '60'); el('grid').children[0].click();
+    const before = w.eval('JSON.stringify(state)');
+    el('reset').click();
+    assert(el('headCircumference').value === '56' && undoable(), 'New project offers no undo');
+    el('toastUndo').click();
+    assert(w.eval('JSON.stringify(state)') === before && el('headCircumference').value === '60', 'New project was not undone');
+    el('clear').click();
+    assert(undoable(), 'Clearing offers no undo');
+    key('KeyZ', {ctrlKey: true});
+    assert(w.eval('JSON.stringify(state)') === before, 'Clearing was not undone');
+
+    // Colours
+    assert(d.querySelectorAll('.swatch').length === 4, 'Four colours at the start');
+    for (let count = 5; count <= 9; count++) {
+      el('addColor').click();
+      assert(d.querySelectorAll('.swatch').length === count && get('colors').length === count && el('colorEditor').matches(':popover-open'), `Colour ${count}`);
+    }
+    assert(el('addColor').hidden && new Set(get('colors')).size === 9, 'More than nine colours or repeated ones');
+    key('Digit9');
+    el('grid').children[1].click();
+    assert(get('cells')[0][1] === 8, 'Ninth colour does not paint');
+    input('colorHue', '120');
+    assert(d.querySelectorAll('.swatch')[8].getAttribute('aria-label').includes('цвет 9') && get('colors')[8] !== '#2ec4b6', 'Ninth colour does not change');
+    const nine = cells();
+    d.querySelectorAll('.swatch')[4].click(); el('removeColor').click();
+    assert(get('colors').length === 8 && get('cells')[0][1] === 7 && undoable(), 'Removing a colour did not move the later ones');
+    d.querySelectorAll('.swatch')[7].click(); el('removeColor').click();
+    assert(get('colors').length === 7 && get('cells')[0][1] === 0, 'Cells of the removed colour must become background');
+    el('undoPattern').click(); el('undoPattern').click();
+    assert(get('colors').length === 9 && cells() === nine, 'Removed colours were not returned');
+
+    // Drafts
+    assert(el('draftList').hidden && !el('draftCount').textContent, 'No drafts at the start');
+    el('saveDraft').click();
+    assert(draftCards().length === 1 && !el('draftList').hidden && undoable(), 'Draft was not saved');
+    const colors = JSON.stringify(get('colors'));
+    el('saveDraft').click();
+    assert(draftCards().length === 1 && shown() && el('toastUndo').hidden, 'The same drawing was saved twice');
+    el('reset').click(); input('patternCols', '8');
+    const fresh = w.eval('JSON.stringify(state)');
+    draftCards()[0].querySelector('.preset-content').click();
+    assert(cells() === nine && JSON.stringify(get('colors')) === colors && el('patternCols').value === '16' && d.querySelectorAll('.swatch').length === 9, 'Draft was not opened');
+    el('toastUndo').click();
+    assert(w.eval('JSON.stringify(state)') === fresh && d.querySelectorAll('.swatch').length === 4, 'Opening a draft was not undone');
+    draftCards()[0].querySelector('.remove').click();
+    assert(!draftCards().length && undoable(), 'Draft was not removed');
+    key('KeyZ', {metaKey: true});
+    assert(draftCards().length === 1 && w.eval('JSON.stringify(state)') === fresh, 'Undo must return the draft and leave the drawing');
+    el('clear').click(); el('saveDraft').click();
+    assert(draftCards().length === 1 && el('toastUndo').hidden, 'Empty drawing was saved');
+
+    w = await load(); d = w.document;
+    assert(draftCards().length === 1, 'Drafts were not remembered');
+    draftCards()[0].querySelector('.preset-content').click();
+    w = await load(); d = w.document;
+    assert(cells() === nine && d.querySelectorAll('.swatch').length === 9 && !el('saved').classList.contains('problem'), 'Project with nine colours was not restored');
+    localStorage.setItem('knittern-drafts', JSON.stringify([{cells: 1}, null, {...JSON.parse(localStorage.getItem('knittern-drafts'))[0], colors: ['#000000']}]));
+    w = await load(); d = w.document;
+    assert(!draftCards().length, 'Damaged drafts were shown');
+    localStorage.clear();
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+})();
+</script>

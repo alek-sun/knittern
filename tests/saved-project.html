@@ -22,7 +22,6 @@ function load(raw) {
       resolve({
         value: id => d.getElementById(id).value,
         message: d.getElementById('saved').textContent,
-        locked: d.getElementById('patternLock').getAttribute('aria-pressed') === 'true',
         cells: d.getElementById('grid').children.length,
         hat: d.getElementById('hat').childElementCount
       });
@@ -34,7 +33,7 @@ function load(raw) {
 (async () => {
   let app = await load(JSON.stringify(good));
   fields.forEach(id => assert(app.value(id) === String(good[id]), `Valid ${id} changed: ${app.value(id)}`));
-  assert(app.locked && app.message.includes('Сохраняется'), 'Valid project reported as damaged');
+  assert(app.message.includes('Сохраняется'), 'Valid project reported as damaged');
 
   const old = {...good};
   ['stitches', 'hatHeight', 'heightSource', 'brimHeight', 'patternOffset', 'repeatHeight', 'gaugeStitches'].forEach(key => delete old[key]);
@@ -63,7 +62,7 @@ function load(raw) {
     app = await load(JSON.stringify({...good, [key]: bad[key]}));
     assert(app.value(key) === (fallback[key] ?? ''), `Damaged ${key} kept: ${app.value(key)}`);
     fields.filter(id => id !== key).forEach(id => assert(app.value(id) === String(good[id]), `Damaged ${key} changed ${id}`));
-    assert(app.message.includes('повреждена') && app.locked && app.cells === 4 && app.hat > 0, `Damaged ${key}: project state`);
+    assert(app.message.includes('повреждена') && app.cells === 4 && app.hat > 0, `Damaged ${key}: project state`);
   }
 
   for (const raw of ['{', '5', JSON.stringify({...good, cells: [[0, 9], [0, 0]]})]) {

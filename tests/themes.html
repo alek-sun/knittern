@@ -34,7 +34,7 @@ const contrast = (a, b) => { const [hi, lo] = [light(a), light(b)].sort((x, y) =
     });
     assert(seen.size === options.length, 'Two schemes look the same');
     const colors = w.eval('JSON.stringify(state.colors)');
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     d.getElementById('reset').click();
     assert(root().dataset.theme === 'night', 'New project reset the scheme');
     w = await load(); d = w.document;

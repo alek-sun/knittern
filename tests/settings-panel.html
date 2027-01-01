@@ -4,7 +4,7 @@
 <pre id="result">RUNNING</pre>
 <iframe id="app" src="../" style="width:1440px;height:900px"></iframe>
 <script>
-document.getElementById('app').onload = function() {
+document.getElementById('app').onload = async function() {
   try {
     const w = this.contentWindow, d = this.contentDocument;
     const el = id => d.getElementById(id);
@@ -12,7 +12,7 @@ document.getElementById('app').onload = function() {
     const input = (id, value, type = 'input') => { el(id).value = value; el(id).dispatchEvent(new w.Event(type)); };
     const shown = id => el(id).getClientRects().length > 0;
     w.Storage.prototype.setItem = () => {};
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     const panel = d.querySelector('.settings'), scroll = d.querySelector('.settings-scroll');
     const settings = ['headCircumference','stretch','hatHeight','hatRows','brim','brimHeight','gaugeStitches','gaugeRows','swatchNeedle','needleSize','patternCols','patternRows','yarnSearch','patternOffset','repeatHeight','repeatWidth','stitches','hatStyle','maker','yarn','composition','length','weight'];
@@ -43,6 +43,7 @@ document.getElementById('app').onload = function() {
       el(id).focus();
       assert(el('fieldHelp').scrollHeight <= el('fieldHelp').clientHeight, `${id} hint is cut off`);
     });
+    assert([...el('helpLegend').children].every(item => item.getBoundingClientRect().right <= panel.getBoundingClientRect().right - 20), 'Highlight legend is cut off');
     d.activeElement.blur();
     assert(el('fieldHelp').textContent.startsWith('Выберите поле'), 'Hint stays after leaving the field');
 
@@ -91,6 +92,7 @@ document.getElementById('app').onload = function() {
     assert(!shown('brimHeight'), 'Brim height stays visible');
 
     d.querySelector('.advanced-settings').open = true;
+    await new Promise(resolve => setTimeout(resolve, 600));
     assert(scroll.scrollHeight > scroll.clientHeight && panel.getBoundingClientRect().bottom <= 900, 'Open panel must scroll inside');
     document.getElementById('result').textContent = 'PASS';
   } catch (error) {

@@ -16,7 +16,7 @@ document.getElementById('app').onload = function() {
     const close = (actual, expected) => Math.abs(actual - expected) < 0.001;
     let saved;
     w.Storage.prototype.setItem = (key, value) => { saved = JSON.parse(value); };
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     const hat = el('hat');
     const rows = () => [...hat.querySelectorAll('g[clip-path] use')];

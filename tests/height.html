@@ -17,7 +17,7 @@ document.getElementById('app').onload = function() {
     w.Storage.prototype.setItem = function(key, value) {
       if (key === 'petelka-project-v1') saved = JSON.parse(value);
     };
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     assert(el('hatHeight').value === '20' && el('hatRows').value === '60', 'Wrong defaults');
     input('brim', 'no');

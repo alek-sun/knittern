@@ -31,8 +31,7 @@ document.getElementById('app').onload = async function() {
       await new Promise(resolve => setTimeout(resolve, 200));
     };
     w.Storage.prototype.setItem = () => {};
-    w.confirm = () => true;
-    if (el('patternLock').getAttribute('aria-pressed') === 'true') el('patternLock').click();
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
 
     el('headCircumference').focus();

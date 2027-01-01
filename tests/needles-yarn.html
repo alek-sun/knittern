@@ -12,7 +12,7 @@ document.getElementById('app').onload = function() {
     const input = (id, value) => { el(id).value = value; el(id).dispatchEvent(new w.Event('input')); el(id).dispatchEvent(new w.Event('change')); };
     const text = id => el(id).textContent.replace(/\u00a0/g, ' ');
     w.Storage.prototype.setItem = () => {};
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
 
     const results = () => [text('calculatedStitches'), text('circumference'), text('height')].join(' ');

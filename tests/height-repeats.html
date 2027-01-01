@@ -17,7 +17,7 @@ document.getElementById('app').onload = function() {
     const choose = size => [...el('rowRepeatSuggestions').querySelectorAll('button')].find(button => button.textContent === String(size)).click();
     const previewRows = () => [...el('hat').querySelectorAll('g[clip-path] use')];
     w.Storage.prototype.setItem = function() {};
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
 
     assert(sizes().join(',') === '3,5,9,15', 'Expected divisors for 45 rows above brim');
@@ -70,12 +70,8 @@ document.getElementById('app').onload = function() {
     input('brim', 'no');
     input('hatRows', '60');
     d.querySelector('input[name=patternPreset][value=star]').click();
-    el('patternLock').click();
     choose(2);
-    assert(el('patternRows').value === '9' && el('gridError').textContent.includes('защит'), 'Locked drawing was cropped');
-    el('patternLock').click();
-    choose(2);
-    assert(el('patternRows').value === '2' && el('rowRepeats').textContent === '30 повторов', 'Unlocked resize');
+    assert(el('patternRows').value === '2' && el('rowRepeats').textContent === '30 повторов', 'Resize by a suggestion');
     el('undoPattern').click();
     assert(el('patternRows').value === '9', 'Undo repeat-height change');
 

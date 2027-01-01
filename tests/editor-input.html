@@ -13,7 +13,7 @@ document.getElementById('app').onload = function() {
     const key = (target, code, options = {}) => target.dispatchEvent(new w.KeyboardEvent('keydown', {key: code, code, bubbles: true, cancelable: true, ...options}));
     const cell = (x, y) => d.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
     w.Storage.prototype.setItem = () => {};
-    w.confirm = () => true;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
     el('reset').click();
     el('clear').click();
 
@@ -30,9 +30,9 @@ document.getElementById('app').onload = function() {
     key(d.activeElement, 'Home'); key(d.activeElement, 'ArrowLeft');
     assert(d.activeElement === cell(0, 1), 'Grid edge');
     d.activeElement.click();
-    assert(cell(0, 1).getAttribute('aria-label') === 'Ряд 11, петля 1, цвет 2, тёмно-бирюзовый', `Cell label: ${cell(0, 1).getAttribute('aria-label')}`);
+    assert(cell(0, 1).getAttribute('aria-label') === 'Ряд 11, петля 1, цвет 2, тёмно-синий', `Cell label: ${cell(0, 1).getAttribute('aria-label')}`);
     key(d.activeElement, 'KeyZ', {key: 'я', ctrlKey: true});
-    assert(cell(0, 1).getAttribute('aria-label').includes('цвет 1, кремовый') && d.activeElement === cell(0, 1), 'Keyboard undo');
+    assert(cell(0, 1).getAttribute('aria-label').includes('цвет 1, белый') && d.activeElement === cell(0, 1), 'Keyboard undo');
     const chosen = () => [...d.querySelectorAll('.swatch')].findIndex(swatch => swatch.getAttribute('aria-pressed') === 'true') + 1;
     key(d.activeElement, 'Digit3', {key: '3'});
     assert(chosen() === 3 && d.querySelectorAll('.swatch.selected').length === 1 && d.activeElement === cell(0, 1), 'Color key');
