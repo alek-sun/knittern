@@ -276,7 +276,16 @@ function colorName(hex) {
 function colorLabel(index) { return `цвет ${index + 1}, ${colorName(state.colors[index])}`; }
 function labelSwatch(swatch, picker, index) {
   swatch.setAttribute('aria-label', `Рисовать: ${colorLabel(index)}`); swatch.title = colorName(state.colors[index]);
+  const [r, g, b] = [1, 3, 5].map(at => parseInt(state.colors[index].slice(at, at + 2), 16));
+  swatch.style.color = r * .299 + g * .587 + b * .114 > 140 ? '#22374a' : '#fff';
   picker.setAttribute('aria-label', `Изменить оттенок: ${colorLabel(index)}`);
+}
+function selectColor(index) {
+  active = index;
+  document.querySelectorAll('.swatch').forEach((swatch, i) => {
+    swatch.classList.toggle('selected', i === active);
+    swatch.setAttribute('aria-pressed', String(i === active));
+  });
 }
 function renderPalette() {
   const palette = $('palette'); palette.replaceChildren();
@@ -284,15 +293,12 @@ function renderPalette() {
     const swatch = document.createElement('button');
     swatch.type = 'button'; swatch.className = 'swatch' + (i === active ? ' selected' : '');
     swatch.style.background = color; swatch.setAttribute('aria-pressed', String(i === active));
-    swatch.addEventListener('click', () => { active = i; renderPalette(); });
+    swatch.textContent = i + 1; swatch.setAttribute('aria-keyshortcuts', i + 1);
+    swatch.addEventListener('click', () => selectColor(i));
     const picker = document.createElement('input'); picker.type = 'color'; picker.value = color; labelSwatch(swatch, picker, i);
     picker.addEventListener('click', e => e.stopPropagation());
     picker.addEventListener('input', () => {
-      state.colors[i] = picker.value; active = i;
-      palette.querySelectorAll('.swatch').forEach((item, index) => {
-        item.classList.toggle('selected', index === active);
-        item.setAttribute('aria-pressed', String(index === active));
-      });
+      state.colors[i] = picker.value; selectColor(i);
       renderGrid(); renderPreview(); save(); swatch.style.background = picker.value; labelSwatch(swatch, picker, i);
     });
     const group = document.createElement('div'); group.className = 'color-group'; group.append(swatch, picker); palette.append(group);
@@ -843,11 +849,14 @@ $('undoPattern').addEventListener('click', () => {
   showSizeError();
   updatePatternControls(); renderGrid(); renderPreview(); renderCalculations(); save();
 });
+// Key codes, not characters: shortcuts work in any keyboard layout.
 document.addEventListener('keydown', e => {
-  if (e.code !== 'KeyZ' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-  // Text fields keep the browser's own undo.
-  if (e.target.matches('select, input:not([type=range]):not([type=radio]):not([type=color])')) return;
-  e.preventDefault(); $('undoPattern').click();
+  // Text fields keep their digits and the browser's own undo.
+  if (e.shiftKey || e.altKey || e.target.matches('select, input:not([type=range]):not([type=radio]):not([type=color])')) return;
+  const command = e.ctrlKey || e.metaKey, color = e.code.match(/^(?:Digit|Numpad)([1-4])$/);
+  if (command && e.code === 'KeyZ') { e.preventDefault(); $('undoPattern').click(); }
+  if (!command && color) { e.preventDefault(); selectColor(color[1] - 1); }
 });
+if (/Mac|iPhone|iPad/.test(navigator.platform)) $('undoKey').textContent = '⌘Z';
 $('reset').addEventListener('click', () => { if (state.patternLocked || !confirm('Начать новый проект? Текущий рисунок и данные будут заменены.')) return; state = {...defaults, colors:[...defaults.colors], cells:example(defaults.patternCols, defaults.patternRows)}; active = 1; patternHistory.length = 0; setFields(); syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save(); });
 setFields(); syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
