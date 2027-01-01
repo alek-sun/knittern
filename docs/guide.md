@@ -25,7 +25,7 @@ Type a brand or a name into **Yarn**, for example `drops air`, and choose a line
 
 ![Yarn search](assets/yarn-search.png)
 
-Treat the label as a starting point: knit a swatch and correct the numbers. If your yarn is not among the 65 in the list, enter the gauge and needles yourself.
+Treat the label as a starting point: knit a swatch and correct the numbers. If your yarn is not among the 171 in the list, enter the gauge and needles yourself.
 
 ### Needles
 

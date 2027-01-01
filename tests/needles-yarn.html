@@ -43,7 +43,7 @@ document.getElementById('app').onload = function() {
     const search = value => { field.focus(); field.value = value; field.dispatchEvent(new w.Event('input')); };
     const key = name => field.dispatchEvent(new w.KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true}));
     search('air');
-    assert(options().join() === 'DROPS Air' && list.matches(':popover-open') && field.getAttribute('aria-expanded') === 'true', `Search by name: ${options()}`);
+    assert(options()[0] === 'DROPS Air' && list.matches(':popover-open') && field.getAttribute('aria-expanded') === 'true', `Search by name: ${options()}`);
     search('merino drops');
     assert(options().length === 4 && options().every(name => name.startsWith('DROPS')), `Words in any order: ${options()}`);
     search('дропс');

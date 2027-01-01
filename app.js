@@ -22,8 +22,35 @@ const presets = [
   ['dots', 'Dots'], ['stripes', 'Stripes'], ['vertical', 'Columns'],
   ['diagonal', 'Diagonal'], ['cross', 'Crosses'], ['heart', 'Hearts'],
   ['snowflake', 'Snowflake'], ['star', 'Star'], ['leaf', 'Leaf'], ['fir', 'Fir'],
-  ['flower', 'Flower'], ['braid', 'Braid'], ['waves', 'Waves'], ['rosette', 'Rosette']
+  ['flower', 'Flower'], ['braid', 'Braid'], ['waves', 'Waves'], ['rosette', 'Rosette'],
+  ['selbu', 'Nordic star'], ['deer', 'Reindeer'], ['mountains', 'Mountains'], ['tulip', 'Tulip'], ['mushroom', 'Mushroom'],
+  ['cat', 'Cat'], ['paw', 'Paw'], ['anchor', 'Anchor'], ['seeds', 'Seeds'], ['houndstooth', 'Houndstooth'],
+  ['key', 'Greek key'], ['argyle', 'Argyle'], ['triangles', 'Triangles']
 ];
+// Motifs drawn cell by cell: # is color 2, o is color 3.
+const motifs = {
+  selbu: ['..#....#..', '..##..##..', '##.####.##', '.##.##.##.', '..##..##..', '..##..##..', '.##.##.##.', '##.####.##', '..##..##..', '..#....#..'],
+  deer: ['..#.#..#........', '..#.#.##........', '...###.#........', '.....###........', '...####.........', '..#####.......#.',
+    '....###########.', '....##########..', '....##########..', '....##.....###..', '....#.#....#.#..', '....#.#....#.#..'],
+  mountains: ['................', '....oo..........', '...oooo.........', '..oo#ooo........', '..#######..oo...', '.########.oooo..',
+    '.#########o##oo.', '################', '################', '################', '................', '................'],
+  tulip: ['....#..##..#....', '....##.##.##....', '....########....', '....########....', '.....######.....', '......####......',
+    '.......oo.......', '..oo...oo...oo..', '...oo..oo..oo...', '....oo.oo.oo....', '.....oooooo.....', '.......oo.......'],
+  mushroom: ['.....oooooo.....', '...oooo..oooo...', '..oo..oooooooo..', '..oo..oooo..oo..', '.ooooooooo..ooo.', '.oooooooooooooo.',
+    '......#..#......', '......#..#......', '......#..#......', '.....#....#.....', '.....######.....', '................'],
+  cat: ['..#..........#..', '..##........##..', '..####....####..', '..############..', '.##############.', '.###..####..###.',
+    '.###..####..###.', '.##############.', '.######oo######.', '..####.##.####..', '...##########...', '................'],
+  paw: ['....##....##....', '....##....##....', '.##.##....##.##.', '.##..........##.', '.##...####...##.', '.....######.....',
+    '....########....', '...##########...', '...##########...', '....###..###....', '................', '................'],
+  anchor: ['.......##.......', '......#..#......', '.......##.......', '.....######.....', '.......##.......', '.......##.......',
+    '.#.....##.....#.', '###....##....###', '.##....##....##.', '..###..##..###..', '....########....', '......####......']
+};
+// Small tiles: a whole number of them fills the repeat, so the edges always meet.
+const tiles = {
+  seeds: ['#...', '....', '..#.', '....'],
+  houndstooth: ['.#..', '.###', '###.', '..#.'],
+  key: ['........', '#####.', '#...#.', '#.#.#.', '#.###.', '#.....', '######', '........'].map(row => row.slice(0, 6))
+};
 const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','swatchNeedle','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
 const MIN_COLORS = 4, MAX_COLORS = 9;
 function drawingValid(saved) {
@@ -951,8 +978,20 @@ $('yarnList').addEventListener('mousedown', e => e.preventDefault());
 document.querySelector('.settings-scroll').addEventListener('scroll', closeYarns);
 window.addEventListener('resize', closeYarns);
 ['maker','yarn'].forEach(id => $(id).addEventListener('input', showYarn));
+// A motif keeps its shape in the middle of a larger repeat and is squeezed into a smaller one.
+function drawImage(kind, cols, rows) {
+  const image = motifs[kind] || tiles[kind], width = image[0].length, height = image.length;
+  const scale = motifs[kind] && kind !== 'mountains' ? Math.floor(Math.min(cols / width, rows / height)) : 0;
+  const left = Math.floor((cols - width * scale) / 2), top = Math.floor((rows - height * scale) / 2);
+  const across = tiles[kind] ? Math.max(1, Math.floor(cols / width)) : 1, upward = tiles[kind] ? Math.max(1, Math.floor(rows / height)) : 1;
+  const squeeze = (i, size, count, length) => Math.floor((i + 0.5) / size * count % 1 * length);
+  return Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
+    const mark = scale ? image[Math.floor((y - top) / scale)]?.[Math.floor((x - left) / scale)] : image[squeeze(y, rows, upward, height)][squeeze(x, cols, across, width)];
+    return Math.max(0, '.#o'.indexOf(mark));
+  }));
+}
 function generatePattern(kind, cols, rows) {
-  const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
+  const cells = motifs[kind] || tiles[kind] ? drawImage(kind, cols, rows) : Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;
     if (kind === 'zigzag') {
       const wave = (1 - Math.abs(2 * ((x + 0.5) / cols) - 1)) * (rows - 1);
@@ -995,6 +1034,11 @@ function generatePattern(kind, cols, rows) {
       if (Math.abs(nx - curve) < 0.17) return 1;
       return Math.abs(nx + curve) < 0.17 ? 2 : 0;
     }
+    if (kind === 'argyle') {
+      if (Math.abs(nx) + Math.abs(ny) < 0.8) return Math.abs(Math.abs(nx) - Math.abs(ny)) < 1.5 / cols ? 2 : 1;
+      return Math.abs(Math.abs(nx) - Math.abs(ny)) < 1.5 / cols ? 2 : 0;
+    }
+    if (kind === 'triangles') return Math.abs(nx) < (ny + 1) / 2 ? 1 : 0;
     if (kind === 'waves') return Math.abs(ny - 0.45 * Math.sin(nx * Math.PI)) < 0.18 ? 1 : 0;
     if (kind === 'rosette') {
       if (radius < 0.18) return 2;

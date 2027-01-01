@@ -49,7 +49,7 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 <img src="docs/assets/yarn-search.png" width="400" align="right" alt="Searching for merino yarns; each result shows needles and gauge">
 
-- 65 yarns from DROPS, Alize, Gazzal, Nako, YarnArt, Pekhorka, Troitskaya, and Rowan
+- 171 yarns from 28 brands, including DROPS, Scheepjes, Lana Grossa, Lang Yarns, Katia, Schachenmayr, Regia, Opal, Istex Lopi, Rowan, Stylecraft, King Cole, Sirdar, Alize, and YarnArt
 - Picking one fills in the needles and the 10 × 10 cm gauge from the label
 
 <br clear="both">
@@ -59,7 +59,7 @@ It is a static web page: no build, no account, no server. Everything you make st
 <img src="docs/assets/editor.png" width="400" align="right" alt="The pattern editor with saved drafts, six yarn colors and the color window">
 
 - A grid of up to 32 × 24 stitches, drawn with the mouse or the keyboard
-- 17 ready patterns that adapt to the repeat size
+- 30 ready patterns that adapt to the repeat size
 - Four to nine yarn colors, on keys `1`–`9`
 - Drafts for drawings you want to keep aside
 - Undo instead of “Are you sure?”
