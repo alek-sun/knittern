@@ -13,12 +13,6 @@ function example(cols, rows) {
   return cells;
 }
 let state = {...defaults, colors: [...defaults.colors], cells: example(defaults.patternCols, defaults.patternRows)};
-try {
-  const saved = JSON.parse(localStorage.getItem(STORAGE));
-  if (saved && Array.isArray(saved.cells) && Array.isArray(saved.colors) && saved.colors.length === 4 && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && Number.isInteger(saved.patternCols) && saved.patternCols >= 2 && saved.patternCols <= 32 && Number.isInteger(saved.patternRows) && saved.patternRows >= 2 && saved.patternRows <= 24 && saved.cells.length === saved.patternRows && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < 4))) {
-    state = {...state, hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', ...saved};
-  }
-} catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
 let active = 1, drawing = false, strokeRecorded = false;
 const patternHistory = [];
 const presets = [
@@ -28,9 +22,32 @@ const presets = [
   ['snowflake', 'Снежинка'], ['star', 'Звезда'], ['leaf', 'Лист'], ['fir', 'Ёлочка'],
   ['flower', 'Цветок'], ['braid', 'Плетёнка'], ['waves', 'Волны'], ['rosette', 'Розетка']
 ];
-if (!presets.some(([kind]) => kind === state.patternPreset)) state.patternPreset = '';
-state.patternLocked = state.patternLocked === true;
 const fields = ['stitches','hatRows','hatHeight','gaugeStitches','gaugeRows','headCircumference','needleSize','hatStyle','brim','brimHeight','stretch','patternCols','patternRows','patternOffset','repeatHeight','repeatWidth','maker','yarn','composition','length','weight'];
+// Field limits come from the inputs; setFields() later replaces the values probed here.
+function savedFieldValid(id, value) {
+  const el = $(id);
+  if (value === '') return id !== 'patternOffset';
+  if (el.tagName === 'SELECT') return [...el.options].some(option => option.value === value);
+  if (el.type === 'text') return typeof value === 'string' && value.length <= el.maxLength;
+  if (typeof value !== 'number') return false;
+  el.value = value;
+  return valid(id);
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE));
+  if (saved && Array.isArray(saved.cells) && Array.isArray(saved.colors) && saved.colors.length === 4 && saved.colors.every(c => /^#[0-9a-f]{6}$/i.test(c)) && Number.isInteger(saved.patternCols) && saved.patternCols >= 2 && saved.patternCols <= 32 && Number.isInteger(saved.patternRows) && saved.patternRows >= 2 && saved.patternRows <= 24 && saved.cells.length === saved.patternRows && saved.cells.every(row => Array.isArray(row) && row.length === saved.patternCols && row.every(n => Number.isInteger(n) && n >= 0 && n < 4))) {
+    Object.assign(state, {hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', colors: saved.colors, cells: saved.cells});
+    const present = fields.filter(id => Object.hasOwn(saved, id));
+    const accepted = present.filter(id => savedFieldValid(id, saved[id]));
+    accepted.forEach(id => { state[id] = saved[id]; });
+    if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
+    if (presets.some(([kind]) => kind === saved.patternPreset)) state.patternPreset = saved.patternPreset;
+    state.patternLocked = saved.patternLocked === true;
+    if (accepted.length < present.length) $('saved').textContent = 'Часть сохранённых настроек повреждена и сброшена. Проверьте мерки';
+  } else if (saved !== null) {
+    $('saved').textContent = 'Не удалось прочитать сохранённый проект';
+  }
+} catch (error) { $('saved').textContent = 'Не удалось прочитать сохранённый проект'; }
 function save() {
   try { localStorage.setItem(STORAGE, JSON.stringify(state)); $('saved').textContent = '● Сохраняется на этом устройстве'; }
   catch (error) { $('saved').textContent = 'Не удалось сохранить проект на устройстве'; }

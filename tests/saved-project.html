@@ -1,0 +1,63 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Saved project test</title>
+<pre id="result">RUNNING</pre>
+<script>
+const KEY = 'petelka-project-v1';
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const good = {
+  stitches: 100, hatRows: 66, hatHeight: 22, heightSource: 'cm', gaugeStitches: 20.5, gaugeRows: 30, headCircumference: 54.5,
+  needleSize: 3.5, hatStyle: 'high', brim: 'yes', brimHeight: 4, stretch: 8, patternCols: 2, patternRows: 2, patternPreset: '',
+  patternLocked: true, patternOffset: 3, repeatHeight: 2, repeatWidth: '', maker: 'Brand', yarn: 'Yarn', composition: '100% wool',
+  length: 200, weight: 50, colors: ['#111111', '#222222', '#333333', '#444444'], cells: [[0, 1], [2, 3]]
+};
+const fields = Object.keys(good).filter(key => !['heightSource', 'patternPreset', 'patternLocked', 'colors', 'cells'].includes(key));
+function load(raw) {
+  localStorage.setItem(KEY, raw);
+  return new Promise((resolve, reject) => {
+    const frame = document.createElement('iframe');
+    frame.onload = () => {
+      if (localStorage.getItem(KEY) !== raw) return reject(new Error('Loading overwrote the saved project'));
+      const d = frame.contentDocument;
+      resolve({
+        value: id => d.getElementById(id).value,
+        message: d.getElementById('saved').textContent,
+        locked: d.getElementById('patternLock').getAttribute('aria-pressed') === 'true',
+        cells: d.getElementById('grid').children.length,
+        hat: d.getElementById('hat').childElementCount
+      });
+    };
+    frame.src = '../';
+    document.body.append(frame);
+  });
+}
+(async () => {
+  let app = await load(JSON.stringify(good));
+  fields.forEach(id => assert(app.value(id) === String(good[id]), `Valid ${id} changed: ${app.value(id)}`));
+  assert(app.locked && app.message.includes('Сохраняется'), 'Valid project reported as damaged');
+
+  const old = {...good};
+  ['stitches', 'hatHeight', 'heightSource', 'brimHeight', 'patternOffset', 'repeatHeight', 'gaugeStitches'].forEach(key => delete old[key]);
+  app = await load(JSON.stringify(old));
+  assert(app.value('hatRows') === '66' && app.value('hatHeight') === '22' && app.value('gaugeStitches') === '' && app.value('brimHeight') === '5', 'Old project defaults');
+  assert(app.message.includes('Сохраняется'), 'Missing old fields reported as damage');
+
+  const bad = {
+    stitches: 5, gaugeStitches: '22', headCircumference: 999, needleSize: null, hatStyle: 'huge', brim: 'maybe', brimHeight: -1,
+    stretch: 7.5, patternOffset: '', repeatHeight: 0, repeatWidth: {}, maker: {a: 1}, yarn: 'x'.repeat(101), length: [5], weight: 1e9
+  };
+  const fallback = {stretch: '10', brimHeight: '5', patternOffset: '0'};
+  for (const key of Object.keys(bad)) {
+    app = await load(JSON.stringify({...good, [key]: bad[key]}));
+    assert(app.value(key) === (fallback[key] ?? ''), `Damaged ${key} kept: ${app.value(key)}`);
+    fields.filter(id => id !== key).forEach(id => assert(app.value(id) === String(good[id]), `Damaged ${key} changed ${id}`));
+    assert(app.message.includes('повреждена') && app.locked && app.cells === 4 && app.hat > 0, `Damaged ${key}: project state`);
+  }
+
+  for (const raw of ['{', '5', JSON.stringify({...good, cells: [[0, 9], [0, 0]]})]) {
+    app = await load(raw);
+    assert(app.message.includes('Не удалось прочитать') && app.cells === 192 && app.value('hatRows') === '60', `Unreadable project: ${raw.slice(0, 20)}`);
+  }
+  document.getElementById('result').textContent = 'PASS';
+})().catch(error => { document.getElementById('result').textContent = `FAIL: ${error.message}`; });
+</script>
