@@ -15,7 +15,7 @@ document.getElementById('app').onload = function() {
   w.Storage.prototype.setItem = () => {};
   w.confirm = () => true;
   el('reset').click();
-  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','patternLock','clear','hat','previewRotation','repeats','rowRepeats','summaryBrim','repeatNote','rowRepeatNote'];
+  const watched = ['headCircumference','stretch','hatHeight','hatRows','brim','gaugeStitches','gaugeRows','patternCols','patternRows','repeatSuggestions','stitchSuggestions','rowRepeatSuggestions','patternOffset','repeatHeight','repeatWidth','fieldHelp','circumference','height','undoPattern','patternLock','clear','hat','previewRotation','repeats','rowRepeats','summaryBrim','repeatNote','rowRepeatNote','brimNote','fitNotice','gridSize'];
   const places = () => watched.map(id => { const box = el(id).getBoundingClientRect(); return [box.top, id === 'repeats' || id === 'rowRepeats' || id === 'summaryBrim' ? 0 : box.left]; });
   const steps = [
     ['headCircumference', '55'], ['headCircumference', '60'], ['headCircumference', '500'], ['headCircumference', ''], ['headCircumference', '56'],
@@ -26,15 +26,23 @@ document.getElementById('app').onload = function() {
     ['patternOffset', '4'], ['patternOffset', '90'], ['repeatHeight', '20'], ['repeatWidth', '20'], ['repeatWidth', '0'], ['repeatWidth', ''], ['repeatHeight', ''], ['patternOffset', '0']
   ];
   const start = places(), jumps = [];
+  const results = () => ['calculatedStitches', 'repeatSuggestions', 'stitchSuggestions', 'rowRepeats', 'fitNotice', 'hat'].map(id => el(id).innerHTML);
+  const seen = results().map(text => new Set([text]));
+  if (!el('hat').innerHTML || !el('repeatSuggestions').childElementCount) jumps.push('the page did not render');
   steps.push(['patternLock'], ['patternLock']);
   steps.forEach(([id, value]) => {
     if (id === 'patternLock') el(id).click(); else input(id, value);
+    results().forEach((text, i) => seen[i].add(text));
     places().forEach((place, i) => {
       const shift = Math.max(Math.abs(place[0] - start[i][0]), Math.abs(place[1] - start[i][1]));
       if (shift > 0.5) jumps.push(`${id}=${value || 'empty'} moves ${watched[i]} by ${Math.round(shift)}px`);
     });
     const scroll = d.querySelector('.settings-scroll');
     if (scroll.scrollHeight > scroll.clientHeight + 1) jumps.push(`${id}=${value || 'empty'} makes the panel scroll`);
+    [...el('fitNotice').children, el('calculationNote'), el('repeatNote'), el('rowRepeatNote'), el('brimNote')].forEach(line => {
+      if (line.scrollWidth > line.clientWidth + 1) jumps.push(`${id}=${value || 'empty'} cuts off "${line.textContent}"`);
+    });
+    if (el('fitNotice').scrollHeight > el('fitNotice').clientHeight) jumps.push(`${id}=${value || 'empty'} overflows the fit notice`);
     ['repeatSuggestions', 'stitchSuggestions', 'rowRepeatSuggestions'].forEach(list => {
       const box = el(list).getBoundingClientRect();
       [...el(list).children].forEach(button => {
@@ -43,6 +51,7 @@ document.getElementById('app').onload = function() {
       });
     });
   });
+  seen.forEach((texts, i) => { if (texts.size < 3) jumps.push(`result ${i} does not react to changes`); });
   document.getElementById('result').textContent = jumps.length ? `FAIL: ${jumps.length} shifts\n${jumps.join('\n')}` : 'PASS';
 };
 </script>

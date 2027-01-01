@@ -21,17 +21,17 @@ document.getElementById('app').onload = function() {
     el('reset').click();
 
     assert(sizes().join(',') === '3,5,9,15', 'Expected divisors for 45 rows above brim');
-    assert(el('rowRepeats').textContent === '3 + 9 р.', 'Incorrect vertical remainder');
+    assert(el('rowRepeats').textContent === '3 повтора' && el('rowRepeatNote').textContent === '+ 9 лишних рядов сверху', 'Incorrect vertical remainder');
     assert(previewRows().length === 45, 'Preview does not use rows above brim');
     choose(9);
     assert(el('rowRepeatSuggestions').querySelector('[aria-pressed=true]').textContent === '9', 'Current size is not marked');
-    assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5', 'Choosing a repeat height');
-    assert(el('rowRepeatNote').textContent.includes('без остатка'), 'Missing full-repeat status');
+    assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5 повторов', 'Choosing a repeat height');
+    assert(el('rowRepeatNote').textContent.includes('Без остатка'), 'Missing full-repeat status');
 
     const stitchChoices = () => [...el('stitchSuggestions').querySelectorAll('button')];
     assert(stitchChoices().map(button => button.textContent).join('|') === '112 п. — 7 повторов|96 п. — 6 повторов', 'Nearest stitch counts');
     stitchChoices()[0].click();
-    assert(el('calculatedStitches').textContent === '112 п.' && el('repeats').textContent === '7', 'Nearest stitch count not applied');
+    assert(el('calculatedStitches').textContent === '112 п.' && el('repeats').textContent === '7 повторов', 'Nearest stitch count not applied');
     assert(stitchChoices().length === 0 && el('stitchNote').textContent.includes('ровно 7 повторов'), 'Exact count still offers alternatives');
     el('stitchesAuto').click();
     assert(el('stitches').value === '' && el('calculatedStitches').textContent === '111 п.', 'Calculation from measurements not restored');
@@ -51,7 +51,7 @@ document.getElementById('app').onload = function() {
     assert(sizes().join(',') === '2,3,4,5,6,10,12,15,20', 'Expected divisors for 60 rows without brim');
     input('hatRows', '47');
     assert(sizes().length === 0 && el('rowSuggestionNote').textContent.includes('Нет подходящих'), 'Prime row count');
-    assert(el('rowRepeats').textContent === '5 + 2 р.', 'Prime row count remainder');
+    assert(el('rowRepeats').textContent === '5 повторов' && el('rowRepeatNote').textContent === '+ 2 лишних ряда сверху', 'Prime row count remainder');
     input('hatRows', '');
     assert(sizes().length === 0 && el('rowRepeats').textContent === '—', 'Missing height must not use a preview fallback');
 
@@ -75,7 +75,7 @@ document.getElementById('app').onload = function() {
     assert(el('patternRows').value === '9' && el('gridError').textContent.includes('защит'), 'Locked drawing was cropped');
     el('patternLock').click();
     choose(2);
-    assert(el('patternRows').value === '2' && el('rowRepeats').textContent === '30', 'Unlocked resize');
+    assert(el('patternRows').value === '2' && el('rowRepeats').textContent === '30 повторов', 'Unlocked resize');
     el('undoPattern').click();
     assert(el('patternRows').value === '9', 'Undo repeat-height change');
 

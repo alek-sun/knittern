@@ -64,7 +64,24 @@ document.getElementById('app').onload = function() {
     input('hatHeight', '20');
     input('stitches', '112');
     assert(el('calculationNote').textContent.includes('вручную') && shown('stitchesAuto'), 'Manual stitches are not explained');
-    input('stitches', '');
+    const notice = () => [...el('fitNotice').children].map(line => line.textContent).join('|');
+    assert(notice() === 'Узор не укладывается: подберите размер слева|✓ По кругу: ровно 7 повторов|! В высоту: 9 лишних рядов — верхний повтор обрежется', 'Partly fitting pattern');
+    input('patternRows', '9', 'change');
+    assert(notice() === 'Узор укладывается ровно|✓ По кругу: ровно 7 повторов|✓ В высоту: ровно 5 повторов' && el('fitNotice').classList.contains('ok'), 'Fitting pattern');
+    input('repeatWidth', '20');
+    assert(notice().includes('задано 20 повторов, целиком помещается 7') && el('fitNotice').classList.contains('warn'), 'Too many repeats');
+    input('repeatWidth', '2');
+    assert(notice().includes('✓ По кругу: 2 повтора, дальше однотонно') && el('fitNotice').classList.contains('ok'), 'Chosen repeats');
+    input('repeatWidth', '0');
+    assert(notice() === 'Проверьте отступ и число повторов', 'Invalid placement');
+    input('repeatWidth', '');
+    input('patternRows', '12', 'change');
+    el('stitchesAuto').click();
+    assert(el('stitches').value === '' && notice().includes('! По кругу: 15 лишних петель — на стыке рисунок собьётся'), 'Return to measurements');
+    input('hatRows', '');
+    input('hatHeight', '');
+    assert(notice().startsWith('Узор не укладывается') && notice().includes('укажите высоту'), 'Unknown height');
+    input('hatHeight', '20');
     input('brim', 'no');
     assert(!shown('brimHeight'), 'Brim height stays visible');
 

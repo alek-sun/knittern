@@ -77,7 +77,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 | [`tests/pattern-editor.html`](../tests/pattern-editor.html) | Заготовки, изменение размеров, отмену и совместимость сохранений. |
 | [`tests/editor-input.html`](../tests/editor-input.html) | Управление сеткой с клавиатуры, названия цветов, ошибки у полей и статус сохранения. |
 | [`tests/pattern-placement.html`](../tests/pattern-placement.html) | Размещение и поворот узора, ограничения, сохранение и мобильную ширину. |
-| [`tests/parameter-relations.html`](../tests/parameter-relations.html) | Подсветку связанных полей и результатов, включая ручной ввод петель. |
+| [`tests/parameter-relations.html`](../tests/parameter-relations.html) | Подсветку исходных и пересчитанных значений, формулы и отметку изменений, включая ручной ввод петель. |
 | [`tests/saved-project.html`](../tests/saved-project.html) | Загрузку исправных, старых и повреждённых сохранений. |
 | [`tests/layout-stability.html`](../tests/layout-stability.html) | Что поля и результаты не сдвигаются при изменении параметров. |
 | [`tests/settings-panel.html`](../tests/settings-panel.html) | Панель настроек: высоту в окне 1440 × 900, пояснения, обрезку значений и подписей. |

@@ -34,8 +34,8 @@ document.getElementById('app').onload = function() {
     assert(el('rowSuggestionNote').textContent.includes('41 р.'), 'Height suggestions ignore offset');
     input('repeatHeight', '2');
     input('repeatWidth', '1');
-    assert(rows().length === 24 && el('rowRepeats').textContent === '2', 'Manual vertical repeats');
-    assert(el('repeats').textContent === '1' && foreground() === 8, 'Manual repeats around the hat');
+    assert(rows().length === 24 && el('rowRepeats').textContent === '2 повтора', 'Manual vertical repeats');
+    assert(el('repeats').textContent === '1 повтор' && foreground() === 8, 'Manual repeats around the hat');
     assert([...el('grid').children].map(cell => cell.style.backgroundColor).join(';') === drawing, 'Placement changed the drawing');
     input('previewRotation', '180');
     assert(foreground() === 0, 'Unused side is not plain after rotation');
@@ -43,11 +43,11 @@ document.getElementById('app').onload = function() {
 
     input('repeatHeight', '10');
     input('repeatWidth', '8');
-    assert(rows().length === 41 && el('rowRepeats').textContent === '3 + 5 р.', 'Clipped height count');
-    assert(el('repeats').textContent === '6 + 15 п.', 'Clipped width count');
+    assert(rows().length === 41 && el('rowRepeats').textContent === '3 повтора' && el('rowRepeatNote').textContent.includes('не помещаются'), 'Clipped height count');
+    assert(el('repeats').textContent === '6 повторов' && el('fitNotice').classList.contains('warn'), 'Clipped width count');
     assert(el('placementError').textContent.includes('по высоте') && el('placementError').textContent.includes('по кругу'), 'Missing overflow warning');
     input('patternOffset', '50');
-    assert(rows().length === 0 && el('repeats').textContent === '0' && el('placementError').textContent.includes('Отступ'), 'Offset outside the hat');
+    assert(rows().length === 0 && el('rowRepeats').textContent === '0 повторов' && el('fitNotice').textContent.includes('не осталось места') && el('placementError').textContent.includes('Отступ'), 'Offset outside the hat');
     input('repeatHeight', '0');
     assert(rows().length === 0 && el('placementError').textContent.includes('целый'), 'Invalid repeat must not fall back to auto');
 

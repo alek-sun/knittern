@@ -66,6 +66,7 @@ function valid(id) {
 }
 const checkedFields = ['headCircumference','hatHeight','hatRows','gaugeStitches','gaugeRows','stretch','needleSize','stitches','length','weight'];
 let typingField = '', helpField = '';
+const resultIds = ['calculatedStitches','circumference','height','repeats','rowRepeats','summaryBrim'];
 function fieldError(id) {
   const el = $(id);
   if (valid(id)) return '';
@@ -108,9 +109,87 @@ function updateMessages() {
   );
   if (!$('heightHelp').classList.contains('quiet')) problems.push([['hatHeight','hatRows','gaugeRows'], $('heightHelp').textContent]);
   const problem = problems.find(([ids, text]) => text && (!helpField || ids.includes(helpField)));
-  const hint = helpField && $(helpField).closest('label').querySelector('.hint');
-  $('fieldHelp').classList.toggle('problem', Boolean(problem));
-  $('fieldHelp').textContent = problem ? problem[1] : hint ? hint.textContent : 'Выберите поле, чтобы увидеть пояснение. Связанные поля подсветятся.';
+  const help = $('fieldHelp');
+  help.classList.toggle('problem', Boolean(problem));
+  if (problem) { help.textContent = problem[1]; return; }
+  help.replaceChildren(...[formulaLine(helpField), helpText(helpField)].filter(Boolean));
+}
+function helpText(id) {
+  if (!id) return 'Выберите поле, чтобы увидеть расчёт с вашими числами и связанные значения.';
+  if (!fields.includes(id)) return 'Подсвечены значения, от которых зависит этот результат.';
+  if (['headCircumference','stretch'].includes(id) && valid('stitches')) return `Сейчас вручную задано ${$('stitches').value} п. Новое значение вернёт расчёт.`;
+  return $(id).closest('label').querySelector('.hint')?.textContent || '';
+}
+// A formula is a list of plain strings and [text, ids] terms; the last term is the result.
+function formula(id) {
+  const manual = $('stitches').value !== '';
+  const number = (value, digits = 3) => value.toLocaleString('ru-RU', {maximumFractionDigits: digits});
+  const value = field => Number($(field).value);
+  const equals = (exact, shown) => Math.abs(exact - shown) < 1e-6 ? ' = ' : ' ≈ ';
+  const count = stitchCount(), ratio = brimRatio();
+  if (['headCircumference','stretch'].includes(id) || (!manual && ['gaugeStitches','calculatedStitches'].includes(id))) {
+    const exact = measuredStitches();
+    if (Number.isNaN(exact)) return null;
+    return [[`${number(value('headCircumference'))} см`, ['headCircumference']], ' × ', [`${number(100 - value('stretch'))}%`, ['stretch']], ' × ', [`${number(value('gaugeStitches') / 10)} п./см`, ['gaugeStitches']], equals(exact, Math.round(exact)), [`${Math.round(exact)} п.`, []]];
+  }
+  if (['stitches','gaugeStitches','circumference'].includes(id)) {
+    if (count === null || !valid('gaugeStitches')) return null;
+    const exact = count / value('gaugeStitches') * 10;
+    return [[`${count} п.`, ['stitches']], ' ÷ ', [`${number(value('gaugeStitches') / 10)} п./см`, ['gaugeStitches']], equals(exact, Number(exact.toFixed(1))), [`${number(exact, 1)} см`, []]];
+  }
+  if (['hatHeight','hatRows','gaugeRows','height'].includes(id)) {
+    if (!['hatHeight','hatRows','gaugeRows'].every(valid)) return null;
+    const gauge = [`${number(value('gaugeRows') / 10)} р./см`, ['gaugeRows']], rows = value('hatRows'), cm = value('hatHeight');
+    if (id === 'hatRows' || (id !== 'hatHeight' && state.heightSource === 'rows')) return [[`${rows} р.`, ['hatRows']], ' ÷ ', gauge, equals(rows * 10 / value('gaugeRows'), cm), [`${number(cm)} см`, []]];
+    return [[`${number(cm)} см`, ['hatHeight']], ' × ', gauge, equals(cm * value('gaugeRows') / 10, rows), [`${rows} р.`, []]];
+  }
+  if (['brim','brimHeight','summaryBrim'].includes(id)) {
+    if (!ratio) return null;
+    const percent = Number((ratio * 100).toFixed(1));
+    return [[`${number(value('brimHeight'))} см`, ['brim','brimHeight']], ' ÷ ', [`${number(value('hatHeight'))} см`, ['hatHeight']], equals(ratio * 100, percent), [`${number(percent)}%`, []]];
+  }
+  const placement = placementSettings();
+  const repeats = (total, size, unit, chosen, sizeId, chosenId, totalTerm) => {
+    if (total < 1 || chosen === undefined) return null;
+    if (chosen !== null) return [[`${chosen}`, [chosenId]], ' × ', [`${size} ${unit}`, [sizeId]], ' = ', [`${Math.min(total, chosen * size)} ${unit}`, []], ` из ${total}`];
+    const rest = total % size;
+    return [...totalTerm, ' ÷ ', [`${size} ${unit}`, [sizeId]], ' = ', [`${Math.floor(total / size)} повт.${rest ? ` + ${rest} ${unit}` : ''}`, []]];
+  };
+  if (['patternCols','repeatWidth','repeats'].includes(id)) {
+    return count === null ? null : repeats(count, state.patternCols, 'п.', placement.width, 'patternCols', 'repeatWidth', [[`${count} п.`, []]]);
+  }
+  if (['patternRows','repeatHeight','patternOffset','rowRepeats'].includes(id)) {
+    if (!valid('hatRows') || ratio === null || placement.offset === undefined) return null;
+    const total = visiblePatternRows(value('hatRows'), ratio);
+    const term = placement.offset ? ['(', [`${total}`, ['hatRows']], ' − ', [`${placement.offset}`, ['patternOffset']], ') р.'] : [[`${total} р.`, ['hatRows']]];
+    return repeats(total - placement.offset, state.patternRows, 'р.', placement.height, 'patternRows', 'repeatHeight', term);
+  }
+  return null;
+}
+function formulaLine(id) {
+  const parts = id && formula(id);
+  if (!parts) return null;
+  const line = document.createElement('span'); line.className = 'formula';
+  const resultTerm = parts.findLast(Array.isArray);
+  line.append(...parts.map(part => {
+    if (!Array.isArray(part)) return part;
+    const term = document.createElement('span');
+    term.textContent = part[0];
+    term.className = part === resultTerm ? 'term-result' : part[1].includes(id) ? 'term-active' : 'term-source';
+    return term;
+  }));
+  return line;
+}
+// Briefly outlines the values that a change has recalculated.
+const shownResults = new Map();
+function markChangedResults() {
+  const first = shownResults.size === 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [...resultIds, 'hatHeight', 'hatRows'].forEach(id => {
+    const el = $(id), text = el.value ?? el.parentElement.textContent, changed = shownResults.get(id) !== text;
+    shownResults.set(id, text);
+    if (first || !changed || calm || el === document.activeElement) return;
+    (el.matches('input') ? el : el.parentElement).animate([{outline: '3px solid #e48b71', outlineOffset: '3px'}, {outline: '3px solid #e48b7100', outlineOffset: '3px'}], {duration: 900, easing: 'ease-in'});
+  });
 }
 checkedFields.forEach(id => $(id).addEventListener('change', () => { typingField = ''; renderFieldErrors(); updateMessages(); }));
 function syncHeight() {
@@ -147,9 +226,12 @@ function syncHeight() {
 }
 function stitchCount() {
   if ($('stitches').value !== '') return valid('stitches') ? Number($('stitches').value) : null;
-  if (!['headCircumference', 'gaugeStitches', 'stretch'].every(valid)) return null;
-  const count = Math.round(Number($('headCircumference').value) * (1 - Number($('stretch').value) / 100) * Number($('gaugeStitches').value) / 10);
+  const count = Math.round(measuredStitches());
   return count >= 8 && count <= 300 ? count : null;
+}
+function measuredStitches() {
+  if (!['headCircumference', 'gaugeStitches', 'stretch'].every(valid)) return NaN;
+  return Number($('headCircumference').value) * (1 - Number($('stretch').value) / 100) * Number($('gaugeStitches').value) / 10;
 }
 function brimError() {
   if (state.brim === 'no') return '';
@@ -322,7 +404,8 @@ function renderPreview() {
   $('brimError').textContent = error;
   $('brimHeight').setAttribute('aria-invalid', String(Boolean(error) && (valid('hatHeight') || !valid('brimHeight'))));
   const ratio = brimRatio() ?? 0;
-  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см · ${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}%` : hasBrim ? '—' : 'нет';
+  $('summaryBrim').textContent = ratio ? `${Number($('brimHeight').value).toLocaleString('ru-RU')} см` : hasBrim ? '—' : 'нет';
+  $('brimNote').textContent = ratio ? `${(ratio * 100).toLocaleString('ru-RU', {maximumFractionDigits: 1})}% высоты шапки` : '';
   const top = 34, hatBottom = 275, brimTop = hatBottom - (hatBottom - top) * ratio;
   const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
   const defs = node('defs', {}); const clip = node('clipPath', {id:'hatClip'}, defs);
@@ -410,7 +493,7 @@ function renderCalculations() {
   $('circumference').textContent = count !== null && valid('gaugeStitches') ? `≈ ${(count / Number($('gaugeStitches').value) * 10).toFixed(1).replace('.', ',')} см` : '—';
   $('height').textContent = valid('hatRows') ? `${$('hatRows').value} р.` : '—';
   if ($('stitches').value !== '' && valid('stitches')) {
-    $('calculationNote').textContent = 'Петли заданы вручную';
+    $('calculationNote').textContent = 'Задано вручную';
   } else if (count !== null) {
     $('calculationNote').textContent = 'Расчёт по меркам и плотности';
   } else if (['headCircumference','gaugeStitches','stretch'].every(valid) && $('stitches').value === '') {
@@ -419,46 +502,72 @@ function renderCalculations() {
     $('calculationNote').textContent = 'Укажите обхват, растяжение и плотность';
   }
   $('stitchesAuto').hidden = $('stitches').value === '';
-  if (count !== null && !invalidPlacement && rows === 0) {
-    $('repeats').textContent = '0';
-    $('repeatNote').textContent = 'Для узора не осталось рядов по высоте.';
-  } else if (count !== null && !invalidPlacement) {
-    const covered = placement.width === null ? count : Math.min(count, placement.width * state.patternCols);
-    const whole = Math.floor(covered / state.patternCols), rest = covered % state.patternCols;
-    $('repeats').textContent = `${whole}${rest ? ` + ${rest} п.` : ''}`;
-    $('repeatNote').textContent = placement.width !== null
-      ? `${covered} п. с узором по кругу; остальные однотонные.`
-      : rest ? `Раппорт не укладывается целиком: останется ${rest} п. Проверьте стык узора.` : 'Раппорт укладывается по кругу без остатка.';
-  } else { $('repeats').textContent = '—'; $('repeatNote').textContent = ''; }
+  $('stitchesAuto').title = `Убрать заданные ${$('stitches').value} п. и рассчитать петли по обхвату, растяжению и плотности`;
+  renderFit(invalidPlacement, count, rows, placement);
   renderSizes('repeatSuggestions', count, 32, state.patternCols, size => `Раппорт шириной ${size} п.`, size => applyPatternSize(size, state.patternRows));
   $('suggestionNote').textContent = $('repeatSuggestions').childElementCount ? '' : count === null ? 'Сначала укажите мерки.' : `Нет подходящих для ${count} п. (от 2 до 32).`;
   renderStitchSuggestions(count, placement.width);
   renderSizes('rowRepeatSuggestions', invalidPlacement ? null : rows, 24, state.patternRows, size => `Раппорт высотой ${size} р.`, size => applyPatternSize(state.patternCols, size));
   if (rows !== null && rows > 0 && !invalidPlacement) {
-    const covered = placement.height === null ? rows : Math.min(rows, placement.height * state.patternRows);
-    const whole = Math.floor(covered / state.patternRows), rest = covered % state.patternRows;
-    $('rowRepeats').textContent = `${whole}${rest ? ` + ${rest} р.` : ''}`;
-    const area = state.brim === 'no' ? 'в высоту' : 'над подворотом';
-    const rowCount = `${state.brim === 'no' ? '' : '≈ '}${rows} р.`;
-    $('rowRepeatNote').textContent = placement.height !== null
-      ? `${covered} р. с узором после отступа; остальные однотонные.`
-      : rest
-      ? `${rowCount} ${area}: ${whole} полных повторов и ещё ${rest} р. узора.`
-      : `${rowCount} ${area}: узор укладывается без остатка.`;
     $('rowSuggestionNote').textContent = $('rowRepeatSuggestions').childElementCount ? '' : `Нет подходящих для ${rows} р. (от 2 до 24).`;
   } else {
-    $('rowRepeats').textContent = '—';
-    $('rowRepeatNote').textContent = '';
     $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте отступ и число повторов.' : rows === 0 && placement.offset ? 'После отступа не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите ряды, высоту и подворот.';
   }
   updateMessages();
+  queueMicrotask(markChangedResults);
+}
+function plural(number, one, few, many) {
+  const tens = number % 100, ones = number % 10;
+  return ones === 1 && tens !== 11 ? one : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? few : many;
 }
 function repeatsText(number) {
-  const tens = number % 100, ones = number % 10;
-  const word = ones === 1 && tens !== 11 ? 'повтор' : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? 'повтора' : 'повторов';
-  return `${number} ${number < 100 ? word : 'повт.'}`;
+  return `${number} ${number < 100 ? plural(number, 'повтор', 'повтора', 'повторов') : 'повт.'}`;
 }
-// Lists the repeat sizes that divide the total; the current one is marked.
+// Says in words whether the repeat fits: in the notice above the grid and next to the hat.
+function renderFit(invalidPlacement, count, rows, placement) {
+  const around = {
+    name: 'По кругу', total: count, size: state.patternCols, chosen: placement.width, unit: 'п.', missing: 'укажите обхват и плотность',
+    extra: rest => `${rest} ${plural(rest, 'лишняя петля', 'лишние петли', 'лишних петель')}`,
+    effect: 'на стыке рисунок собьётся', place: 'на стыке', value: $('repeats'), note: $('repeatNote')
+  };
+  const upward = {
+    name: 'В высоту', total: rows, size: state.patternRows, chosen: placement.height, unit: 'р.', missing: 'укажите высоту, плотность и подворот',
+    extra: rest => `${rest} ${plural(rest, 'лишний ряд', 'лишних ряда', 'лишних рядов')}`,
+    effect: 'верхний повтор обрежется', place: 'сверху', value: $('rowRepeats'), note: $('rowRepeatNote')
+  };
+  const lines = [around, upward].map(side => {
+    const {total, size, chosen} = side;
+    let value = '—', note = '', line = `${side.name}: ${side.missing}`, tone = '';
+    if (!invalidPlacement && total !== null) {
+      const fits = Math.floor(total / size), rest = total % size;
+      value = repeatsText(chosen === null ? fits : Math.min(chosen, fits));
+      if (total === 0) {
+        tone = 'warn'; note = 'Нет места для узора'; line = `${side.name}: для узора не осталось места`;
+      } else if (chosen !== null && chosen > fits) {
+        tone = 'warn'; note = `Задано ${chosen}: не помещаются`; line = `${side.name}: задано ${repeatsText(chosen)}, целиком помещается ${fits}`;
+      } else if (chosen !== null) {
+        tone = 'ok'; note = `${chosen * size} из ${total} ${side.unit}, дальше однотонно`; line = `${side.name}: ${repeatsText(chosen)}, дальше однотонно`;
+      } else if (rest) {
+        tone = 'warn'; note = `+ ${side.extra(rest)} ${side.place}`; line = `${side.name}: ${side.extra(rest)} — ${side.effect}`;
+      } else {
+        tone = 'ok'; note = 'Без остатка'; line = `${side.name}: ровно ${repeatsText(fits)}`;
+      }
+    }
+    side.value.textContent = value; side.note.textContent = note; side.note.className = tone;
+    return {line, tone};
+  });
+  const tones = lines.map(({tone}) => tone);
+  const tone = tones.includes('warn') ? 'warn' : tones.includes('') ? '' : 'ok';
+  const title = invalidPlacement ? 'Проверьте отступ и число повторов' : tone === 'warn' ? 'Узор не укладывается: подберите размер слева' : tone === 'ok' ? 'Узор укладывается ровно' : 'Пока нельзя проверить, уложится ли узор';
+  const shown = [title, ...(invalidPlacement ? [] : lines.map(({line, tone}) => `${{warn: '! ', ok: '✓ '}[tone] || ''}${line}`))];
+  const notice = $('fitNotice');
+  notice.className = `fit-notice ${tone}`.trim();
+  // A live region: rewrite it only when the words change.
+  if ([...notice.children].map(el => el.textContent).join('\n') === shown.join('\n')) return;
+  notice.replaceChildren(...shown.map((text, i) => {
+    const el = document.createElement(i ? 'p' : 'strong'); el.textContent = text; return el;
+  }));
+}
 function renderSizes(listId, total, limit, current, label, choose) {
   const list = $(listId), focused = list.contains(document.activeElement);
   list.replaceChildren();
@@ -554,56 +663,73 @@ fields.forEach(id => $(id).addEventListener('input', () => {
   showSizeError();
   if (valid('patternCols') && valid('patternRows')) applyPatternSize(Number($('patternCols').value), Number($('patternRows').value));
 }));
-let focusedRelation = '', hoveredRelation = '';
+let focusedRelation = '', hoveredRelation = '', hoverTimer = 0;
+// sources take part in the calculation, results change when the field does.
+function relations(id) {
+  const manual = $('stitches').value !== '', rowsFirst = state.heightSource === 'rows';
+  const measured = ['headCircumference','stretch','gaugeStitches'];
+  const brim = state.brim === 'no' ? [] : ['brimHeight'], brimResult = brim.length ? ['summaryBrim'] : [];
+  const rowSources = ['hatRows', ...brim, 'patternOffset', 'patternRows', 'repeatHeight'];
+  const width = ['calculatedStitches','circumference','repeats'];
+  return {
+    headCircumference: [measured, width],
+    stretch: [measured, width],
+    gaugeStitches: manual ? [['stitches'], ['circumference']] : [measured, width],
+    stitches: [['gaugeStitches'], width],
+    hatHeight: [['gaugeRows'], ['hatRows','height','rowRepeats', ...brimResult]],
+    hatRows: [['gaugeRows'], ['hatHeight','height','rowRepeats', ...brimResult]],
+    gaugeRows: rowsFirst ? [['hatRows'], ['hatHeight','rowRepeats', ...brimResult]] : [['hatHeight'], ['hatRows','height','rowRepeats']],
+    brim: [brim.length ? ['brimHeight','hatHeight'] : [], ['summaryBrim','rowRepeats']],
+    brimHeight: [['hatHeight'], ['summaryBrim','rowRepeats']],
+    patternCols: [['calculatedStitches','repeatWidth'], ['repeats']],
+    repeatWidth: [['calculatedStitches','patternCols'], ['repeats']],
+    patternRows: [rowSources, ['rowRepeats']],
+    repeatHeight: [rowSources, ['rowRepeats']],
+    patternOffset: [rowSources, ['rowRepeats']],
+    calculatedStitches: [manual ? ['stitches'] : measured, []],
+    circumference: [manual ? ['stitches','gaugeStitches'] : measured, []],
+    height: [rowsFirst ? ['hatRows'] : ['hatHeight','gaugeRows'], []],
+    repeats: [['calculatedStitches','patternCols','repeatWidth'], []],
+    rowRepeats: [rowSources, []],
+    summaryBrim: [[...brim, 'hatHeight'], []]
+  }[id] || [[], []];
+}
+function relationBox(id) { return fields.includes(id) ? $(id).closest('label') : $(id).parentElement; }
 function showRelations(id) {
   helpField = id; updateMessages();
-  document.querySelectorAll('.relation-linked, .relation-result').forEach(el => el.classList.remove('relation-linked', 'relation-result'));
+  const roles = ['relation-active', 'relation-source', 'relation-result'];
+  document.querySelectorAll(roles.map(role => `.${role}`).join()).forEach(el => el.classList.remove(...roles));
   if (!id) return;
-  const manual = $('stitches').value !== '';
-  const brimFields = state.brim === 'no' ? ['brim'] : ['brim', 'brimHeight'];
-  const groups = [
-    {fields:['hatHeight','hatRows','gaugeRows'], results:['height']},
-    ...(manual
-      ? [{fields:['stitches','headCircumference'], results:[]}, {fields:['stitches','stretch'], results:[]}]
-      : [{fields:['stitches','headCircumference','stretch'], results:[]}]),
-    manual
-      ? {fields:['stitches'], results:['calculatedStitches']}
-      : {fields:['headCircumference','gaugeStitches','stretch'], results:['calculatedStitches','circumference']},
-    ...(manual ? [{fields:['stitches','gaugeStitches'], results:['circumference']}] : []),
-    {fields:state.brim === 'no' ? brimFields : [...brimFields,'hatHeight'], results:state.brim === 'no' ? [] : ['summaryBrim']},
-    {fields:['patternCols','repeatWidth'], results:['calculatedStitches','repeats']},
-    {fields:['patternRows','repeatHeight','patternOffset','hatRows',...brimFields], results:['rowRepeats']}
-  ];
-  const linked = new Set(), results = new Set();
-  groups.filter(group => group.fields.includes(id)).forEach(group => {
-    group.fields.forEach(field => linked.add(field));
-    group.results.forEach(result => results.add(result));
-  });
-  linked.delete(id);
-  linked.forEach(field => {
-    const label = $(field).closest('label');
-    label.classList.add('relation-linked');
-    for (let parent = label.parentElement; parent; parent = parent.parentElement) {
-      if (parent.tagName === 'DETAILS' && !parent.open) parent.querySelector('summary').classList.add('relation-linked');
-    }
-  });
-  results.forEach(result => $(result).parentElement.classList.add('relation-result'));
+  const mark = (target, role) => {
+    if (target === id && role !== 'relation-active') return;
+    const box = relationBox(target), details = box.closest('details:not([open])');
+    box.classList.add(role);
+    if (details) details.querySelector('summary').classList.add(role);
+  };
+  const [sources, results] = relations(id);
+  sources.forEach(source => mark(source, 'relation-source'));
+  results.forEach(result => mark(result, 'relation-result'));
+  mark(id, 'relation-active');
 }
-fields.forEach(id => {
-  const field = $(id), label = field.closest('label');
-  label.addEventListener('pointerenter', event => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    hoveredRelation = id; showRelations(id);
-  });
-  label.addEventListener('pointerleave', event => {
-    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    if (hoveredRelation === id) hoveredRelation = '';
-    showRelations(focusedRelation);
-  });
-  field.addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
-  field.addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
+// The short delay keeps the panel calm while the pointer only passes over it.
+function hoverRelation(id) {
+  clearTimeout(hoverTimer);
+  hoverTimer = setTimeout(() => { hoveredRelation = id; showRelations(hoveredRelation || focusedRelation); }, 120);
+}
+[...fields, ...resultIds].forEach(id => {
+  const box = relationBox(id);
+  box.addEventListener('pointerenter', event => { if (['mouse','pen'].includes(event.pointerType)) hoverRelation(id); });
+  box.addEventListener('pointerleave', event => { if (['mouse','pen'].includes(event.pointerType)) hoverRelation(''); });
 });
-['stitches','brim','headCircumference','stretch'].forEach(id => $(id).addEventListener('input', () => showRelations(hoveredRelation || focusedRelation)));
+fields.forEach(id => {
+  $(id).addEventListener('focus', () => { focusedRelation = id; showRelations(id); });
+  $(id).addEventListener('blur', () => { focusedRelation = ''; showRelations(hoveredRelation); });
+  // Typing matters more than a resting pointer.
+  $(id).addEventListener('input', () => {
+    if (focusedRelation) { clearTimeout(hoverTimer); hoveredRelation = ''; }
+    showRelations(focusedRelation || hoveredRelation);
+  });
+});
 function generatePattern(kind, cols, rows) {
   const cells = Array.from({length: rows}, (_, y) => Array.from({length: cols}, (_, x) => {
     if (kind === 'checker') return (Math.floor(x * 2 / cols) + Math.floor(y * 2 / rows)) % 2;
