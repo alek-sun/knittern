@@ -1,113 +1,139 @@
-# Документация разработчика
+# Developer docs
 
-[← На главную](../README.md)
+[← Back to the README](../README.md)
 
-## Структура
+Knittern is plain HTML, CSS, and JavaScript, with no build and no dependencies.
 
-Knittern — статическое приложение на HTML, CSS и JavaScript без фреймворка и этапа сборки.
+- [Files](#files)
+- [Run it locally](#run-it-locally)
+- [State and storage](#state-and-storage)
+- [Interface](#interface)
+- [Calculations](#calculations)
+- [The yarn list](#the-yarn-list)
+- [Preview](#preview)
+- [Tests](#tests)
+
+## Files
 
 ```text
 knittern/
-├── index.html               Разметка и элементы управления
-├── style.css                Оформление и адаптивная раскладка
-├── app.js                   Состояние, расчёты, редактор и SVG-предпросмотр
-├── yarns.js                 Список пряжи: спицы и плотность с этикеток
-├── theme.js                 Выбор цветовой схемы сайта
-├── i18n.js                  Тексты интерфейса: перевод и переключатель языка
-├── favicon.svg              Логотип в интерфейсе и иконка сайта
-├── favicon.png              Иконка сайта для браузеров
-├── apple-touch-icon.png     Иконка для устройств Apple
-├── docs/                    Документация и снимок интерфейса
-└── tests/                   Браузерные проверки
+├── index.html               Markup and controls
+├── style.css                Color schemes, layout, and motion
+├── app.js                   State, calculations, editor, and SVG preview
+├── yarns.js                 Yarns with needles and gauge from the label
+├── theme.js                 Color scheme switch
+├── i18n.js                  Translation and language switch
+├── favicon.svg              Logo and site icon
+├── favicon.png              Icon for browsers
+├── apple-touch-icon.png     Icon for Apple devices
+├── docs/                    Documentation and screenshots
+└── tests/                   Browser tests
 ```
 
-### Локальный запуск
+## Run it locally
 
-Из корня репозитория запустите любой статический HTTP-сервер, например:
+Start any static HTTP server in the repository root:
 
 ```bash
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Откройте `http://127.0.0.1:8000/`. Приложение и тесты работают на одном origin; при переходе на другой адрес или порт браузер использует отдельное хранилище.
+Open <http://127.0.0.1:8000/>. The app and its tests must share one origin. Another address or port has its own storage.
 
-## Данные и взаимодействие
+After you change markup, CSS, or JavaScript, raise the `?v=` numbers in `index.html`. They make browsers load the new files instead of cached ones.
 
-Состояние хранится в объекте `state` в `app.js` и сохраняется в `localStorage` под ключом `petelka-project-v1`. В нём находятся мерки, настройки, палитра и сетка `cells`: каждая клетка содержит индекс одного из цветов палитры (от 4 до 9).
+## State and storage
 
-При загрузке проверяются размеры сетки, индексы клеток и цвета; если они повреждены, открывается новый проект. Остальные поля проверяются по типу и ограничениям из `index.html` (`min`, `max`, `step`, `maxlength`, варианты списка): недопустимое значение сбрасывается, остальные сохраняются, а в шапке страницы появляется сообщение. Для ранее сохранённых проектов новые настройки дополняются значениями по умолчанию. Выбранная заготовка сохраняется; история отмены существует только в памяти страницы и ограничена 50 состояниями. Запись истории — либо рисунок (`rememberPattern()`), либо выбранные поля `state` (`rememberValues()`).
+The `state` object in `app.js` holds the measurements, settings, palette, and the `cells` grid. Each cell is an index into a palette of four to nine colors.
 
-Подтверждений нет: действие выполняется сразу, а `showToast()` сообщает о нём и предлагает отмену. Черновики и список проектов лежат отдельно, под ключами `knittern-drafts` и `knittern-projects`, поэтому новый проект их не трогает. Проект в списке опознаётся по названию.
+| `localStorage` key | Contents |
+| --- | --- |
+| `petelka-project-v1` | The open project |
+| `knittern-projects` | Saved projects, identified by name |
+| `knittern-drafts` | Saved drawings |
+| `knittern-theme` | Color scheme |
+| `knittern-language` | Language |
 
-Заготовки описаны в `presets`, а их клетки вычисляются в `generatePattern()`. При изменении размера выбранная заготовка генерируется заново. Ручная правка сбрасывает `patternPreset`, и дальше сетка только расширяется или обрезается. `applyPatternSize()` также применяется к размерам из подсказок и предупреждает об обрезке закрашенных клеток.
+**Loading.** `drawingValid()` checks the grid, cell indexes, and colors; a damaged drawing starts a new project. `projectFrom()` checks every other field by type and by the limits in `index.html`. It resets only the wrong values and fills in the fields that older projects lack. An open project with untouched starting colors from an earlier version gets the current ones.
 
-Пояснение к полю хранится в его `<label>` в элементе `.hint`: оно доступно скринридеру, а `showHelp()` показывает его внизу панели. Ошибки полей лежат в скрытых для зрения элементах `.message`, а `updateMessages()` выводит их в строку состояния и туда же, вниз панели. У списков размеров и сообщений постоянная высота, поэтому изменение значений не сдвигает поля.
+**Undo.** There are no confirmations: an action runs at once, and `showToast()` offers to take it back. A history entry is either a drawing from `rememberPattern()` or a set of `state` fields from `rememberValues()`. The history holds 50 entries and lives until the page is reloaded.
 
-Цветовые схемы заданы в начале `style.css`: каждая определяет один и тот же набор переменных. `theme.js` подключён до стилей, ставит `data-theme` на `<html>` и хранит выбор в `localStorage` под ключом `knittern-theme`. Чтобы добавить схему, опишите её переменные и добавьте вариант в `#themeMenu`; тест проверит контраст. Углы прямые; ступенька в углу панелей и кнопок сделана четырьмя сдвинутыми `box-shadow`, `border-radius` не используется; поэтому переопределяйте такую тень целиком.
+**Patterns.** `presets` lists the ready patterns, and `generatePattern()` draws them for any size. Editing a cell by hand clears `patternPreset`, and from then on the grid is only extended or cropped.
 
-Исходный язык текстов — английский: он стоит в `index.html` и в вызовах `t('…')`, а `i18n.js` хранит русский перевод под тем же английским текстом. Новый текст добавляйте в оба места, формы множественного числа — в `COUNTED`. Язык берётся из адреса (`?lang=ru`), затем из `localStorage` (`knittern-language`), иначе английский. При переключении страница не перезагружается. Тест языка находит непереведённые строки.
+## Interface
 
-После изменений разметки, CSS или JavaScript проверяйте версии URL ресурсов в `index.html`: параметры `?v=…` позволяют браузеру получить обновлённые файлы вместо старых версий из кеша.
+**Messages.** The explanation of a field is the `.hint` inside its `<label>`, so screen readers get it too. `updateMessages()` shows it at the bottom of the panel, or the error if there is one. Lists and messages have a fixed height, so changing a value never moves the fields.
 
-## Расчёты
+**Color schemes.** They are at the top of `style.css`, and each defines the same variables. To add one, define its variables and add an option to `#themeMenu`; the themes test checks the contrast. `theme.js` loads before the styles, so the page does not flash in another scheme.
 
-Плотность указывается на **10 см**. Вычисляемое число петель округляется до целого; ручное число петель имеет приоритет.
+**Corners.** The interface has no rounded corners. The stepped corners are four shifted `box-shadow` values, so always override such a shadow as a whole.
+
+**Motion.** Colors fade, while anything that moves uses the `--spring` curve. The hat follows the slider on a simulated spring. All of it is off when the system asks for reduced motion.
+
+**Languages.** English is the source language: it is written in `index.html` and in `t('…')` calls, and `i18n.js` stores the Russian text under the same English one. Plural forms are in `COUNTED`. The language comes from `?lang=`, then from storage, and is English otherwise.
+
+## Calculations
+
+Gauge is given per **10 cm**. A stitch count entered by hand takes priority over the calculated one.
 
 ```text
-плотность = плотность образца × (спицы образца / спицы шапки) ^ k
-петли = round(обхват × (1 − растяжение / 100) × плотность петель / 10)
-ряды = round(высота в см × плотность рядов / 10)
-высота в см = ряды × 10 / плотность рядов
+gauge = swatch gauge × (swatch needles / hat needles) ^ k
+stitches = round(head size × (1 − stretch / 100) × stitch gauge / 10)
+rows = round(height in cm × row gauge / 10)
+height in cm = rows × 10 / row gauge
 ```
 
-Показатель `k` задан в `needleEffect`: 0,6 для петель и 0,7 для рядов. Если спицы одинаковые или один из размеров не указан, поправки нет. Это оценка по двум опубликованным сериям образцов, где одна пряжа связана на разных спицах:
+### Needle adjustment
 
-- [Knitty](https://knitty.com/ISSUEsummer05/FEATsum05TBP.html): 2,75–6 мм, петли `k` ≈ 0,43, ряды `k` ≈ 0,70;
-- [Elizabeth Smith Knits](https://elizabethsmithknits.com/2022/02/25/one-yarn-three-gauges/): US 6–10, петли `k` ≈ 0,82, ряды не указаны.
+`needleEffect` sets `k` to 0.6 for stitches and 0.7 for rows. There is no adjustment when the sizes match or one is missing. The values are an estimate from two published series, each with one yarn knitted on several needles:
 
-При обратном пересчёте высота в сантиметрах округляется до двух знаков. Подсказки раппорта ищут делители числа петель по кругу в диапазоне **2–32** и числа рядов узора в диапазоне **2–24**.
+- [Knitty](https://knitty.com/ISSUEsummer05/FEATsum05TBP.html): 2.75–6 mm, `k` ≈ 0.43 for stitches and 0.70 for rows
+- [Elizabeth Smith Knits](https://elizabethsmithknits.com/2022/02/25/one-yarn-three-gauges/): US 6–10, `k` ≈ 0.82 for stitches, rows not given
 
-`renderStitchSuggestions()` предлагает ближайшие числа петель, кратные ширине раппорта, и записывает выбранное в ручное число петель.
+### Repeats
 
-Если включён подворот, видимое число рядов узора оценивается как `round(ряды × (1 − высота подворота / высота шапки))`. Так же определяется число рядов в предпросмотре. Дополнительная длина на подворот и убавки не входят в расчёт.
+The suggestions are divisors of the stitch count from **2 to 32**, and divisors of the pattern rows from **2 to 24**. `renderStitchSuggestions()` offers the nearest stitch counts that are multiples of the repeat width.
 
-Например, при высоте 20 см, 60 рядах и подвороте 5 см над подворотом остаётся примерно 45 рядов: раппорт высотой 9 рядов повторится 5 раз.
+With a brim, the rows left for the pattern are `round(rows × (1 − brim height / hat height))`. For example, a hat of 20 cm and 60 rows with a 5 cm brim leaves about 45 rows, so a 9-row repeat fits five times.
 
-## Список пряжи
+## The yarn list
 
-`yarns.js` содержит спицы и плотность, напечатанные на страницах магазинов и производителей; источники указаны в комментариях. Добавляйте пряжу, только если на странице есть и петли, и ряды, и размер спиц. Если рядов меньше, чем петель, числа, скорее всего, переставлены: найдите второй источник. Тест проверяет правдоподобность каждой записи.
+`yarns.js` holds needles and gauge as printed on shop and maker pages, with the source named in a comment. Add a yarn only if the page shows the needle size, the stitches, and the rows. Fewer rows than stitches usually means the numbers are swapped: find a second source.
 
-Живого поиска по внешней базе нет: API Ravelry требует ключ, а в статическом сайте его не спрятать.
+There is no live search. The Ravelry API needs a key, and a static site cannot keep one secret.
 
-## Предпросмотр
+## Preview
 
-`renderPreview()` строит схематичную шапку в SVG. В окне уже 1150 px рядом с сеткой показывается её уменьшенная копия через `<use href="#hatScene">`. Петли распределяются по видимой половине окружности, а ползунок меняет угол поворота. Размер подворота зависит от его доли в высоте шапки. Узор начинается над подворотом и сужается к макушке; схема не рассчитывает реальные убавки.
+`renderPreview()` draws the hat as SVG. It spreads the stitches over the visible half of the circumference, starts the pattern above the brim, and narrows it toward the crown. It does not calculate real decreases. In windows narrower than 1150 px, a small copy of the hat appears next to the grid.
 
-Размещение хранится в `patternOffset`, `repeatHeight` и `repeatWidth`. Отступ задаётся в рядах над подворотом или нижним краем; пустое число повторов означает заполнение до края. Заданное число повторов по кругу отсчитывается от стыка, а свободная область остаётся цветом фона. При нехватке места превью обрезает узор и показывает предупреждение. Изменения размещения не меняют сетку.
+`patternOffset`, `repeatHeight`, and `repeatWidth` place the pattern without changing the grid. An empty number of copies fills the hat to the edge.
 
-Если число петель или рядов недоступно, схема использует условные 96 петель и/или 60 рядов и сообщает об этом. При некорректной высоте подворот не отображается до исправления данных.
+When stitches or rows are unknown, the preview assumes 96 stitches or 60 rows and says so.
 
-## Проверки
+## Tests
 
-С запущенным локальным сервером откройте эти страницы в браузере, например `http://127.0.0.1:8000/tests/height.html`. Результат `PASS` означает успех; при ошибке отображается `FAIL` с описанием. Ссылки в таблице ведут к исходным файлам проверок.
+Each test is a page that runs the real app in a frame. Start the local server and open one, for example <http://127.0.0.1:8000/tests/height.html>. It shows `PASS`, or `FAIL` with the reason.
 
-| Страница | Что проверяет |
+> [!WARNING]
+> Some tests clear `localStorage`. Use a separate browser profile, or you may lose your own projects.
+
+| Test | What it checks |
 | --- | --- |
-| [`tests/height.html`](../tests/height.html) | Пересчёт сантиметров и рядов. |
-| [`tests/height-repeats.html`](../tests/height-repeats.html) | Подсказки по высоте, подворот и остатки. |
-| [`tests/pattern-editor.html`](../tests/pattern-editor.html) | Заготовки, изменение размеров, отмену и совместимость сохранений. |
-| [`tests/editor-input.html`](../tests/editor-input.html) | Управление сеткой с клавиатуры, названия цветов, ошибки у полей и статус сохранения. |
-| [`tests/pattern-placement.html`](../tests/pattern-placement.html) | Размещение и поворот узора, ограничения, сохранение и мобильную ширину. |
-| [`tests/parameter-relations.html`](../tests/parameter-relations.html) | Подсветку исходных и пересчитанных значений, формулы и отметку изменений, включая ручной ввод петель. |
-| [`tests/needles-yarn.html`](../tests/needles-yarn.html) | Поправку на спицы, поиск пряжи, автозаполнение и записи в `yarns.js`. |
-| [`tests/saved-project.html`](../tests/saved-project.html) | Загрузку исправных, старых и повреждённых сохранений. |
-| [`tests/layout-stability.html`](../tests/layout-stability.html) | Что поля и результаты не сдвигаются при изменении параметров. |
-| [`tests/settings-panel.html`](../tests/settings-panel.html) | Панель настроек: высоту в окне 1440 × 900, пояснения, обрезку значений и подписей. |
-| [`tests/preview-brim.html`](../tests/preview-brim.html) | Масштаб подворота и сужение узора к макушке. |
-| [`tests/themes.html`](../tests/themes.html) | Цветовые схемы: выбор, сохранение и контраст. |
-| [`tests/drafts-colors.html`](../tests/drafts-colors.html) | Черновики, добавление и удаление цветов, отмену вместо подтверждений. |
-| [`tests/projects.html`](../tests/projects.html) | Список проектов: сохранение, открытие, удаление, отмену и повреждённые записи. |
-| [`tests/language.html`](../tests/language.html) | Английский по умолчанию, переключение, полноту перевода и обрезку текстов. |
-| [`tests/rotation-listener.html`](../tests/rotation-listener.html) | Количество перерисовок при повороте. |
+| [`height`](../tests/height.html) | Conversion between centimeters and rows |
+| [`height-repeats`](../tests/height-repeats.html) | Height suggestions, brim, and remainders |
+| [`pattern-editor`](../tests/pattern-editor.html) | Ready patterns, resizing, undo, and old projects |
+| [`editor-input`](../tests/editor-input.html) | Keyboard control, color names, field errors, and save status |
+| [`pattern-placement`](../tests/pattern-placement.html) | Offset, copies, rotation, and saving |
+| [`parameter-relations`](../tests/parameter-relations.html) | Highlights and formulas |
+| [`needles-yarn`](../tests/needles-yarn.html) | Needle adjustment, yarn search, and entries in `yarns.js` |
+| [`saved-project`](../tests/saved-project.html) | Loading valid, old, and damaged projects |
+| [`projects`](../tests/projects.html) | The project list |
+| [`drafts-colors`](../tests/drafts-colors.html) | Drafts, yarn colors, and undo |
+| [`language`](../tests/language.html) | English by default, switching, missing translations, and cut-off texts |
+| [`themes`](../tests/themes.html) | Color schemes: choice, saving, and contrast |
+| [`layout-stability`](../tests/layout-stability.html) | That fields stay in place when values change |
+| [`settings-panel`](../tests/settings-panel.html) | That the panel fits a 1440 × 900 window |
+| [`preview-brim`](../tests/preview-brim.html) | Brim scale and narrowing toward the crown |
+| [`rotation-listener`](../tests/rotation-listener.html) | Number of redraws while turning |
 
-Остальные тесты открывают сайт с `?lang=ru` и сверяют русские тексты. Используйте отдельный профиль браузера для тестов: некоторые проверки создают тестовые данные в `localStorage`.
+The `language` test starts in English. The others open the app with `?lang=ru` and compare Russian texts.

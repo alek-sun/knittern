@@ -1,39 +1,88 @@
 <p align="center">
-  <img src="favicon.svg" width="88" alt="Логотип Knittern">
+  <img src="favicon.svg" width="88" alt="Knittern logo">
 </p>
 
 <h1 align="center">Knittern</h1>
 
 <p align="center">
-  Конструктор шапки с вашим узором.<br>
-  От образца и мерок — к рисунку, который можно увидеть со всех сторон.
+  Design a colorwork hat before you cast on.<br>
+  Enter your swatch and measurements, draw a pattern, and see it on the hat from every side.
 </p>
 
 <p align="center">
-  <a href="#быстрый-старт">Быстрый старт</a> ·
-  <a href="docs/guide.md">Как пользоваться</a> ·
-  <a href="docs/development.md">Для разработчика</a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2b4f81" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/dependencies-none-2c6a4e" alt="No dependencies">
+  <img src="https://img.shields.io/badge/interface-English%20%7C%20Russian-b3343c" alt="Interface in English and Russian">
 </p>
 
 <p align="center">
-  <img src="docs/assets/workspace.png" alt="Рабочая область Knittern: мерки, редактор узора и предпросмотр шапки">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/guide.md">User guide</a> ·
+  <a href="docs/development.md">Developer docs</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
-## О проекте
+<p align="center">
+  <img src="docs/assets/workspace.png" alt="Knittern: measurements on the left, the pattern grid in the middle, the hat preview on the right">
+</p>
 
-Knittern помогает прикинуть размеры шапки и поэкспериментировать с цветным узором до начала вязания. Введите плотность образца и мерки, нарисуйте раппорт или выберите заготовку — изменения сразу появятся на схеме.
+A colorwork pattern looks right only when it repeats a whole number of times around the hat. Knittern counts the stitches from your gauge, tells you whether the pattern closes at the seam, and suggests sizes that do.
 
-| Мерки и расчёты | Рисунок | Предпросмотр |
-| --- | --- | --- |
-| Петли по кругу, высота в сантиметрах и рядах, подворот. | До девяти цветов, 17 заготовок, сетка до 32 × 24 клеток. | Поворот на 360°, сужение к макушке и проверка повторов. |
-| Список проектов, английский и русский интерфейс. | Автозаполнение спиц и плотности по названию пряжи. | Шесть цветовых схем сайта. |
-| Подсказки раппортов без остатка по ширине и высоте. | Черновики рисунков и отмена изменений. | Отступ, число повторов и подворот в масштабе шапки. |
+It is a static web page: no build, no account, no server. Everything you make stays in your browser.
 
-> **Важно:** предпросмотр — условная схема, а не выкройка. Убавки, дополнительная длина на подворот и расход пряжи не рассчитываются. Перед вязанием проверьте плотность по своему образцу.
+## Features
 
-## Быстрый старт
+### Measurements that explain themselves
 
-Нужны браузер и Python 3 для локального сервера. Сборка и установка библиотек не требуются.
+<img src="docs/assets/measurements.png" width="300" align="right" alt="The measurements panel with the head size selected, its related fields highlighted and the formula below">
+
+- Stitches and rows from your gauge, head size, stretch, and height
+- Gauge adjusted when the hat needles differ from the swatch needles
+- The formula with your own numbers, and a highlight on every value it uses or changes
+- Repeat sizes and stitch counts that fit without a remainder
+- A folded brim drawn to scale
+
+<br clear="both">
+
+### Yarn search
+
+<img src="docs/assets/yarn-search.png" width="400" align="right" alt="Searching for merino yarns; each result shows needles and gauge">
+
+- 65 yarns from DROPS, Alize, Gazzal, Nako, YarnArt, Pekhorka, Troitskaya, and Rowan
+- Picking one fills in the needles and the 10 × 10 cm gauge from the label
+
+<br clear="both">
+
+### Pattern editor
+
+<img src="docs/assets/editor.png" width="400" align="right" alt="The pattern editor with saved drafts, six yarn colors and the color window">
+
+- A grid of up to 32 × 24 stitches, drawn with the mouse or the keyboard
+- 17 ready patterns that adapt to the repeat size
+- Four to nine yarn colors, on keys `1`–`9`
+- Drafts for drawings you want to keep aside
+- Undo instead of “Are you sure?”
+
+<br clear="both">
+
+### Projects
+
+<img src="docs/assets/projects.png" width="400" align="right" alt="The list of saved projects">
+
+- Save whole hats by name: measurements, yarn, colors, and drawing
+- Open, update, or delete them, with undo
+
+<br clear="both">
+
+### Six color schemes
+
+<p align="center">
+  <img src="docs/assets/themes.png" alt="Knittern in its six color schemes: Navy, Denim, Forest, Burgundy, Graphite, and Night">
+</p>
+
+## Quick start
+
+You need a browser and any static HTTP server. With Python 3:
 
 ```bash
 git clone https://github.com/alek-sun/knittern.git
@@ -41,17 +90,30 @@ cd knittern
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Откройте **[localhost:8000](http://127.0.0.1:8000/)**. Чтобы остановить сервер, нажмите `Ctrl+C` в терминале.
+Open <http://127.0.0.1:8000/>.
 
-1. Свяжите образец и укажите количество петель и рядов на 10 см.
-2. Задайте обхват, высоту и подворот.
-3. Выберите заготовку или нарисуйте узор, затем поверните шапку в предпросмотре.
+1. Find your yarn, or knit a swatch and enter its stitches and rows per 10 cm.
+2. Set the head size, height, and brim.
+3. Pick a ready pattern or draw your own, then turn the hat.
 
-## Где хранится проект
+Knittern is made for desktop browsers. The interface opens in English; switch to Russian in **Settings**.
 
-Изменения автоматически сохраняются в `localStorage` браузера на этом устройстве. Данные не переносятся между браузерами и адресами сайта и могут исчезнуть при очистке данных сайта. Кнопка **«Новый проект»** заменяет текущий проект.
+## Good to know
 
-## Документация
+> [!IMPORTANT]
+> The preview is a rough scheme, not a knitting pattern. Crown decreases, the extra length for a folded brim, and yarn usage are not calculated.
 
-- **[Руководство пользователя](docs/guide.md)** — мерки, узоры, черновики и предпросмотр.
-- **[Документация разработчика](docs/development.md)** — устройство проекта, формулы, хранение и запуск тестов.
+- The needle adjustment is an estimate based on two published swatch series. A new swatch is always more exact.
+- Projects live in the browser’s `localStorage`. They do not move between browsers or devices, and clearing site data deletes them.
+
+## Documentation
+
+| Document | What is inside |
+| --- | --- |
+| [User guide](docs/guide.md) | Measurements, patterns, preview, projects, and settings |
+| [Developer docs](docs/development.md) | Code structure, storage, formulas, and tests |
+| [Contributing](CONTRIBUTING.md) | How to report a problem, change the code, or add a yarn |
+
+## License
+
+[MIT](LICENSE). Yarn and brand names belong to their owners; Knittern is not affiliated with them.

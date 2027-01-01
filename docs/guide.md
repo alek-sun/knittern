@@ -1,82 +1,139 @@
-# Как пользоваться Knittern
+# User guide
 
-[← На главную](../README.md)
+[← Back to the README](../README.md)
 
-Knittern состоит из трёх областей: слева — все настройки и расчёты, в центре — редактор узора, справа — условный предпросмотр.
+Knittern has three areas: measurements on the left, the pattern editor in the middle, and a preview of the hat on the right.
 
-Панель настроек остаётся на экране при прокрутке страницы, сверху в ней видны петли, окружность и ряды. Наведите на поле или выберите его: пояснение появится внизу панели. Если значение неверное, поле выделяется красным, вверху панели видно его название, а внизу — как исправить. В невысоком окне прокручивается сама панель.
+- [Enter gauge and measurements](#enter-gauge-and-measurements)
+- [Set the brim and the repeat](#set-the-brim-and-the-repeat)
+- [Draw the pattern](#draw-the-pattern)
+- [Check the preview](#check-the-preview)
+- [Save your work](#save-your-work)
+- [Change the language and colors](#change-the-language-and-colors)
 
-## 1. Введите плотность и мерки
+![The Knittern workspace](assets/workspace.png)
 
-Свяжите и измерьте образец после стирки. Укажите количество **петель** и **рядов на 10 см**, затем обхват головы и растяжение. Приложение рассчитает примерное число петель по кругу. При необходимости его можно указать вручную: тогда растяжение к этому числу не применяется.
+## Enter gauge and measurements
 
-### Пряжа
+Knit a swatch, wash it, and measure it. Enter the **stitches** and **rows per 10 cm**, then the **head size** and **stretch**. Knittern calculates the stitches around the hat.
 
-В поле **«Пряжа»** введите бренд или название, например «дропс air» или «шотландский твид», и выберите строку щелчком либо стрелками и `Enter`. Приложение подставит спицы и плотность 10 × 10 см с этикетки и рассчитает петли заново. Если на этикетке указан диапазон спиц, берётся размер из его середины. Это отправная точка: свяжите образец и поправьте числа.
+A new project starts with sample values: 22 stitches and 30 rows per 10 cm, a 56 cm head, and a hat 20 cm high.
 
-В списке около 65 видов пряжи DROPS, Alize, Gazzal, Nako, YarnArt, Пехорка, Троицкая и Rowan. Если вашей нет, впишите плотность и спицы вручную.
+### Yarn
 
-### Спицы
+Type a brand or a name into **Yarn**, for example `drops air`, and choose a line with the mouse or with the arrow keys and `Enter`. Knittern fills in the needles and the gauge from the label. If the label gives a range of needles, it takes the middle.
 
-Плотность зависит от спиц: на тонких полотно плотнее, на толстых свободнее. Поэтому размеров два: спицы, которыми связан **образец**, и спицы, которыми вы вяжете **шапку**. Пока они одинаковые, расчёт идёт прямо по образцу. Если разные, плотность пересчитывается примерно. Например, при 22 петлях и 30 рядах на спицах 4 мм спицы 3,5 мм дадут около 23,8 петли и 32,9 ряда.
+![Yarn search](assets/yarn-search.png)
 
-Это оценка: у разной пряжи и у разных рук плотность меняется по-разному. Для точного размера свяжите новый образец на нужных спицах.
+Treat the label as a starting point: knit a swatch and correct the numbers. If your yarn is not among the 65 in the list, enter the gauge and needles yourself.
 
-### Высота и пояснения
+### Needles
 
-Высоту можно задать в сантиметрах или рядах. Второе значение рассчитывается по плотности образца. В новом проекте стоят примерные значения: 22 петли и 30 рядов на 10 см, обхват 56 см и высота 20 см.
+Thinner needles make a denser fabric, so there are two sizes: the needles of your **swatch** and the needles for the **hat**. While they match, Knittern uses your gauge as it is. When they differ, it adjusts the gauge roughly.
 
-Наведите на поле или выберите его. Само поле обведено яркой рамкой, светлая заливка отмечает значения, которые участвуют в расчёте, тёмная — те, что пересчитываются; подпись об этом есть внизу панели. Внизу панели видна формула с вашими числами, например «56 см × 90% × 2,2 п./см ≈ 111 п.». Если навести на результат, подсветятся поля, от которых он зависит. Если связанное поле находится в закрытом разделе «Дополнительно», подсветится название раздела.
+For example, 22 stitches and 30 rows on 4 mm needles become about 23.8 stitches and 32.9 rows on 3.5 mm. Yarns and hands vary, so knit a new swatch when the size matters.
 
-Ручное число петель и необязательные сведения находятся в разделе **«Дополнительно»**. Там же находятся число повторов узора и отступ снизу. Состав, метраж и вариант высоты сохраняются в проекте, но не определяют число рядов или убавки. Расход пряжи не рассчитывается.
+### Height
 
-## 2. Настройте подворот и раппорт
+Set the height in centimeters or in rows. The other value follows from the gauge.
 
-Укажите, есть ли подворот. Если есть, задайте его **видимую высоту в сантиметрах**: на схеме она занимает соответствующую долю высоты готовой шапки. Дополнительная длина полотна, необходимая для подворота, в число рядов не добавляется.
+### What the highlights mean
 
-В разделе **«Узор»** задаётся размер раппорта. Под ним показаны размеры, которые укладываются без остатка:
+Point at a field or select it:
 
-- **По кругу** — число петель в раппорте, которое делит число петель по всему кругу.
-- **В высоту** — число рядов в раппорте, которое делит доступную высоту узора. Оно приблизительное и округляется до целого ряда.
+- a **bright outline** marks the field itself
+- a **light fill** marks values used in the calculation
+- a **dark fill** marks values that are recalculated
 
-Текущий размер выделен, если он подходит. Если ширина не делит число петель, ниже предлагаются ближайшие числа петель, например «112 п. — 7 повторов». Такое число подставляется как ручное; кнопка **«Считать по обхвату»** вверху панели возвращает расчёт. То же происходит, если изменить обхват головы или растяжение.
+The formula with your numbers appears at the bottom of the panel. Point at a result to see which fields it depends on.
 
-Нажмите на подходящий размер, чтобы изменить раппорт в редакторе. Над сеткой видно, укладывается ли узор: зелёное сообщение — ровно, оранжевое — сколько петель или рядов лишние и что при этом произойдёт. Справа, под шапкой, указано число повторов без пояснений. Для высоты учитывается заданный отступ узора. Выбранная заготовка при изменении размера перестраивается.
+<img src="assets/measurements.png" width="336" alt="The head size field is selected, the fields it is calculated with are light, and the results are dark">
 
-## 3. Создайте узор
+If a value is wrong, its field turns red. The top of the panel names the field, and the bottom says how to fix it.
 
-Размер раппорта — от **2 до 32 петель** в ширину и от **2 до 24 рядов** в высоту. Одна клетка обозначает одну петлю.
+### More options
 
-1. Выберите нить щелчком или клавишами `1`–`9`. Карандаш меняет цвет выбранной нити, «+» добавляет новую: всего может быть от 4 до 9 цветов. Лишний цвет удаляется в том же окне, его клетки становятся цветом фона.
-2. Выберите готовый мотив или закрашивайте клетки нажатием и движением указателя.
-3. При необходимости измените размер сетки. Выбранный готовый мотив будет создан заново под новый размер. Если вы изменили мотив вручную, он считается вашим рисунком и не перестраивается; при уменьшении сетки лишние клетки обрезаются.
+**More options** holds the values you need less often:
 
-Кнопка **«В черновики»** откладывает текущий рисунок вместе с цветами в список «Черновики» рядом с готовыми узорами. Щелчок по черновику возвращает его в сетку, крестик удаляет. Черновики хранятся в этом браузере и не пропадают при создании нового проекта.
+| Field | What it does |
+| --- | --- |
+| Copies | Limits how many times the pattern repeats around and upward |
+| Offset from below | Adds plain rows above the brim or the lower edge |
+| Stitches by hand | Replaces the calculated stitch count |
+| Style, yarn, fibers, skein | Notes saved with the project; they do not affect the calculation |
 
-**«Отменить»** или `Ctrl+Z` / `⌘Z` возвращает предыдущее состояние: после мазка, заготовки, изменения размера, очистки, выбора пряжи или нового проекта. Приложение не переспрашивает: если действие что-то заменило, внизу появляется сообщение с той же кнопкой. История отмены действует до обновления страницы. Если курсор стоит в поле ввода, сочетание клавиш отменяет ввод в этом поле.
+## Set the brim and the repeat
 
-Рисовать можно и с клавиатуры: перейдите к сетке клавишей `Tab`, двигайтесь стрелками, `Home` и `End`, закрашивайте пробелом.
+Choose whether the hat has a **brim**, and set its visible height. The preview draws it to scale. The extra length you knit for the fold is not added to the rows.
 
-## 4. Посмотрите результат
+A **repeat** is the part of the pattern that repeats. Below its size you see values that fit without a remainder:
 
-Предпросмотр обновляется при изменении настроек и рисунка. Передвигайте ползунок, чтобы повернуть шапку и посмотреть другую сторону. При наличии подворота рисунок начинается над ним; к макушке он визуально сужается.
+- **Widths that fit around** divide the stitches around the hat.
+- **Heights that fit upward** divide the rows available for the pattern.
+- **Or change the hat stitch count** offers the nearest counts that hold whole repeats, such as `112 st — 7 repeats`.
 
-В разделе **«Дополнительно»** на панели настроек можно задать число повторов по кругу и в высоту и отступ от нижнего края в рядах. При подвороте отступ отсчитывается от его верхнего края. По кругу повторы начинаются от стыка; не занятая узором часть шапки однотонная. Пустое поле числа повторов означает автоматическое заполнение до края. Если заданное количество не помещается, появится предупреждение и на схеме будет видна только поместившаяся часть.
+Click a value to use it. A chosen stitch count is set by hand; **Use head size** at the top of the panel brings the calculation back, and so does changing the head size or stretch.
 
-Эти настройки не изменяют рисунок в сетке. Чтобы снова заполнить всю шапку, верните отступ к нулю и очистите поля повторов.
+The notice above the grid sums it up. Green means the pattern fits exactly. Orange tells you how many stitches or rows are left over and what will happen there.
 
-Это **приблизительная схема**, не готовая выкройка: форма, посадка и реальное расположение узора могут отличаться. Убавки не рассчитываются.
+## Draw the pattern
 
-## Язык и цветовая схема
+One cell is one stitch. A repeat can be 2–32 stitches wide and 2–24 rows high.
 
-Сайт открывается на английском. Русский включается кнопкой **Settings** («Настройки») вверху страницы; названия в этом руководстве даны по русской версии. По ссылке с `?lang=ru` сайт сразу откроется на русском.
+![The pattern editor](assets/editor.png)
 
-Там же меняются цвета сайта: «Небо», «Мята», «Сирень», «Апельсин», «Индиго» или тёмная «Ночь». Язык и схема запоминаются в этом браузере и не сбрасываются новым проектом. Цвета нитей от схемы не зависят.
+1. Pick a yarn color with the mouse or with keys `1`–`9`.
+2. Click or drag across the cells, or choose one of the **Ready patterns**.
+3. Change the repeat size if you need to. A ready pattern is redrawn for the new size. Once you edit it, it counts as your own drawing: a smaller grid then crops it.
 
-## Сохранение
+### Yarn colors
 
-Проект сохраняется автоматически в текущем браузере на текущем адресе сайта. Другой браузер, устройство, порт или режим приватного просмотра могут иметь отдельное хранилище. Очистка данных сайта может удалить проект.
+The pencil changes the selected color, and **+** adds a new one. A project has from four to nine colors. Delete an extra color in the same window; its cells take the background color.
 
-Кнопка **«Проекты»** открывает список сохранённых шапок. Введите название и нажмите **«Сохранить»**: в список попадут мерки, пряжа, цвета и рисунок. Повторное сохранение под тем же названием обновляет проект. Щелчок по проекту открывает его, крестик удаляет; и то и другое можно отменить. Дальнейшие правки попадают в список только после нового сохранения.
+### Drafts
 
-Кнопка **«Новый проект»** сразу заменяет текущие данные. Прежний проект возвращает **«Отменить»**, пока страница не обновлена.
+**Save draft** puts the drawing and its colors into **Drafts**, next to the ready patterns. Click a draft to bring it back, or **×** to delete it. A new project does not remove your drafts.
+
+### Undo
+
+Knittern never asks “Are you sure?”. When an action replaces something, a message appears at the bottom with an **Undo** button. The button in the editor and `Ctrl+Z` / `⌘Z` also step back through strokes, patterns, sizes, yarn, and projects. The history lasts until you reload the page.
+
+### Keyboard
+
+| Keys | Action |
+| --- | --- |
+| `1`–`9` | Pick a yarn color |
+| `Tab` | Move to the grid |
+| Arrow keys, `Home`, `End` | Move between cells |
+| `Space` | Paint the cell |
+| `Ctrl+Z` / `⌘Z` | Undo |
+
+While the cursor is in a number or text field, these keys work on the field instead.
+
+## Check the preview
+
+Move **Turn the hat** to see the other side. With a brim, the pattern starts above it, and it narrows toward the crown.
+
+Repeats start at the seam. If you limit them with **Copies**, the rest of the hat stays plain. If they do not fit, a message appears and the preview shows only the part that does.
+
+The preview is a **rough scheme**. The shape, the fit, and the exact place of the pattern may differ on a real hat, and crown decreases are not calculated.
+
+## Save your work
+
+Knittern saves the open project in your browser as you go.
+
+To keep several hats, open **Projects**, type a name, and press **Save**. The list stores the measurements, yarn, colors, and drawing.
+
+<img src="assets/projects.png" width="427" alt="The list of saved projects">
+
+- Saving under the same name updates the project. Later edits reach the list only when you save again.
+- Click a project to open it, or **×** to delete it. You can undo both.
+- **New project** starts from the sample values at once. **Undo** brings the previous project back.
+
+Another browser, device, or address has its own storage. Clearing site data deletes your projects.
+
+## Change the language and colors
+
+Open **Settings** to switch between English and Russian, or to choose a color scheme: Navy, Denim, Forest, Burgundy, Graphite, or Night. Both choices stay in your browser and do not affect your yarn colors.
+
+A link with `?lang=ru` or `?lang=en` opens the app in that language.
