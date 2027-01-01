@@ -27,6 +27,14 @@ document.getElementById('app').onload = function() {
     assert(el('patternRows').value === '9' && el('rowRepeats').textContent === '5', 'Choosing a repeat height');
     assert(el('rowRepeatNote').textContent.includes('без остатка'), 'Missing full-repeat status');
 
+    const stitchChoices = () => [...el('stitchSuggestions').querySelectorAll('button')];
+    assert(stitchChoices().map(button => button.textContent).join('|') === '112 п. — 7 повторов|96 п. — 6 повторов', 'Nearest stitch counts');
+    stitchChoices()[0].click();
+    assert(el('calculatedStitches').textContent === '112 п.' && el('repeats').textContent === '7', 'Nearest stitch count not applied');
+    assert(stitchChoices().length === 1, 'Exact count still offers alternatives');
+    stitchChoices()[0].click();
+    assert(el('stitches').value === '' && el('calculatedStitches').textContent === '111 п.', 'Calculation from measurements not restored');
+
     input('brim', 'no');
     assert(sizes().join(',') === '2,3,4,5,6,10,12,15,20', 'Expected divisors for 60 rows without brim');
     input('hatRows', '47');

@@ -42,11 +42,14 @@ function load(raw) {
   assert(app.value('hatRows') === '66' && app.value('hatHeight') === '22' && app.value('gaugeStitches') === '' && app.value('brimHeight') === '5', 'Old project defaults');
   assert(app.message.includes('Сохраняется'), 'Missing old fields reported as damage');
 
+  app = await load(JSON.stringify({...good, brim: ''}));
+  assert(app.value('brim') === 'yes' && app.message.includes('Сохраняется'), 'Old unset brim');
+
   const bad = {
     stitches: 5, gaugeStitches: '22', headCircumference: 999, needleSize: null, hatStyle: 'huge', brim: 'maybe', brimHeight: -1,
     stretch: 7.5, patternOffset: '', repeatHeight: 0, repeatWidth: {}, maker: {a: 1}, yarn: 'x'.repeat(101), length: [5], weight: 1e9
   };
-  const fallback = {stretch: '10', brimHeight: '5', patternOffset: '0'};
+  const fallback = {brim: 'yes', stretch: '10', brimHeight: '5', patternOffset: '0'};
   for (const key of Object.keys(bad)) {
     app = await load(JSON.stringify({...good, [key]: bad[key]}));
     assert(app.value(key) === (fallback[key] ?? ''), `Damaged ${key} kept: ${app.value(key)}`);

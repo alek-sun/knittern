@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.png?v=pine" type="image/png" sizes="32x32">
   <link rel="icon" href="favicon.svg?v=pine" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=pine" sizes="180x180">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <!-- THESIS: A knitting workspace organized like a practical color and measurement chart, not a storefront.
@@ -20,16 +20,16 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
   <div class="header-right"><span class="saved" id="saved" role="status">● Сохраняется на этом устройстве</span><button class="button subtle" id="reset">Новый проект</button></div>
 </header>
 <main>
-  <div class="page-heading"><div><h1>Шапка с вашим узором</h1><p>Настройте размер, нарисуйте узор и посмотрите, как он будет повторяться.</p><p class="relationship-hint">Наведите на поле или выберите его — связанные параметры и расчёты подсветятся.</p></div><div class="heading-note"><span>✳</span> Сделано для ваших идей</div></div>
+  <div class="page-heading"><div><h1>Шапка с вашим узором</h1><p>Настройте размер, нарисуйте узор и посмотрите, как он будет повторяться.</p></div></div>
   <div class="workspace">
     <aside class="settings">
       <section class="design-section">
-        <div class="section-title"><div><h2>Параметры шапки</h2><p>Мерки и плотность образца</p></div><span class="section-icon" aria-hidden="true">✳</span></div>
-        <p class="settings-intro">Для начала указаны примерные значения. Замените их своими мерками.</p>
+        <div class="section-title"><div><h2>Параметры шапки</h2><p>Мерки и плотность образца</p></div></div>
+        <p class="settings-intro">Указаны примерные значения — замените их своими. Наведите на поле, чтобы подсветить связанные.</p>
         <p class="small-heading">Размер в готовом виде</p>
         <div class="input-grid">
           <label>Обхват головы<input id="headCircumference" type="number" min="20" max="100" step="any" placeholder="—"><span>см</span></label>
-          <label>Подворот<select id="brim"><option value="">Не выбран</option><option value="yes">С подворотом</option><option value="no">Без подворота</option></select></label>
+          <label>Подворот<select id="brim"><option value="yes">Есть</option><option value="no">Нет</option></select></label>
         </div>
         <div class="input-grid height-inputs">
           <label>Высота полотна<input id="hatHeight" type="number" min="0.1" max="3000" step="any" placeholder="—"><span>см в готовом виде</span></label>
@@ -78,32 +78,29 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
           <p class="small-heading">Раппорты без остатка</p>
           <p class="suggestion-label">По ширине</p>
           <div id="repeatSuggestions" class="suggestion-list"></div><p id="suggestionNote" class="yarn-note"></p>
+          <div id="stitchSuggestions" class="suggestion-list"></div>
           <p class="suggestion-label">По высоте</p>
           <div id="rowRepeatSuggestions" class="suggestion-list"></div><p id="rowSuggestionNote" class="yarn-note"></p>
         </div>
       </section>
     </aside>
     <section class="editor">
-      <div class="editor-heading"><div><h2>Нарисуйте узор</h2><p>Раппорт — это часть узора, которая повторяется. Одна клетка — одна петля.</p></div><div class="stitch-stamp" aria-hidden="true"><b>✳</b><span>создано<br>вручную</span></div></div>
+      <div class="editor-heading"><div><h2>Нарисуйте узор</h2><p>Раппорт — это часть узора, которая повторяется. Одна клетка — одна петля.</p></div></div>
+      <div class="generator">
+        <fieldset class="preset-fieldset">
+          <legend>Готовые узоры</legend>
+          <div class="preset-list" id="patternPresets"></div>
+        </fieldset>
+      </div>
       <div class="toolbar">
         <div><span class="toolbar-label">Выберите цвет нити</span><div class="palette" id="palette"></div><span class="palette-hint">Значок под цветом меняет оттенок</span></div>
         <div class="grid-settings"><label>Петель в узоре <input id="patternCols" type="number" min="2" max="32" step="1"></label><span>×</span><label>Рядов в узоре <input id="patternRows" type="number" min="2" max="24" step="1"></label></div>
         <button id="undoPattern" class="button outline" type="button" title="Ctrl+Z или ⌘Z. Отмена доступна до обновления страницы" disabled>Отменить</button>
       </div>
       <p class="grid-error validation" id="gridError" role="status"></p>
-      <div class="generator">
-        <fieldset class="preset-fieldset">
-          <legend>Начните с готового узора</legend>
-          <p>Выберите рисунок. При изменении размера он перестроится под новый раппорт. Прокрутите список, чтобы увидеть все варианты.</p>
-          <div class="preset-list" id="patternPresets"></div>
-        </fieldset>
-        <div class="generator-actions">
-          <p id="patternStatus" role="status">В маленькой сетке сложные мотивы упрощаются. Защитите рисунок, чтобы он не заменился.</p>
-        </div>
-      </div>
-      <div class="grid-stage"><div class="grid-top"><span>СХЕМА УЗОРА</span><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам. С клавиатуры: стрелки и пробел</span></div></div>
+      <div class="grid-stage"><div class="grid-top"><div class="mini-hat" aria-hidden="true"><svg viewBox="30 25 240 280"><use href="#hatScene"/></svg></div><span id="gridSize"></span></div><div class="grid-scroll"><div class="grid-wrap"><div id="grid" class="grid" role="group" aria-label="Редактор узора"></div></div></div><div class="grid-bottom"><span>← Направление вязания</span><span>Нажмите или проведите по клеткам. С клавиатуры: стрелки и пробел</span></div></div>
       <div class="editor-footer">
-        <div class="tip"><span>✦</span><p><strong>Создайте свой рисунок</strong><br>Защита не мешает рисовать вручную.</p></div>
+        <p id="patternStatus" class="yarn-note" role="status"></p>
         <div class="editor-actions">
           <button id="patternLock" class="button outline" type="button" aria-pressed="false">Защитить рисунок</button>
           <button id="clear" class="button outline" type="button">Очистить узор</button>
@@ -111,8 +108,8 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
       </div>
     </section>
     <aside class="preview">
-      <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div><span class="live"><i></i> ОБНОВЛЯЕТСЯ</span></div>
-      <div class="preview-art"><div class="preview-caption">ВАША ШАПКА <span>✳</span></div><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span id="previewAngleLabel">ПОВОРОТ 0°</span><span>2D / СХЕМА</span></div></div>
+      <div class="preview-head"><div><h2>Ваша шапка</h2><p>Узор на примерной схеме</p></div></div>
+      <div class="preview-art"><svg id="hat" viewBox="0 0 300 330" role="img" aria-label="Схематичный предварительный просмотр шапки"></svg><div class="art-caption"><span id="previewAngleLabel">Поворот 0°</span><span>Схема</span></div></div>
       <div class="rotation-control">
         <div><label for="previewRotation">Повернуть шапку</label><output id="rotationValue" for="previewRotation">0°</output></div>
         <input id="previewRotation" type="range" min="0" max="360" step="1" value="0">
@@ -128,12 +125,11 @@ FORM: Workbench with a persistent preview; grounded direction 4, seed 92edb2ce. 
         <p id="placementHint">Пустое поле — заполнение до края. По кругу повторы отсчитываются от стыка; остальная часть шапки остаётся однотонной.</p>
         <p id="placementError" class="validation" role="status"></p>
       </fieldset>
-      <div class="preview-detail"><h3>О вашем проекте</h3><div><span>Петель по кругу</span><strong id="summaryStitches">—</strong></div><div><span>Раппорт</span><strong id="summaryPattern">—</strong></div><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div><span>Повторов в высоту</span><strong id="rowRepeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p><p id="rowRepeatNote"></p></div>
+      <div class="preview-detail"><h3>Как ложится узор</h3><div><span>Повторов по кругу</span><strong id="repeats">—</strong></div><div><span>Повторов в высоту</span><strong id="rowRepeats">—</strong></div><div id="brimSummary"><span>Подворот</span><strong id="summaryBrim">—</strong></div><p id="repeatNote"></p><p id="rowRepeatNote"></p></div>
       <div class="preview-disclaimer"><span>ⓘ</span><p>Это условная схема, не выкройка. На макушке узор сужается приблизительно; убавки не рассчитываются. <span id="previewAssumptions"></span></p></div>
     </aside>
   </div>
-  <footer><span>KNITTERN <b>✳</b> ВАША ТВОРЧЕСКАЯ МАСТЕРСКАЯ</span><span>Вяжите в своём ритме.</span></footer>
 </main>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

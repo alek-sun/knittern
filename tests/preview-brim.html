@@ -25,7 +25,7 @@ document.getElementById('app').onload = function() {
     const checkBottom = expected => {
       const first = matrix(rows()[0]);
       assert(close(first.f + first.d, expected), 'Pattern starts at the wrong height');
-      const outline = [...hat.children].find(node => node.tagName === 'path' && node.getAttribute('stroke') === '#60746e');
+      const outline = [...hat.querySelectorAll('#hatScene > path')].find(node => node.getAttribute('stroke') === '#60746e');
       assert(outline && outline.getAttribute('d').endsWith(' Z'), 'Bottom outline is missing');
     };
     input('brim', 'yes');

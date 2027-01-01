@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: '', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
+const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, needleSize: '', hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternLocked: false, patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -40,6 +40,8 @@ try {
     const present = fields.filter(id => Object.hasOwn(saved, id));
     const accepted = present.filter(id => savedFieldValid(id, saved[id]));
     accepted.forEach(id => { state[id] = saved[id]; });
+    // Older projects could leave the brim unset; it was drawn as a brim.
+    if (state.brim === '') state.brim = 'yes';
     if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
     if (presets.some(([kind]) => kind === saved.patternPreset)) state.patternPreset = saved.patternPreset;
     state.patternLocked = saved.patternLocked === true;
@@ -195,7 +197,7 @@ function updatePatternControls() {
   $('patternLock').setAttribute('aria-pressed', String(state.patternLocked));
   $('patternStatus').textContent = state.patternLocked
     ? 'Защита включена: заготовки и очистка недоступны. Рисовать вручную можно.'
-    : 'В маленькой сетке сложные мотивы упрощаются. Защитите рисунок, чтобы он не заменился.';
+    : 'Защитите рисунок, чтобы готовый узор или очистка его не заменили.';
   $('clear').disabled = state.patternLocked;
   $('reset').disabled = state.patternLocked;
   $('reset').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
@@ -266,7 +268,7 @@ function renderGrid(updatePresets = true) {
   }
   const current = setGridCursor(gridCursor.x, gridCursor.y);
   if (hadFocus) current.focus({preventScroll: true});
-  $('gridSize').textContent = `${state.patternCols} ПЕТЕЛЬ × ${state.patternRows} РЯДОВ`;
+  $('gridSize').textContent = `Раппорт: ${state.patternCols} п. × ${state.patternRows} р.`;
   if (updatePresets) renderPresets();
 }
 window.addEventListener('pointerup', () => { drawing = false; strokeRecorded = false; });
@@ -286,11 +288,11 @@ function crownScale(y) {
 function renderPreview() {
   const svg = $('hat'), ns = 'http://www.w3.org/2000/svg';
   svg.replaceChildren();
-  function node(name, attrs, parent = svg) { const el = document.createElementNS(ns, name); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
+  const scene = document.createElementNS(ns, 'g'); scene.id = 'hatScene'; svg.append(scene);
+  function node(name, attrs, parent = scene) { const el = document.createElementNS(ns, name); Object.entries(attrs).forEach(([k,v]) => el.setAttribute(k, v)); parent.appendChild(el); return el; }
   const hasBrim = state.brim !== 'no';
   const error = brimError();
   $('brimSettings').hidden = !hasBrim;
-  $('brimHint').textContent = state.brim === '' ? 'см; пока показан пример с подворотом' : 'см в готовом виде';
   $('brimError').textContent = error;
   $('brimHeight').setAttribute('aria-invalid', String(Boolean(error)));
   $('brimSummary').hidden = !hasBrim;
@@ -300,7 +302,7 @@ function renderPreview() {
   const outline = `M48 ${hatBottom} L48 164 C48 77 88 ${top} 150 ${top} C212 ${top} 252 77 252 164 L252 ${hatBottom} Z`;
   const defs = node('defs', {}); const clip = node('clipPath', {id:'hatClip'}, defs);
   node('path', {d:outline}, clip);
-  node('path', {d:outline, fill:state.colors[0]}, svg);
+  node('path', {d:outline, fill:state.colors[0]});
   const group = node('g', {'clip-path':'url(#hatClip)'});
   const count = stitchCount() ?? 96;
   const totalRows = Number.isInteger(state.hatRows) && state.hatRows >= 1 && state.hatRows <= 300 ? state.hatRows : 60;
@@ -341,7 +343,7 @@ function renderPreview() {
     const scale = crownScale((Math.max(top, y) + y + cellH) / 2);
     node('use', {href:`#hatPatternRow${(row - firstRow) % state.patternRows}`, transform:`translate(${150 * (1 - scale)} ${y}) scale(${scale} ${cellH})`}, group);
   }
-  node('path', {d:outline,fill:'none',stroke:'#60746e','stroke-width':'2'}, svg);
+  node('path', {d:outline,fill:'none',stroke:'#60746e','stroke-width':'2'});
   if (ratio) {
     const height = hatBottom - brimTop, inset = Math.min(6, height / 4);
     const brimGroup = node('g', brimTop < 164 ? {'clip-path':'url(#hatClip)'} : {});
@@ -354,7 +356,7 @@ function renderPreview() {
 $('previewRotation').addEventListener('input', () => {
   const angle = $('previewRotation').value;
   $('rotationValue').textContent = `${angle}°`;
-  $('previewAngleLabel').textContent = `ПОВОРОТ ${angle}°`;
+  $('previewAngleLabel').textContent = `Поворот ${angle}°`;
   renderPreview();
 });
 function renderCalculations() {
@@ -390,8 +392,6 @@ function renderCalculations() {
   } else {
     $('calculationNote').textContent = 'Укажите обхват и плотность по ширине или введите число петель вручную. Растяжение зависит от образца.';
   }
-  $('summaryStitches').textContent = count === null ? '—' : `${count} п.`;
-  $('summaryPattern').textContent = `${state.patternCols} п. × ${state.patternRows} р.`;
   if (count !== null && !invalidPlacement && rows === 0) {
     $('repeats').textContent = '0';
     $('repeatNote').textContent = 'Для узора не осталось рядов по высоте.';
@@ -414,7 +414,8 @@ function renderCalculations() {
       suggestions.append(button);
     }
   }
-  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : suggestions.childElementCount ? 'Для заполнения всего круга выберите ширину раппорта.' : 'Точных раппортов от 2 до 32 петель нет. Измените число петель вручную или поправку.';
+  $('suggestionNote').textContent = count === null ? 'Появятся после определения числа петель.' : count % state.patternCols === 0 ? `${count} п.: раппорт ${state.patternCols} п. укладывается без остатка.` : `Раппорт ${state.patternCols} п. не делит ${count} п. Выберите другую ширину${suggestions.childElementCount ? '' : ' вручную'} или ближайшее число петель:`;
+  renderStitchSuggestions(count, placement.width);
   const rowSuggestions = $('rowRepeatSuggestions'); rowSuggestions.replaceChildren();
   if (rows !== null && rows > 0 && !invalidPlacement) {
     const covered = placement.height === null ? rows : Math.min(rows, placement.height * state.patternRows);
@@ -443,6 +444,31 @@ function renderCalculations() {
     $('rowRepeatNote').textContent = '';
     $('rowSuggestionNote').textContent = invalidPlacement ? 'Проверьте параметры размещения узора.' : rows === 0 && placement.offset ? 'После отступа для узора не осталось рядов.' : rows === 0 ? 'Над подворотом меньше одного ряда.' : state.brim === 'no' ? 'Укажите число рядов.' : 'Укажите число рядов, высоту полотна и подворота.';
   }
+}
+function repeatsText(number) {
+  const tens = number % 100, ones = number % 10;
+  const word = ones === 1 && tens !== 11 ? 'повтор' : ones >= 2 && ones <= 4 && (tens < 12 || tens > 14) ? 'повтора' : 'повторов';
+  return `${number} ${word}`;
+}
+// Offers the closest stitch counts that hold whole repeats of the current width.
+function renderStitchSuggestions(count, chosenWidth) {
+  const list = $('stitchSuggestions'), size = state.patternCols; list.replaceChildren();
+  const add = (text, value) => {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'repeat-choice'; button.textContent = text;
+    button.addEventListener('click', () => {
+      $('stitches').value = value; $('stitches').dispatchEvent(new Event('input'));
+      list.querySelector('button')?.focus();
+    });
+    list.append(button);
+  };
+  if (count !== null && chosenWidth === null && count % size !== 0) {
+    const lower = Math.floor(count / size) * size;
+    [lower, lower + size].filter(value => value >= Math.max(8, size) && value <= 300)
+      .sort((a, b) => Math.abs(a - count) - Math.abs(b - count))
+      .forEach(value => add(`${value} п. — ${repeatsText(value / size)}`, value));
+  }
+  if ($('stitches').value !== '') add('Вернуть расчёт по меркам', '');
 }
 function showSizeError() {
   const wrong = ['patternCols','patternRows'].filter(id => {
@@ -514,12 +540,12 @@ function showRelations(id) {
       ? [{fields:['stitches','headCircumference'], results:[]}, {fields:['stitches','stretch'], results:[]}]
       : [{fields:['stitches','headCircumference','stretch'], results:[]}]),
     manual
-      ? {fields:['stitches'], results:['calculatedStitches','summaryStitches']}
-      : {fields:['headCircumference','gaugeStitches','stretch'], results:['calculatedStitches','circumference','summaryStitches']},
+      ? {fields:['stitches'], results:['calculatedStitches']}
+      : {fields:['headCircumference','gaugeStitches','stretch'], results:['calculatedStitches','circumference']},
     ...(manual ? [{fields:['stitches','gaugeStitches'], results:['circumference']}] : []),
     {fields:state.brim === 'no' ? brimFields : [...brimFields,'hatHeight'], results:state.brim === 'no' ? [] : ['summaryBrim']},
-    {fields:['patternCols','repeatWidth'], results:['calculatedStitches','summaryStitches','summaryPattern','repeats']},
-    {fields:['patternRows','repeatHeight','patternOffset','hatRows',...brimFields], results:['summaryPattern','rowRepeats']}
+    {fields:['patternCols','repeatWidth'], results:['calculatedStitches','repeats']},
+    {fields:['patternRows','repeatHeight','patternOffset','hatRows',...brimFields], results:['rowRepeats']}
   ];
   const linked = new Set(), results = new Set();
   groups.filter(group => group.fields.includes(id)).forEach(group => {
@@ -563,11 +589,12 @@ function generatePattern(kind, cols, rows) {
     if (kind === 'diagonal') return ((x / cols + y / rows) % 1) < 0.5 ? 1 : 0;
     const nx = (x + 0.5) / cols * 2 - 1;
     const ny = (y + 0.5) / rows * 2 - 1;
-    if (kind === 'dots') return nx * nx + ny * ny < 0.3 ? 1 : 0;
+    if (kind === 'dots') return [-0.5, 0.5].some(center => Math.hypot(nx - center, ny - center) < 0.34) ? 1 : 0;
     if (kind === 'cross') return Math.abs(nx) < 0.25 || Math.abs(ny) < 0.25 ? 1 : 0;
     if (kind === 'heart') {
-      const hx = nx * 1.25, hy = -ny * 1.25 + 0.15;
-      return (hx * hx + hy * hy - 1) ** 3 - hx * hx * hy ** 3 < 0 ? 1 : 0;
+      const side = Math.abs(nx);
+      if (ny < -0.25) return ((side - 0.46) / 0.46) ** 2 + ((ny + 0.25) / 0.7) ** 2 < 1 ? 1 : 0;
+      return side < 0.92 * (0.95 - ny) / 1.2 ? 1 : 0;
     }
     const radius = Math.hypot(nx, ny), angle = Math.atan2(ny, nx);
     if (kind === 'snowflake') {
@@ -610,6 +637,7 @@ function generatePattern(kind, cols, rows) {
 }
 function renderPresets() {
   const list = $('patternPresets'), ns = 'http://www.w3.org/2000/svg';
+  const scrolled = list.scrollLeft;
   list.replaceChildren();
   presets.forEach(([kind, name]) => {
     const label = document.createElement('label');
@@ -641,6 +669,7 @@ function renderPresets() {
     const title = document.createElement('span'); title.textContent = name;
     content.append(preview, title); label.append(input, content); list.append(label);
   });
+  list.scrollLeft = scrolled;
 }
 $('clear').addEventListener('click', () => {
   if (state.patternLocked || (!state.patternPreset && state.cells.every(row => row.every(cell => cell === 0)))) return;
