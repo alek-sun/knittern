@@ -222,7 +222,9 @@ function updatePatternControls() {
   $('patternStatus').textContent = state.patternLocked
     ? 'Защита включена: заготовки и очистка недоступны. Рисовать вручную можно.'
     : 'Защитите рисунок, чтобы готовый узор или очистка его не заменили.';
+  $('patternLock').title = $('patternStatus').textContent;
   $('clear').disabled = state.patternLocked;
+  $('clear').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
   $('reset').disabled = state.patternLocked;
   $('reset').title = state.patternLocked ? 'Сначала снимите защиту рисунка' : '';
   $('undoPattern').disabled = patternHistory.length === 0;

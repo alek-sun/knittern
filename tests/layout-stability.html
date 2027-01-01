@@ -22,12 +22,13 @@ document.getElementById('app').onload = function() {
     ['stitches', '120'], ['stitches', '113'], ['stitches', '240'], ['stitches', '299'], ['stitches', '5'], ['stitches', ''],
     ['stretch', '0'], ['stretch', ''], ['stretch', '10'], ['hatHeight', '24'], ['hatHeight', '80'], ['hatHeight', '900'], ['hatHeight', ''], ['hatRows', '47'], ['hatHeight', '20'],
     ['gaugeRows', ''], ['gaugeRows', '30'], ['brimHeight', '30'], ['brimHeight', '5'], ['brim', 'no'], ['brim', 'yes'],
-    ['patternCols', '2'], ['patternCols', '7'], ['patternCols', '99'], ['patternCols', '32'], ['patternCols', '16'], ['patternRows', '2'], ['patternRows', '5'], ['patternRows', '12'],
+    ['patternCols', '2'], ['patternCols', '7'], ['patternCols', '99'], ['patternCols', '32'], ['patternCols', '16'], ['patternRows', '2'], ['patternRows', '5'], ['patternRows', '24'], ['patternRows', '12'],
     ['patternOffset', '4'], ['patternOffset', '90'], ['repeatHeight', '20'], ['repeatWidth', '20'], ['repeatWidth', '0'], ['repeatWidth', ''], ['repeatHeight', ''], ['patternOffset', '0']
   ];
   const start = places(), jumps = [];
+  steps.push(['patternLock'], ['patternLock']);
   steps.forEach(([id, value]) => {
-    input(id, value);
+    if (id === 'patternLock') el(id).click(); else input(id, value);
     places().forEach((place, i) => {
       const shift = Math.max(Math.abs(place[0] - start[i][0]), Math.abs(place[1] - start[i][1]));
       if (shift > 0.5) jumps.push(`${id}=${value || 'empty'} moves ${watched[i]} by ${Math.round(shift)}px`);
