@@ -71,6 +71,8 @@ The `state` object in `app.js` holds the measurements, settings, palette, and th
 
 **Frames.** Corners are square. `--edge` outlines panels and `--line` outlines controls; both are mixed from the ink and panel colors, so a new scheme gets them for free. The header shows the save status only when something went wrong.
 
+**Type.** The interface uses a serif that looks like a printed knitting magazine. Nothing is downloaded: it is PT Serif on macOS and Cambria on Windows, then Georgia or Noto Serif. Both of the first two have Cyrillic and digits of equal height, which keeps the number fields readable.
+
 **Motion.** Colors fade, while anything that moves uses the `--spring` curve. The hat follows the slider on a simulated spring. All of it is off when the system asks for reduced motion.
 
 **Languages.** English is the source language: it is written in `index.html` and in `t('…')` calls, and `i18n.js` stores the Russian text under the same English one. Plural forms are in `COUNTED`. The language comes from `?lang=`, then from storage, and is English otherwise.

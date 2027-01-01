@@ -21,6 +21,7 @@ Read [docs/development.md](docs/development.md) before changing code. It covers 
 - Nothing may jump when a value changes: lists and messages have a fixed height.
 - Corners are square. Frames are thin and quiet: use `--edge` for panels and `--line` for controls.
 - Colors are classic and neutral, never bright, pale, or dirty. No pink and no yellow highlights. Use the scheme variables, and keep text contrast at 4.5:1 and control contrast at 3:1.
+- Type looks printed: keep the serif stack from `style.css` and do not load web fonts.
 - Motion is smooth and springy, and off when the system asks for reduced motion.
 - Keep texts short. Remove explanations that do not help with the current step.
 - English is the default language. Every new text needs a Russian translation in `i18n.js`.
