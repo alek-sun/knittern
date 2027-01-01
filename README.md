@@ -78,10 +78,10 @@ It is a static web page: no build, no account, no server. Everything you make st
 
 <br clear="both">
 
-### Ten color schemes
+### Day and night
 
 <p align="center">
-  <img src="docs/assets/themes.png" alt="Knittern in its ten color schemes: Navy, Denim, Forest, Burgundy, Graphite, Night, Ash, Linen, Black and white, and Charcoal">
+  <img src="docs/assets/themes.png" alt="Knittern in its navy and burgundy color schemes, each for day and night">
 </p>
 
 ## Quick start

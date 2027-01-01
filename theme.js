@@ -5,6 +5,8 @@
   const KEY = 'knittern-theme', root = document.documentElement;
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (error) { /* The choice then lasts until the page is closed. */ }
+  // Dark schemes of earlier versions; the other removed ones fall back to the first scheme.
+  if (['night', 'charcoal'].includes(saved)) saved = 'navy-night';
   if (saved) root.dataset.theme = saved;
   document.addEventListener('DOMContentLoaded', () => {
     const options = [...document.querySelectorAll('input[name=theme]')];

@@ -54,13 +54,18 @@ function load(raw) {
   assert(app.value('brim') === 'yes' && app.message.includes('Сохраняется'), 'Old unset brim');
 
   const colors = async saved => { await load(JSON.stringify({...good, colors: saved})); return JSON.parse(document.querySelector('iframe:last-of-type').contentWindow.eval('JSON.stringify(state.colors)')).join(); };
-  const first = '#faf8f3,#2a2b2f,#b3343c,#b7bcc3', rest = ['#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f', '#8c2a3a', '#a9d3ea', '#6b4a35'], current = [first, ...rest].join();
+  const first = '#faf8f3,#2a2b2f,#b3343c,#b7bcc3', rest = ['#b08a66', '#c9703a', '#c79f3f', '#3a6b56', '#3f8a8f', '#a9d3ea', '#2b4a6b', '#6a4a86'], current = [first, ...rest].join();
   assert(await colors(['#f5f0e2', '#344f57', '#d5836a', '#a8b9a3']) === current, 'Old starting colours stayed');
   assert(await colors(['#faf8f3', '#2a2b2f', '#b3343c', '#b9bec5']) === current, 'The previous four colours were not extended');
-  const nine = [first, ...rest.slice(0, 5)].join().split(',');
+  const nine = [...first.split(','), '#7f848c', '#d8c4a0', '#2b4a6b', '#3a6b56', '#c79f3f'], twelve = [...nine, '#8c2a3a', '#a9d3ea', '#6b4a35'];
   assert(await colors(nine) === current, 'The previous nine colours were not extended');
   good.palette = 12;
   assert(await colors(nine) === nine.join(), 'Colours removed by hand came back');
+  assert(await colors(twelve) === current, 'The previous twelve colours stayed');
+  const cells = good.cells; good.cells = cells.map((row, y) => row.map((cell, x) => x + y ? cell : 6));
+  const renewed = (await colors(twelve)).split(',');
+  assert(renewed[6] === '#2b4a6b' && new Set(renewed).size === 12 && renewed.includes('#3f8a8f'), 'A colour used in the drawing was replaced');
+  good.cells = cells;
   delete good.palette;
   assert(await colors(['#ffffff', '#2b4a6b', '#eda08a', '#a9d3ea', '#123456']) === [first, '#123456', ...rest.slice(1)].join(), 'An added colour was lost');
   assert(await colors(['#f5f0e2', '#344f57', '#d5836a', '#123456']) === '#f5f0e2,#344f57,#d5836a,#123456', 'Chosen colours were replaced');

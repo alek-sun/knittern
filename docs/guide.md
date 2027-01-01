@@ -104,7 +104,7 @@ Open the tab with the style you like and press **Random**, the first card. Every
 
 ### Yarn colors
 
-A new project starts with twelve yarn colors: six neutral ones from cream to brown, then red, burgundy, navy, light blue, green, and mustard. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
+A new project starts with twelve yarn colors: cream, black, gray, and camel next to red, terracotta, mustard, green, teal, light blue, navy, and purple. The pencil opens 56 ready yarn shades and sliders for any other one, and deletes the selected color; the cells of a deleted color take the background color. **+** adds another color. A project has from four to sixteen, and the first nine have number keys.
 
 ### Drafts
 
@@ -150,6 +150,6 @@ Another browser, device, or address has its own storage. Clearing site data dele
 
 ## Change the language and colors
 
-Open **Settings** to switch between English and Russian, or to choose a color scheme: Navy, Denim, Forest, Burgundy, Graphite, Night, or one of the almost colorless Ash, Linen, Black and white, and Charcoal. Both choices stay in your browser and do not affect your yarn colors.
+Open **Settings** to switch between English and Russian, or to choose a color scheme: Navy or Burgundy, each for day or night. Both choices stay in your browser and do not affect your yarn colors.
 
 A link with `?lang=ru` or `?lang=en` opens the app in that language.
