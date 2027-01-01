@@ -1,6 +1,6 @@
 'use strict';
 const STORAGE = 'petelka-project-v1';
-const defaults = { stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#ffffff', '#0b2545', '#ff9078', '#7ad0ff'] };
+const defaults = { name: '', stitches: '', hatRows: 60, hatHeight: 20, heightSource: 'cm', gaugeStitches: 22, gaugeRows: 30, headCircumference: 56, swatchNeedle: 4, needleSize: 4, hatStyle: '', brim: 'yes', brimHeight: 5, stretch: 10, patternCols: 16, patternRows: 12, patternPreset: '', patternOffset: 0, repeatHeight: '', repeatWidth: '', maker: '', yarn: '', composition: '', length: '', weight: '', colors: ['#ffffff', '#0b2545', '#ff9078', '#7ad0ff'] };
 const $ = id => document.getElementById(id);
 function example(cols, rows) {
   const cells = Array.from({length: rows}, () => Array(cols).fill(0));
@@ -40,23 +40,31 @@ function savedFieldValid(id, value) {
   el.value = value;
   return valid(id);
 }
+const MAX_NAME = 60;
+// Turns saved data into a project; wrong values are dropped one by one.
+function projectFrom(saved) {
+  const project = {...structuredClone(defaults), hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', swatchNeedle: '', needleSize: '', colors: [...saved.colors], cells: saved.cells.map(row => [...row])};
+  const present = fields.filter(id => Object.hasOwn(saved, id));
+  const accepted = present.filter(id => savedFieldValid(id, saved[id]));
+  accepted.forEach(id => { project[id] = saved[id]; });
+  // Older projects had one needle size, and the sample gauge is for 4 mm needles.
+  if (!Object.hasOwn(saved, 'swatchNeedle')) {
+    if (project.needleSize === '' && project.gaugeStitches === defaults.gaugeStitches && project.gaugeRows === defaults.gaugeRows) project.needleSize = defaults.needleSize;
+    project.swatchNeedle = project.needleSize;
+  }
+  // Older projects could leave the brim unset; it was drawn as a brim.
+  if (project.brim === '') project.brim = 'yes';
+  if (['cm','rows'].includes(saved.heightSource)) project.heightSource = saved.heightSource;
+  if (presets.some(([kind]) => kind === saved.patternPreset)) project.patternPreset = saved.patternPreset;
+  if (typeof saved.name === 'string') project.name = saved.name.slice(0, MAX_NAME);
+  return {project, damaged: accepted.length < present.length};
+}
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE));
   if (drawingValid(saved)) {
-    Object.assign(state, {hatRows: '', hatHeight: '', heightSource: 'rows', gaugeStitches: '', gaugeRows: '', headCircumference: '', swatchNeedle: '', needleSize: '', colors: saved.colors, cells: saved.cells});
-    const present = fields.filter(id => Object.hasOwn(saved, id));
-    const accepted = present.filter(id => savedFieldValid(id, saved[id]));
-    accepted.forEach(id => { state[id] = saved[id]; });
-    // Older projects had one needle size, and the sample gauge is for 4 mm needles.
-    if (!Object.hasOwn(saved, 'swatchNeedle')) {
-      if (state.needleSize === '' && state.gaugeStitches === defaults.gaugeStitches && state.gaugeRows === defaults.gaugeRows) state.needleSize = defaults.needleSize;
-      state.swatchNeedle = state.needleSize;
-    }
-    // Older projects could leave the brim unset; it was drawn as a brim.
-    if (state.brim === '') state.brim = 'yes';
-    if (['cm','rows'].includes(saved.heightSource)) state.heightSource = saved.heightSource;
-    if (presets.some(([kind]) => kind === saved.patternPreset)) state.patternPreset = saved.patternPreset;
-    if (accepted.length < present.length) setSaved('Часть сохранённых настроек повреждена и сброшена. Проверьте мерки', true);
+    const {project, damaged} = projectFrom(saved);
+    state = project;
+    if (damaged) setSaved('Часть сохранённых настроек повреждена и сброшена. Проверьте мерки', true);
   } else if (saved !== null) {
     setSaved('Не удалось прочитать сохранённый проект', true);
   }
@@ -1115,6 +1123,70 @@ $('saveDraft').addEventListener('click', () => {
   showToast('Рисунок сохранён в черновики', () => { if (setDrafts(before)) showToast('Черновик убран', null); });
 });
 renderDrafts();
+// Saved projects hold the whole hat: measurements, yarn, colours and drawing.
+const PROJECTS = 'knittern-projects';
+const projectValid = item => !!item && typeof item.name === 'string' && item.name !== '' && drawingValid(item.project);
+let projects = readList(PROJECTS, projectValid);
+function setProjects(next) {
+  if (!writeList(PROJECTS, next)) return false;
+  projects = next; renderProjects(); return true;
+}
+function renderProjects() {
+  if (!projects.length) {
+    const empty = document.createElement('li'); empty.className = 'empty';
+    empty.textContent = 'Пока пусто. Назовите шапку и сохраните её, чтобы вернуться к ней позже.';
+    $('projectList').replaceChildren(empty);
+    return;
+  }
+  $('projectList').replaceChildren(...projects.map(({name, savedAt, project}, i) => {
+    const item = document.createElement('li');
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'open-project';
+    const title = document.createElement('strong'); title.textContent = name;
+    const date = document.createElement('small');
+    date.textContent = Number.isFinite(savedAt) ? new Date(savedAt).toLocaleString('ru-RU', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) : '';
+    open.append(patternPicture(project.cells, project.colors), title, date);
+    open.setAttribute('aria-label', `Открыть проект «${name}»`);
+    open.addEventListener('click', () => {
+      $('projectsMenu').hidePopover();
+      const next = {...projectFrom(project).project, name};
+      if (JSON.stringify(next) === JSON.stringify(state)) { showToast(`Проект «${name}» уже открыт`, null); return; }
+      rememberValues('Прежний проект возвращён');
+      state = next; renderProject(); showToast(`Открыт проект «${name}»`);
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove'; remove.textContent = '×';
+    remove.setAttribute('aria-label', `Удалить проект «${name}»`);
+    remove.addEventListener('click', () => {
+      const before = projects;
+      if (!setProjects(projects.filter((_, at) => at !== i))) return;
+      ($('projectList').querySelectorAll('.remove')[Math.min(i, projects.length - 1)] || $('projectName')).focus();
+      showToast(`Проект «${name}» удалён`, () => { if (setProjects(before)) showToast(`Проект «${name}» возвращён`, null); });
+    });
+    item.append(open, remove); return item;
+  }));
+}
+function saveProject() {
+  let name = $('projectName').value.trim();
+  if (!name) {
+    let number = 1;
+    while (projects.some(item => item.name === `Шапка ${number}`)) number++;
+    name = `Шапка ${number}`;
+  }
+  state.name = name; $('projectName').value = name; save();
+  // The name identifies a project: saving it again updates the same one.
+  const before = projects, known = projects.some(item => item.name === name);
+  if (!setProjects([{name, savedAt: Date.now(), project: structuredClone(state)}, ...projects.filter(item => item.name !== name)])) return;
+  $('projectList').scrollTop = 0;
+  showToast(known ? `Проект «${name}» обновлён` : `Проект «${name}» сохранён`, () => { if (setProjects(before)) showToast(known ? 'Прежняя версия возвращена' : `Проект «${name}» убран из списка`, null); });
+}
+$('projectName').addEventListener('input', () => { state.name = $('projectName').value.trim(); save(); });
+$('projectName').addEventListener('keydown', e => { if (e.key === 'Enter') saveProject(); });
+$('saveProject').addEventListener('click', saveProject);
+renderProjects();
+// Another tab may change the lists too.
+window.addEventListener('storage', e => {
+  if (e.key === DRAFTS) { drafts = readList(DRAFTS, drawingValid); renderDrafts(); }
+  if (e.key === PROJECTS) { projects = readList(PROJECTS, projectValid); renderProjects(); }
+});
 function undoLast() {
   const previous = patternHistory.pop();
   if (!previous) return;
@@ -1139,7 +1211,7 @@ document.addEventListener('keydown', e => {
 });
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('undoKey').textContent = '⌘Z';
 function renderProject() {
-  setFields(); syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save();
+  setFields(); $('projectName').value = state.name; syncHeight(); showSizeError(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview(); save();
 }
 $('reset').addEventListener('click', () => {
   rememberValues('Прежний проект возвращён');
@@ -1148,4 +1220,4 @@ $('reset').addEventListener('click', () => {
   showToast('Создан новый проект');
 });
 $('toastUndo').addEventListener('click', () => toastUndo?.());
-setFields(); syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();
+setFields(); $('projectName').value = state.name; syncHeight(); updatePatternControls(); renderPalette(); renderGrid(); renderCalculations(); renderPreview();

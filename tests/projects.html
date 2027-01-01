@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Project list test</title>
+<pre id="result">RUNNING</pre>
+<script>
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const load = () => new Promise(resolve => {
+  document.querySelector('iframe')?.remove();
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'width:1440px;height:900px';
+  frame.onload = () => resolve(frame.contentWindow);
+  frame.src = '../'; document.body.append(frame);
+});
+(async () => {
+  try {
+    localStorage.clear();
+    let w = await load(), d = w.document;
+    w.confirm = () => { throw new Error('Unexpected confirmation'); };
+    const el = id => d.getElementById(id);
+    const snapshot = () => w.eval('JSON.stringify(state)');
+    const input = (id, value) => { el(id).value = value; ['input', 'change'].forEach(type => el(id).dispatchEvent(new w.Event(type))); };
+    const items = () => [...d.querySelectorAll('#projectList li:not(.empty)')];
+    const names = () => items().map(item => item.querySelector('strong').textContent).join('|');
+    const open = name => items().find(item => item.querySelector('strong').textContent === name).querySelector('.open-project').click();
+    const undoable = () => el('toast').classList.contains('shown') && !el('toastUndo').hidden;
+
+    el('projectsButton').click();
+    assert(!items().length && d.querySelector('#projectList .empty'), 'No projects at the start');
+    input('headCircumference', '60'); input('maker', 'Brand'); input('swatchNeedle', '3.5');
+    el('addColor').click(); el('grid').children[0].click();
+    input('projectName', 'Red hat'); el('saveProject').click();
+    const red = snapshot();
+    assert(names() === 'Red hat' && undoable(), 'Project was not saved');
+    input('headCircumference', '58'); el('saveProject').click();
+    assert(names() === 'Red hat', 'The same name must update the project');
+    el('toastUndo').click();
+    el('reset').click();
+    assert(el('projectName').value === '', 'A new project keeps the old name');
+    const fresh = snapshot();
+    open('Red hat');
+    assert(snapshot() === red && el('headCircumference').value === '60' && el('maker').value === 'Brand' && el('projectName').value === 'Red hat' && d.querySelectorAll('.swatch').length === 5, 'Undoing an update must return the earlier version');
+    el('toastUndo').click();
+    assert(snapshot() === fresh, 'Opening a project was not undone');
+    el('saveProject').click(); el('reset').click(); el('saveProject').click();
+    assert(names().split('|').length === 3 && new Set(names().split('|')).size === 3, `Unnamed projects: ${names()}`);
+    const all = names();
+    items()[1].querySelector('.remove').click();
+    assert(items().length === 2 && undoable(), 'Project was not removed');
+    el('toastUndo').click();
+    assert(names() === all, 'Removed project was not returned to its place');
+
+    w = await load(); d = w.document;
+    assert(names() === all, 'Projects were not remembered');
+    open('Red hat');
+    assert(snapshot() === red, 'Project changed after reload');
+    w = await load(); d = w.document;
+    assert(el('projectName').value === 'Red hat' && snapshot() === red, 'Open project lost its name');
+
+    const list = JSON.parse(localStorage.getItem('knittern-projects'));
+    list.find(item => item.name === 'Red hat').project.headCircumference = 999;
+    localStorage.setItem('knittern-projects', JSON.stringify([...list, {name: 'Broken'}, null, {name: '', project: list[0].project}]));
+    w = await load(); d = w.document;
+    assert(names() === all, 'Damaged projects were shown');
+    open('Red hat');
+    assert(el('headCircumference').value === '' && el('maker').value === 'Brand', 'A damaged value must be dropped alone');
+    localStorage.clear();
+    document.getElementById('result').textContent = 'PASS';
+  } catch (error) {
+    document.getElementById('result').textContent = `FAIL: ${error.message}`;
+  }
+})();
+</script>
